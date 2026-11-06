@@ -34,6 +34,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeSet;
+import java.util.function.IntPredicate;
 import net.runelite.cache.definitions.ModelDefinition;
 
 /**
@@ -75,12 +76,23 @@ final class RetroWallRepainter
 	{
 	}
 
+	/** Varrock's stone: the unsaturated greys. */
+	static final IntPredicate GREY_STONE = color -> (color >> 7 & 7) == 0;
+
 	static ModelDefinition repaint(ModelDefinition live)
 	{
-		return repaint(live, DEFAULT_RELIEF);
+		return repaint(live, GREY_STONE);
 	}
 
-	static ModelDefinition repaint(ModelDefinition live, int relief)
+	static ModelDefinition repaint(ModelDefinition live, IntPredicate stoneColor)
+	{
+		return repaint(live, stoneColor, DEFAULT_RELIEF);
+	}
+
+	/**
+	 * @param stoneColor which unlit face colours are the wall's stone - the rest is kept as it is
+	 */
+	static ModelDefinition repaint(ModelDefinition live, IntPredicate stoneColor, int relief)
 	{
 		double[] x = new double[live.vertexCount];
 		double[] y = new double[live.vertexCount];
@@ -93,7 +105,7 @@ final class RetroWallRepainter
 		}
 		for (int[] direction : dominantDirections(live, x, y, z))
 		{
-			snap(live, x, y, z, direction, relief);
+			snap(live, x, y, z, direction, relief, stoneColor);
 		}
 
 		Builder out = new Builder(live.priority);
@@ -111,7 +123,7 @@ final class RetroWallRepainter
 				continue;
 			}
 
-			if (!isStone(live, f))
+			if (!isStone(live, f, stoneColor))
 			{
 				out.copyFace(live, f, x, y, z);
 				continue;
@@ -122,9 +134,12 @@ final class RetroWallRepainter
 			n[2] /= length;
 			boolean wall = Math.abs(n[1]) < WALL_NY;
 			double offset = n[0] * x[a] + n[1] * y[a] + n[2] * z[a];
+			// Kept apart by render priority too: where a model lays one face over another in the same
+			// plane, the priority is what decides the winner, and the stand-in carries it as depth bias
+			byte priority = live.faceRenderPriorities == null ? live.priority : live.faceRenderPriorities[f];
 			String key = (wall ? "w" : "c") + Math.round(n[0] * 100) + "," + Math.round(n[1] * 100) + ","
-				+ Math.round(n[2] * 100) + "@" + Math.round(offset * 2);
-			Group group = groups.computeIfAbsent(key, k -> new Group(n, offset, wall));
+				+ Math.round(n[2] * 100) + "@" + Math.round(offset * 2) + "p" + priority;
+			Group group = groups.computeIfAbsent(key, k -> new Group(n, offset, wall, priority));
 			group.add(x[a], y[a], z[a], x[b], y[b], z[b], x[c], y[c], z[c]);
 		}
 
@@ -132,7 +147,7 @@ final class RetroWallRepainter
 		{
 			group.emit(out);
 		}
-		return out.build(live.id);
+		return liftTies(out.build(live.id));
 	}
 
 	/**
@@ -178,11 +193,137 @@ final class RetroWallRepainter
 	}
 
 	/**
+	 * Raises a kept face one render priority where it lies over repainted stone in the same plane at
+	 * the same priority. The live model won that tie by drawing order on identical depths; the
+	 * repaint rebuilds the stone, so the depths differ, and only the bias the priority becomes can
+	 * settle it. Kept faces are the overlays - frames, rails, glazing bars - so they win.
+	 */
+	static ModelDefinition liftTies(ModelDefinition m)
+	{
+		double[][] normals = new double[m.faceCount][];
+		double[] offsets = new double[m.faceCount];
+		for (int f = 0; f < m.faceCount; f++)
+		{
+			int a = m.faceIndices1[f];
+			int b = m.faceIndices2[f];
+			int c = m.faceIndices3[f];
+			double[] n = normal(m.vertexX[a], m.vertexY[a], m.vertexZ[a], m.vertexX[b], m.vertexY[b], m.vertexZ[b],
+				m.vertexX[c], m.vertexY[c], m.vertexZ[c]);
+			double length = length(n);
+			normals[f] = new double[]{n[0] / length, n[1] / length, n[2] / length};
+			offsets[f] = dot(normals[f], m.vertexX[a], m.vertexY[a], m.vertexZ[a]);
+		}
+
+		for (int kept = 0; kept < m.faceCount; kept++)
+		{
+			if (m.faceTextures[kept] != -1 || m.faceColors[kept] == CAP_COLOR)
+			{
+				continue;
+			}
+			for (int brick = 0; brick < m.faceCount; brick++)
+			{
+				if (m.faceTextures[brick] == -1 || m.faceRenderPriorities[brick] != m.faceRenderPriorities[kept])
+				{
+					continue;
+				}
+				double[] n = normals[brick];
+				double[] k = normals[kept];
+				if (n[0] * k[0] + n[1] * k[1] + n[2] * k[2] < 0.99 || Math.abs(offsets[brick] - offsets[kept]) > 0.75)
+				{
+					continue;
+				}
+				if (overlap(m, brick, kept, n) > 2)
+				{
+					m.faceRenderPriorities[kept]++;
+					break;
+				}
+			}
+		}
+		return m;
+	}
+
+	/** How much of a kept face lies over brick in its plane at its own priority. */
+	static double tieArea(ModelDefinition m, int kept)
+	{
+		double total = 0;
+		int a = m.faceIndices1[kept];
+		int b = m.faceIndices2[kept];
+		int c = m.faceIndices3[kept];
+		double[] k = normal(m.vertexX[a], m.vertexY[a], m.vertexZ[a], m.vertexX[b], m.vertexY[b], m.vertexZ[b],
+			m.vertexX[c], m.vertexY[c], m.vertexZ[c]);
+		double kl = length(k);
+		k = new double[]{k[0] / kl, k[1] / kl, k[2] / kl};
+		double ko = dot(k, m.vertexX[a], m.vertexY[a], m.vertexZ[a]);
+		for (int f = 0; f < m.faceCount; f++)
+		{
+			if (m.faceTextures[f] == -1 || m.faceRenderPriorities[f] != m.faceRenderPriorities[kept])
+			{
+				continue;
+			}
+			int fa = m.faceIndices1[f];
+			int fb = m.faceIndices2[f];
+			int fc = m.faceIndices3[f];
+			double[] n = normal(m.vertexX[fa], m.vertexY[fa], m.vertexZ[fa], m.vertexX[fb], m.vertexY[fb], m.vertexZ[fb],
+				m.vertexX[fc], m.vertexY[fc], m.vertexZ[fc]);
+			double nl2 = length(n);
+			n = new double[]{n[0] / nl2, n[1] / nl2, n[2] / nl2};
+			if (n[0] * k[0] + n[1] * k[1] + n[2] * k[2] < 0.99
+				|| Math.abs(dot(n, m.vertexX[fa], m.vertexY[fa], m.vertexZ[fa]) - ko) > 0.75)
+			{
+				continue;
+			}
+			total += overlap(m, f, kept, n);
+		}
+		return total;
+	}
+
+	/** The area two faces share, seen along a normal. */
+	private static double overlap(ModelDefinition m, int f, int g, double[] n)
+	{
+		double[] up = Math.abs(n[1]) < 0.9 ? new double[]{0, 1, 0} : new double[]{1, 0, 0};
+		double[] s = {up[1] * n[2] - up[2] * n[1], up[2] * n[0] - up[0] * n[2], up[0] * n[1] - up[1] * n[0]};
+		double sl = length(s);
+		s = new double[]{s[0] / sl, s[1] / sl, s[2] / sl};
+		double[] t = {n[1] * s[2] - n[2] * s[1], n[2] * s[0] - n[0] * s[2], n[0] * s[1] - n[1] * s[0]};
+		Area area = flat(m, f, s, t);
+		area.intersect(flat(m, g, s, t));
+		double sum = 0;
+		for (List<double[]> loop : Triangulator.loopsOf(area))
+		{
+			sum += Math.abs(Triangulator.signedArea(loop));
+		}
+		return sum;
+	}
+
+	private static Area flat(ModelDefinition m, int f, double[] s, double[] t)
+	{
+		Path2D.Double path = new Path2D.Double();
+		int[] corners = {m.faceIndices1[f], m.faceIndices2[f], m.faceIndices3[f]};
+		for (int i = 0; i < 3; i++)
+		{
+			int v = corners[i];
+			double u = dot(s, m.vertexX[v], m.vertexY[v], m.vertexZ[v]);
+			double w = dot(t, m.vertexX[v], m.vertexY[v], m.vertexZ[v]);
+			if (i == 0)
+			{
+				path.moveTo(u, w);
+			}
+			else
+			{
+				path.lineTo(u, w);
+			}
+		}
+		path.closePath();
+		return new Area(path);
+	}
+
+	/**
 	 * Flattens relief facing along one horizontal direction: every vertex lying within
 	 * {@code relief} behind a face plane facing that way - mortar grooves, block chamfers - moves
 	 * forward onto it, along the direction, so the outline across it is kept.
 	 */
-	private static void snap(ModelDefinition m, double[] x, double[] y, double[] z, int[] direction, int relief)
+	private static void snap(ModelDefinition m, double[] x, double[] y, double[] z, int[] direction, int relief,
+		IntPredicate stoneColor)
 	{
 		double dx = direction[0];
 		double dz = direction[1];
@@ -197,16 +338,20 @@ final class RetroWallRepainter
 			bounds[3] = Math.max(bounds[3], z[v]);
 		}
 
-		// Only stone is flattened; plaster and wood that touch no stone keep their shape
+		// Only stone is flattened, and only where it touches nothing kept: a corner a plaster panel
+		// shares with the skirting moved, and the panel would lean into the skirting and fight it
 		boolean[] stone = new boolean[x.length];
+		boolean[] kept = new boolean[x.length];
 		for (int f = 0; f < m.faceCount; f++)
 		{
-			if (isStone(m, f))
-			{
-				stone[m.faceIndices1[f]] = true;
-				stone[m.faceIndices2[f]] = true;
-				stone[m.faceIndices3[f]] = true;
-			}
+			boolean[] mark = isStone(m, f, stoneColor) ? stone : kept;
+			mark[m.faceIndices1[f]] = true;
+			mark[m.faceIndices2[f]] = true;
+			mark[m.faceIndices3[f]] = true;
+		}
+		for (int v = 0; v < x.length; v++)
+		{
+			stone[v] &= !kept[v];
 		}
 
 		for (int sign = 1; sign >= -1; sign -= 2)
@@ -220,7 +365,9 @@ final class RetroWallRepainter
 				int c = m.faceIndices3[f];
 				double[] n = normal(x[a], y[a], z[a], x[b], y[b], z[b], x[c], y[c], z[c]);
 				double length = length(n);
-				if (length > 1e-6 && sign * (n[0] * dx + n[2] * dz) / (length * scale) > FACING)
+				// Stone planes only: a skirting board stands proud of the wall, and stone pulled onto its
+				// face would fight it for depth
+				if (length > 1e-6 && isStone(m, f, stoneColor) && sign * (n[0] * dx + n[2] * dz) / (length * scale) > FACING)
 				{
 					planes.add(Math.rint(sign * (x[a] * dx + z[a] * dz) * 2) / 2);
 				}
@@ -288,8 +435,14 @@ final class RetroWallRepainter
 		return Math.max(min, Math.min(max, value));
 	}
 
-	/** Untextured, opaque and unsaturated: the live walls' greys. */
+	/** Untextured, opaque and in Varrock's greys. */
 	static boolean isStone(ModelDefinition m, int face)
+	{
+		return isStone(m, face, GREY_STONE);
+	}
+
+	/** Untextured, opaque and in the stone's colours. */
+	static boolean isStone(ModelDefinition m, int face, IntPredicate stoneColor)
 	{
 		if (m.faceTextures != null && m.faceTextures[face] != -1)
 		{
@@ -299,8 +452,7 @@ final class RetroWallRepainter
 		{
 			return false;
 		}
-		int color = m.faceColors[face] & 0xFFFF;
-		return (color >> 7 & 7) == 0;
+		return stoneColor.test(m.faceColors[face] & 0xFFFF);
 	}
 
 	private static double[] normal(double ax, double ay, double az, double bx, double by, double bz,
@@ -334,8 +486,12 @@ final class RetroWallRepainter
 		private double anchorS;
 		private double spanS;
 
-		Group(double[] n, double offset, boolean wall)
+		/** The render priority the group's faces had. */
+		final byte priority;
+
+		Group(double[] n, double offset, boolean wall, byte priority)
 		{
+			this.priority = priority;
 			this.n = n;
 			this.offset = offset;
 			this.wall = wall;
@@ -458,7 +614,7 @@ final class RetroWallRepainter
 						origin[1] + s[1] * p[0] + t[1] * p[1],
 						origin[2] + s[2] * p[0] + t[2] * p[1]);
 				}
-				out.face(corners[0], corners[1], corners[2], n, color, texture, triangle);
+				out.face(corners[0], corners[1], corners[2], n, color, texture, triangle, priority);
 			}
 		}
 	}
@@ -515,6 +671,11 @@ final class RetroWallRepainter
 				clip(polygon, triangles);
 			}
 			return triangles;
+		}
+
+		static List<List<double[]>> loopsOf(Area area)
+		{
+			return loops(area);
 		}
 
 		/** The area's closed outlines, counter-clockwise for the region, duplicates and collinear points dropped. */
@@ -838,14 +999,39 @@ final class RetroWallRepainter
 			}
 			faces.add(new int[]{a, b, c});
 			colors.add(m.faceColors[f]);
-			textures.add((short) -1);
-			coords.add((byte) -1);
+			// A kept face keeps its texture and the texture triangle that maps it - a roof's slate
+			// trim drawn without one shows its placeholder colour, 127, as a white line
+			short texture = m.faceTextures == null ? -1 : m.faceTextures[f];
+			textures.add(texture);
+			coords.add(texture == -1 ? -1 : (byte) liveTriangle(m, f, x, y, z));
 			renderTypes.add(m.faceRenderTypes == null ? 0 : m.faceRenderTypes[f]);
 			transparencies.add(m.faceTransparencies == null ? 0 : m.faceTransparencies[f]);
 			priorities.add(m.faceRenderPriorities == null ? priority : m.faceRenderPriorities[f]);
 		}
 
-		void face(int a, int b, int c, double[] n, short color, short texture, int triangle)
+		/** A live texture triangle carried over, onto this model's vertices, or -1 for none. */
+		private int liveTriangle(ModelDefinition m, int f, double[] x, double[] y, double[] z)
+		{
+			if (m.textureCoords == null || m.textureCoords[f] == -1)
+			{
+				return -1;
+			}
+			int t = m.textureCoords[f] & 0xFF;
+			List<Object> key = java.util.Arrays.asList("live", t);
+			Integer index = triangleKeys.get(key);
+			if (index == null)
+			{
+				int p = m.texIndices1[t] & 0xFFFF;
+				int q = m.texIndices2[t] & 0xFFFF;
+				int r = m.texIndices3[t] & 0xFFFF;
+				index = triangles.size();
+				triangles.add(new int[]{vertex(x[p], y[p], z[p]), vertex(x[q], y[q], z[q]), vertex(x[r], y[r], z[r])});
+				triangleKeys.put(key, index);
+			}
+			return index;
+		}
+
+		void face(int a, int b, int c, double[] n, short color, short texture, int triangle, byte facePriority)
 		{
 			if (a == b || b == c || a == c)
 			{
@@ -869,7 +1055,7 @@ final class RetroWallRepainter
 			coords.add((byte) triangle);
 			renderTypes.add((byte) 0);
 			transparencies.add((byte) 0);
-			priorities.add(priority);
+			priorities.add(facePriority);
 		}
 
 		/**

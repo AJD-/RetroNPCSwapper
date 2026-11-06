@@ -25,6 +25,7 @@
 package com.retronpcswapper;
 
 import lombok.Getter;
+import net.runelite.api.GameObject;
 import net.runelite.api.Model;
 import net.runelite.api.RuneLiteObjectController;
 import net.runelite.api.TileObject;
@@ -50,6 +51,12 @@ class RetroWallController extends RuneLiteObjectController
 		setLocation(new LocalPoint(object.getX(), object.getY(), object.getWorldView()), object.getPlane());
 		setZ(object.getZ());
 		setOrientation(0);
+		if (object instanceof GameObject)
+		{
+			// Scenery bigger than a tile - the crypt entrance - sorts over its whole footprint
+			GameObject gameObject = (GameObject) object;
+			setRadius(RetroGameObjectController.radius(gameObject.sizeX(), gameObject.sizeY()));
+		}
 	}
 
 	@Override

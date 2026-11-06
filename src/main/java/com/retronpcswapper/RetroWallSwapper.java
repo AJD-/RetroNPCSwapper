@@ -25,12 +25,14 @@
 package com.retronpcswapper;
 
 import com.retronpcswapper.inject.RetroAssetBundle;
+import com.retronpcswapper.inject.RetroDecals;
 import com.retronpcswapper.inject.RetroLighter;
 import com.retronpcswapper.inject.RetroMesh;
 import com.retronpcswapper.inject.RetroModel;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.IdentityHashMap;
@@ -79,11 +81,14 @@ public class RetroWallSwapper implements RenderCallback
 	@Inject
 	private Client client;
 
-	/** Asked for by config, with a renderer attached. */
-	private boolean wanted;
+	/** The families asked for by config, with a renderer attached. */
+	private Set<RetroWall.Family> wanted = Collections.emptySet();
 
-	/** Drawing repainted: wanted, with the meshes to hand. Volatile for {@link #drawObject}. */
-	private volatile boolean active;
+	/**
+	 * The families drawn repainted: those wanted, once the meshes are to hand. Replaced whole;
+	 * volatile for {@link #drawObject}.
+	 */
+	private volatile Set<RetroWall.Family> active = Collections.emptySet();
 
 	/** Repainted meshes by live model id. Replaced whole; volatile for {@link #drawObject}. */
 	private volatile Map<Integer, RetroMesh> meshes = Collections.emptyMap();
@@ -127,22 +132,22 @@ public class RetroWallSwapper implements RenderCallback
 		return !shouldHide(object, active, meshes);
 	}
 
-	/** Whether the renderer leaves a scene object out: a listed wall this can draw, while active. */
-	static boolean shouldHide(TileObject object, boolean active, Map<Integer, RetroMesh> meshes)
+	/** Whether the renderer leaves a scene object out: a listed wall this can draw, of an active family. */
+	static boolean shouldHide(TileObject object, Set<RetroWall.Family> active, Map<Integer, RetroMesh> meshes)
 	{
-		if (!active)
+		if (active.isEmpty())
 		{
 			return false;
 		}
 		RetroWall wall = RetroWall.forObject(object.getId());
-		return wall != null && canDraw(parts(object, wall), meshes);
+		return wall != null && active.contains(wall.getFamily()) && canDraw(parts(object, wall), meshes);
 	}
 
 	/**
 	 * The parts the client draws for a placed wall, as its scene loader builds them: one per
 	 * straight wall, post or corner post; an L corner as two, the first mirrored; a diagonal wall,
-	 * placed as a game object, as one; scenery standing on its tile as one per model. Empty for
-	 * anything else.
+	 * placed as a game object, as one; scenery standing on its tile as one per model; a roof piece as
+	 * one. Empty for anything else.
 	 */
 	static List<Part> parts(TileObject object, RetroWall wall)
 	{
@@ -166,7 +171,7 @@ public class RetroWallSwapper implements RenderCallback
 	{
 		if (!wallObject)
 		{
-			if (type == RetroWall.TYPE_DIAGONAL)
+			if (type == RetroWall.TYPE_DIAGONAL || type >= RetroWall.FIRST_ROOF && type <= RetroWall.LAST_ROOF)
 			{
 				return Collections.singletonList(new Part(type, wall.modelFor(type), orientation, false));
 			}
@@ -215,11 +220,7 @@ public class RetroWallSwapper implements RenderCallback
 	/** Takes the repainted meshes from a freshly loaded bundle, rebuilding any walls already drawn. */
 	public void setBundle(RetroAssetBundle bundle)
 	{
-		boolean was = active;
-		if (was)
-		{
-			apply(false);
-		}
+		apply(Collections.emptySet());
 
 		Map<Integer, RetroMesh> loaded = new HashMap<>();
 		for (int model : RetroWall.modelIds())
@@ -244,47 +245,44 @@ public class RetroWallSwapper implements RenderCallback
 	/**
 	 * Brings the walls in line with what is wanted.
 	 *
-	 * @param wanted whether to draw them repainted - which needs a renderer attached, or the live
+	 * @param wanted the families to draw repainted - which needs a renderer attached, or the live
 	 *               walls would simply vanish
 	 */
-	public void refresh(boolean wanted)
+	public void refresh(Set<RetroWall.Family> wanted)
 	{
-		this.wanted = wanted;
-		apply(wanted);
+		this.wanted = Collections.unmodifiableSet(wanted.isEmpty()
+			? EnumSet.noneOf(RetroWall.Family.class) : EnumSet.copyOf(wanted));
+		apply(this.wanted);
 	}
 
-	private void apply(boolean wanted)
+	/**
+	 * Switches families on or off. Every wall is placed again, which a toggle can afford, and every
+	 * zone that held one before or after is rebuilt.
+	 */
+	private void apply(Set<RetroWall.Family> wanted)
 	{
-		boolean next = wanted && !meshes.isEmpty();
-		if (next == active)
+		Set<RetroWall.Family> next = meshes.isEmpty() ? Collections.emptySet() : wanted;
+		if (next.equals(active))
 		{
 			return;
 		}
 
-		Set<Integer> zones;
-		if (next)
-		{
-			active = true;
-			scanLoadedScene();
-			zones = zonesOfPlaced();
-		}
-		else
-		{
-			zones = zonesOfPlaced();
-			active = false;
-			removeAll();
-		}
+		Set<Integer> zones = zonesOfPlaced();
+		removeAll();
+		active = next;
+		scanLoadedScene();
+		zones.addAll(zonesOfPlaced());
 		invalidate(zones);
 	}
 
 	public void onSpawned(TileObject object)
 	{
-		if (!active || placed.containsKey(object))
+		if (active.isEmpty() || placed.containsKey(object))
 		{
 			return;
 		}
 		RetroWall wall = RetroWall.forObject(object.getId());
-		if (wall == null)
+		if (wall == null || !active.contains(wall.getFamily()))
 		{
 			return;
 		}
@@ -332,7 +330,7 @@ public class RetroWallSwapper implements RenderCallback
 
 	public void shutDown()
 	{
-		refresh(false);
+		refresh(Collections.emptySet());
 		removeAll();
 		pieces.clear();
 		carried.clear();
@@ -342,7 +340,7 @@ public class RetroWallSwapper implements RenderCallback
 	/** The repainted model for a stand-in's carrier, or null for anything else. */
 	public Model substitute(Model vanilla)
 	{
-		return vanilla == null || !active ? null : carried.get(vanilla);
+		return vanilla == null || active.isEmpty() ? null : carried.get(vanilla);
 	}
 
 	/**
@@ -449,6 +447,7 @@ public class RetroWallSwapper implements RenderCallback
 		RetroModel model = new RetroModel();
 		int[][] colors = piece.getColors();
 		model.bind(bent, colors[0], colors[1], colors[2]);
+		RetroDecals.biasByPriority(model);
 		carried.put(carrier, model);
 		return carrier;
 	}
@@ -497,6 +496,7 @@ public class RetroWallSwapper implements RenderCallback
 		int[][] colors = light(placedMesh, wall);
 		RetroModel model = new RetroModel();
 		model.bind(placedMesh, colors[0], colors[1], colors[2]);
+		RetroDecals.biasByPriority(model);
 
 		piece = new Piece(carrier, model, placedMesh, colors);
 		pieces.put(key, piece);

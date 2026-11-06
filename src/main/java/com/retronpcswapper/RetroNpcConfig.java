@@ -584,4 +584,16 @@ public interface RetroNpcConfig extends Config
 	{
 		return true;
 	}
+
+	@ConfigItem(
+		keyName = "swapFaladorWalls",
+		name = "Falador walls",
+		description = "Draw Falador's white stone walls in the 2005 brick texture. The walls keep their current shape and placement.",
+		section = scenerySection,
+		position = 9
+	)
+	default boolean swapFaladorWalls()
+	{
+		return true;
+	}
 }

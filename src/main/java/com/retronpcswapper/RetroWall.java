@@ -46,6 +46,42 @@ import net.runelite.api.gameval.ObjectID;
 @Getter
 public final class RetroWall
 {
+	/** A town's walls, each with its own toggle and its own idea of which colours are its stone. */
+	public enum Family
+	{
+		/** Grey stone, unsaturated. */
+		VARROCK
+		{
+			@Override
+			public boolean isStone(int color)
+			{
+				return saturation(color) == 0;
+			}
+		},
+		/**
+		 * Falador's warm white stone. Its rooms are plastered a near-white grey and skirted a darker
+		 * beige, l61, both kept.
+		 */
+		FALADOR
+		{
+			@Override
+			public boolean isStone(int color)
+			{
+				int hue = color >> 10 & 63;
+				int light = color & 127;
+				return saturation(color) == 1 && hue >= 5 && hue <= 8 && light >= 64;
+			}
+		};
+
+		/** Whether an unlit face colour, packed HSL, is the stone that is repainted. */
+		public abstract boolean isStone(int color);
+
+		private static int saturation(int color)
+		{
+			return color >> 7 & 7;
+		}
+	}
+
 	/** The wall placement types a definition can carry a model for, in {@link #models} order. */
 	public static final int[] TYPES = {0, 1, 2, 3, 9};
 
@@ -53,6 +89,10 @@ public final class RetroWall
 	static final int TYPE_CORNER = 2;
 	static final int TYPE_DIAGONAL = 9;
 	static final int TYPE_CENTREPIECE = 10;
+
+	/** Roof pieces, placement types 12 to 21: one model per type, like a wall's. */
+	public static final int FIRST_ROOF = 12;
+	public static final int LAST_ROOF = 21;
 
 	private static final int[] NONE = {-1, -1, -1, -1, -1};
 
@@ -154,7 +194,159 @@ public final class RetroWall
 			.recolored(new short[]{82, 61, 41}, new short[]{17694, 17694, 17694}),
 		wall(ObjectID.FAI_VARROCK_BUTRESS_DARK, NONE).centrepiece(24642, 24643).contoured()
 			.recolored(new short[]{82, 61, 41}, new short[]{17694, 17694, 17694}),
-		wall(ObjectID.FAI_VARROCK_BUTRESS_DARK_NO_GRASS, NONE).centrepiece(24642).contoured()
+		wall(ObjectID.FAI_VARROCK_BUTRESS_DARK_NO_GRASS, NONE).centrepiece(24642).contoured(),
+
+		// Falador: the city and castle walls, battlements and party room, its corner pieces placed as scenery
+		falador(ObjectID.FAI_FALADOR_CASTLE_WALLS_HILLSKEW, new int[]{11644, 11645, 11646, 11647, 11648}).contoured().lit(20, 375),
+		falador(ObjectID.FAI_FALADOR_WALLS, new int[]{11663, 11664, 11665, 14615, 11666}).offset(0, 1, 0).lit(20, 375),
+		falador(ObjectID.FAI_FALADOR_BATTLEMENTS, new int[]{11625, 11626, 11632, 11633, 11634}).lit(20, 375)
+			.recolored(new short[]{5322, 6356, 6352, 6348}, new short[]{8406, 8398, 7378, 8398}),
+		falador(ObjectID.FAI_FALADOR_BATTLEMENTS_HILLSKEW, new int[]{11625, 11626, 11632, 11633, 11634}).contoured().lit(20, 375)
+			.recolored(new short[]{5322, 6356, 6352, 6348}, new short[]{8406, 8398, 7378, 8398}),
+		falador(ObjectID.FAI_FALADOR_CRENELATION_HILLSKEW, new int[]{11657, 11658, 11659, -1, 11660}).contoured().lit(20, 375),
+		falador(ObjectID.FAI_FALADOR_CASTLE_WALLS, new int[]{11644, 11645, 11646, 11647, 11648}).lit(20, 375),
+		falador(ObjectID.FAI_FALADOR_INTERIOR, new int[]{11663, 11664, 11665, 14615, 11666}).offset(0, 1, 0).lit(20, 375),
+		falador(ObjectID.FAI_FALADOR_CASTLE_WALLS_L2, new int[]{11644, 11645, 11646, 11647, 11648}).lit(20, 375)
+			.recolored(new short[]{5322, 6356, 6352, 6348}, new short[]{8406, 8398, 7378, 8398}),
+		falador(ObjectID.FAI_FALADOR_WALLS_TALLER, new int[]{11663, 11664, 11665, 14615, 11666}).scaled(128, 159, 128).offset(0, 1, 0).lit(20, 375),
+		falador(ObjectID.FAI_FALADOR_PARTY_ROOM_WALL, new int[]{27566, 27590, 27593, -1, 27572}).offset(0, 1, 0).lit(20, 375),
+		falador(ObjectID.FAI_INTERIOR_FALADOR_CASTLE_WALLS, new int[]{14617, 14618, 14619, -1, 14620}).lit(20, 375),
+		falador(ObjectID.FAI_FALADOR_WALL_WINDOW, new int[]{11669, -1, -1, -1, -1}).offset(0, 1, 0).lit(20, 375),
+		falador(ObjectID.FAI_FALADOR_PARTY_ROOM_WALL_BIG, new int[]{27566, 27590, 27593, -1, 27572}).scaled(128, 159, 128).offset(0, 1, 0).lit(20, 375),
+		falador(ObjectID.FAI_FALADOR_LOW_WALL, new int[]{11670, 11671, -1, -1, 11672}).contoured().offset(0, 1, 0).lit(20, 375),
+		falador(ObjectID.FAI_FALADOR_INTERIOR_WINDOW, new int[]{11669, -1, -1, -1, -1}).offset(0, 1, 0).lit(20, 375),
+		falador(ObjectID.FAI_FALADOR_CASTLE_WALLS_SARODOMIN_L2, new int[]{11652, -1, -1, -1, 11653}).lit(20, 375)
+			.recolored(new short[]{5322, 6356, 6352, 6348}, new short[]{8406, 8398, 7378, 8398}),
+		falador(ObjectID.FAI_FALADOR_PARTY_ROOM_WALL_WINDOW, new int[]{27571, -1, -1, -1, -1}).offset(0, 1, 0).lit(20, 375),
+		falador(ObjectID.FAI_INV_FALADOR_CASTLE_WALLS, new int[]{14626, 14627, 14628, -1, 14629}).lit(20, 375),
+		falador(ObjectID.FAI_FALADOR_CASTLE_WALLS_SARODOMIN, new int[]{11652, -1, -1, -1, 11653}).lit(20, 375),
+		falador(ObjectID.FAI_FALADOR_CRENELATION, new int[]{11657, 11658, 11659, -1, 11660}).lit(20, 375),
+		falador(ObjectID.FAI_FALADOR_WALL_WINDOW_TALLER, new int[]{11669, -1, -1, -1, -1}).scaled(128, 159, 128).offset(0, 1, 0).lit(20, 375),
+		falador(ObjectID.FAI_INV_FALADOR_BATTLEMENTS, new int[]{14623, 14624, -1, -1, 14625}).lit(20, 375)
+			.recolored(new short[]{5322, 6356, 6352, 6348}, new short[]{8406, 8398, 7378, 8398}),
+		falador(ObjectID.FAI_FALADOR_BATTLEMENTS_SARODOMIN, new int[]{11635, -1, -1, -1, -1}).lit(20, 375)
+			.recolored(new short[]{5322, 6356, 6352, 6348}, new short[]{8406, 8398, 7378, 8398}),
+		falador(ObjectID.FAI_FALADOR_LOW_BRIDGE_WALL, new int[]{11674, -1, -1, -1, -1}).contoured().lit(20, 375),
+		falador(ObjectID.FAI_FALADOR_PARTY_ROOM_WALL_WINDOW_BIG, new int[]{27571, -1, -1, -1, -1}).scaled(128, 159, 128).offset(0, 1, 0).lit(20, 375),
+		falador(ObjectID.FAI_FALADOR_INTERIOR_WALLS_FLIPPED, new int[]{14616, -1, 14778, -1, -1}).offset(0, 1, 0).lit(20, 375),
+		falador(ObjectID.FAI_INTERIOR_FALADOR_CASTLE_WALLS_TERMINATOR_RT, new int[]{14622, -1, -1, -1, -1}).lit(20, 375),
+		falador(ObjectID.FAI_FALADOR_INTERIOR_DOUBLE_TALLER, new int[]{11667, 11668, -1, -1, -1}).scaled(128, 159, 128).offset(0, 3, 0).lit(20, 375),
+		falador(ObjectID.FAI_FALADOR_PARTY_ROOM_DOUBLE_WALL, new int[]{-1, 27580, -1, -1, 27585}).offset(0, 1, 0).lit(20, 375),
+		falador(ObjectID.FAI_INTERIOR_FALADOR_CASTLE_WALLS_TERMINATOR_LFT, new int[]{14621, -1, -1, -1, -1}).lit(20, 375),
+		falador(ObjectID.FAI_FALADOR_INTERIOR_TALLER, new int[]{11663, 11664, 11665, 14615, 11666}).scaled(128, 159, 128).offset(0, 1, 0).lit(20, 375),
+		falador(ObjectID.FAI_FALADOR_CASTLE_WALLS_TERMINATOR_LFT, new int[]{11654, -1, -1, -1, -1}).mirrored().contoured().lit(20, 375),
+		falador(ObjectID.FAI_FALADOR_CASTLE_WALLS_TERMINATOR_RHT, new int[]{11654, -1, -1, -1, -1}).contoured().lit(20, 375),
+		falador(ObjectID.FAI_FALADOR_LOW_WALL_INVERSE, new int[]{-1, -1, -1, -1, 11675}).contoured().lit(20, 375),
+		falador(ObjectID.FAI_FALADOR_CASTLE_WALLS_2_TALLER, new int[]{11644, 11645, 11646, 11647, 11648}).scaled(128, 132, 128).lit(20, 375)
+			.recolored(new short[]{5322, 6356, 6352, 6348}, new short[]{8406, 8398, 7378, 8398}),
+		falador(ObjectID.FAI_FALADOR_INTERIOR_WINDOW_TALLER, new int[]{11669, -1, -1, -1, -1}).scaled(128, 159, 128).offset(0, 1, 0).lit(20, 375),
+		falador(ObjectID.FAI_FALADOR_BATTLEMENTS_TERMINATOR_RIGHT, new int[]{11636, -1, -1, -1, -1}).lit(20, 375)
+			.recolored(new short[]{5322, 6356, 6352, 6348}, new short[]{8406, 8398, 7378, 8398}),
+		falador(ObjectID.FAI_FALADOR_PARTY_ROOM_WALL_END_MIRROR, new int[]{27599, -1, -1, -1, -1}).offset(0, 1, 0).lit(20, 375),
+		falador(ObjectID.FAI_FALADOR_PARTY_ROOM_WALL_END, new int[]{27591, -1, -1, -1, -1}).offset(0, 1, 0).lit(20, 375),
+		falador(ObjectID.FAI_FALADOR_BATTLEMENTS_TERMINATOR_LEFT, new int[]{11636, -1, -1, -1, -1}).mirrored().lit(20, 375)
+			.recolored(new short[]{5322, 6356, 6352, 6348}, new short[]{8406, 8398, 7378, 8398}),
+		falador(ObjectID.FAI_INV_FALADOR_CASTLE_WALLS_LFT, new int[]{14630, -1, -1, -1, -1}).mirrored().lit(20, 375),
+		falador(ObjectID.FAI_FALADOR_BATTLEMENTS_L3_TALL, new int[]{-1, 11631, -1, -1, -1}).scaled(128, 142, 128).lit(20, 375)
+			.recolored(new short[]{5322, 6356, 6352, 6348}, new short[]{8406, 8398, 7378, 8398}),
+		falador(ObjectID.FAI_INV_FALADOR_CASTLE_WALLS_RHT, new int[]{14630, -1, -1, -1, -1}).lit(20, 375),
+		falador(ObjectID.FAI_FALADOR_CASTLE_CRUMBLE_R, new int[]{11642, -1, -1, -1, -1}).mirrored().lit(20, 375),
+		falador(ObjectID.FAI_FALADOR_CASTLE_CRUMBLE_L, new int[]{11642, -1, -1, -1, -1}).lit(20, 375),
+		falador(ObjectID.FAI_FALADOR_CASTLE_WALLS_HILLSKEW_TERMINATOR_LEFT, new int[]{11654, -1, -1, -1, -1}).mirrored().contoured().lit(20, 375),
+		falador(ObjectID.FAI_FALADOR_CASTLE_WALLS_HILLSKEW_TERMINATOR_RIGHT, new int[]{11654, -1, -1, -1, -1}).contoured().lit(20, 375),
+		falador(ObjectID.FAI_FALADOR_PARTY_ROOM_WALL_WINDOW_BIG_TERM_MIRROR, new int[]{27587, -1, -1, -1, -1}).scaled(128, 159, 128).offset(0, 1, 0).lit(20, 375),
+		falador(ObjectID.FAI_FALADOR_PARTY_ROOM_WALL_WINDOW_BIG_TERM, new int[]{27589, -1, 27582, -1, -1}).scaled(128, 159, 128).offset(0, 1, 0).lit(20, 375),
+		falador(ObjectID.FAI_INV_FALADOR_CASTLE_WALLS_5_TERMINATOR_LFT, new int[]{14630, -1, -1, -1, -1}).lit(20, 375),
+		falador(ObjectID.FAI_INV_FALADOR_CASTLE_WALLS_5_TERMINATOR_RHT, new int[]{14630, -1, -1, -1, -1}).lit(20, 375),
+		falador(ObjectID.FAI_FALADOR_CASTLE_WALLS_L2_5_TERMINATOR_LFT, new int[]{-1, -1, -1, -1, 11650}).lit(20, 375)
+			.recolored(new short[]{5322, 6356, 6352, 6348}, new short[]{8406, 8398, 7378, 8398}),
+		falador(ObjectID.FAI_FALADOR_CASTLE_WALLS_L2_5_TERMINATOR_RHT, new int[]{-1, -1, -1, -1, 11651}).lit(20, 375)
+			.recolored(new short[]{5322, 6356, 6352, 6348}, new short[]{8406, 8398, 7378, 8398}),
+		falador(ObjectID.FAI_FALADOR_CASTLE_WALLS_L2_LFT, new int[]{11655, -1, -1, -1, -1}).mirrored().lit(20, 375)
+			.recolored(new short[]{5322, 6356, 6352, 6348}, new short[]{8406, 8398, 7378, 8398}),
+		falador(ObjectID.FAI_FALADOR_CASTLE_WALLS_FIX_LFT, new int[]{15277, -1, -1, -1, -1}).lit(20, 375)
+			.recolored(new short[]{5322, 6356, 6352, 6348}, new short[]{8406, 8398, 7378, 8398}),
+		falador(ObjectID.FAI_FALADOR_CASTLE_WALLS_CFIX_L2, new int[]{-1, -1, 15276, -1, -1}).lit(20, 375)
+			.recolored(new short[]{5322, 6356, 6352, 6348}, new short[]{8406, 8398, 7378, 8398}),
+		falador(ObjectID.FAI_FALADOR_CASTLE_WALLS_DOUBLE_TERMINATOR, new int[]{11649, -1, -1, -1, -1}).contoured().lit(20, 375),
+		falador(ObjectID.FAI_FALADOR_PARTY_ROOM_WALL_CORNER, NONE).centrepiece(27577).offset(0, 1, 0).lit(20, 375),
+		falador(ObjectID.FAI_FALADOR_PARTY_ROOM_WALL_CORNER_MIRROR, NONE).centrepiece(27577).mirrored().offset(0, 1, 0).lit(20, 375),
+		falador(ObjectID.FAI_FALADOR_PARTY_ROOM_BATTLEMENT_CORNER, NONE).centrepiece(27579).offset(0, 1, 0).lit(20, 375),
+		falador(ObjectID.FAI_FALADOR_PARTY_ROOM_BATTLEMENT_CORNER_MIRROR, NONE).centrepiece(27573).offset(0, 1, 0).lit(20, 375),
+
+		// Standing against the castle walls as scenery: the corner columns, walkway bridges and the
+		// crumbled stretch, and the castle walls the agility course climbs
+		falador(ObjectID.FAI_WALL_FIX_ONE, NONE).centrepiece(14613).lit(20, 375),
+		falador(ObjectID.FAI_WALL_FIX_TWO, NONE).centrepiece(14614).lit(20, 375),
+		falador(ObjectID.FAI_FALADOR_BRIDGE, NONE).centrepiece(11639).mirrored().lit(20, 375),
+		falador(ObjectID.FAI_FALADOR_BRIDGE_HIGH, NONE).centrepiece(11640).mirrored().lit(20, 375),
+		falador(ObjectID.FAI_FALADOR_CASTLE_CRUMBLE_MID, NONE).centrepiece(11643).lit(20, 375),
+		falador(ObjectID.XBOWS_FAI_FALADOR_CASTLE_WALLS_HILLSKEW, new int[]{16912, -1, -1, -1, -1}).contoured().lit(20, 375),
+		falador(ObjectID.XBOWS_FAI_FALADOR_CASTLE_ARCHES_HILLSKEW, new int[]{16913, -1, -1, -1, -1}).contoured().lit(20, 375),
+		falador(ObjectID.XBOWS_FAI_FALADOR_CASTLE_WALLS_BATTLEMENT, new int[]{16887, -1, -1, -1, -1}).contoured().lit(20, 375)
+			.recolored(new short[]{5322, 6356, 6352, 6348}, new short[]{8406, 8398, 7378, 8398}),
+		falador(ObjectID.XBOWS_FAI_FALADOR_CASTLE_WALLS_CRENALATION, new int[]{16888, -1, -1, -1, -1}).contoured().lit(20, 375),
+		falador(ObjectID.XBOWS_CASTLE_WALLS_ARCHESA, new int[]{16853, -1, -1, 16854, -1}).contoured().lit(10, 375),
+		falador(ObjectID.XBOWS_CASTLE_WALLS_ARCHESA_M, new int[]{16853, -1, -1, 16854, -1}).mirrored().contoured().lit(10, 375),
+		falador(ObjectID.XBOWS_CASTLE_WALLS_ARCHESB, new int[]{16855, -1, -1, -1, -1}).contoured().lit(10, 375),
+
+		// The crypt entrance in Falador's graveyard
+		falador(ObjectID.FAI_DEATH_CRYPT_ENTRANCE, NONE).centrepiece(40601).lit(20, 375),
+		falador(ObjectID.FAI_DEATH_CRYPT_ENTRANCE_TOP, NONE).centrepiece(40600).lit(20, 375),
+
+		// The gable ends under Falador's slate roofs: roof pieces, white stone under the slates
+		falador(ObjectID.FAI_FALADOR_ROOF_EDGE_OFFSET_UP, NONE).roof(18, 11850).roof(19, 11849).roof(20, 11839).roof(21, 11848).offset(0, -28, 0).lit(20, 375)
+			.recolored(new short[]{551, 916}, new short[]{10330, 10316}),
+		falador(ObjectID.FAI_FALADOR_ROOF_EDGE_MIRROR_OFFSET_UP, NONE).roof(18, 11850).roof(19, 11849).roof(20, 11839).roof(21, 11848).mirrored().offset(0, -28, 0).lit(20, 375)
+			.recolored(new short[]{551, 916}, new short[]{10330, 10316}),
+		falador(ObjectID.FAI_FALADOR_ROOF_EDGE_R, NONE).roof(18, 11841).lit(20, 375)
+			.recolored(new short[]{551, 916}, new short[]{10330, 10316}),
+		falador(ObjectID.FAI_FALADOR_ROOF_EDGE_L, NONE).roof(18, 11841).mirrored().lit(20, 375)
+			.recolored(new short[]{551, 916}, new short[]{10330, 10316}),
+		falador(ObjectID.FAI_FALADOR_ROOF_EDGE_TWO_R, NONE).roof(18, 11847).lit(20, 375)
+			.recolored(new short[]{551, 916}, new short[]{10330, 10316}),
+		falador(ObjectID.FAI_FALADOR_ROOF_EDGE_CUT_R, NONE).roof(18, 11840).lit(20, 375)
+			.recolored(new short[]{551, 916}, new short[]{10330, 10316}),
+		falador(ObjectID.FAI_FALADOR_ROOF_EDGE_CUT_L, NONE).roof(18, 11840).mirrored().lit(20, 375)
+			.recolored(new short[]{551, 916}, new short[]{10330, 10316}),
+		falador(ObjectID.FAI_FALADOR_ROOF_EDGE_TWO_L, NONE).roof(18, 11847).mirrored().lit(20, 375)
+			.recolored(new short[]{551, 916}, new short[]{10330, 10316}),
+		falador(ObjectID.FAI_FALADOR_ROOF_EDGE_THREE_MID_R, NONE).roof(18, 11842).lit(20, 375)
+			.recolored(new short[]{551, 916}, new short[]{10330, 10316}),
+		falador(ObjectID.FAI_FALADOR_ROOF_EDGE_THREE_MID_L, NONE).roof(18, 11842).mirrored().lit(20, 375)
+			.recolored(new short[]{551, 916}, new short[]{10330, 10316}),
+		falador(ObjectID.FAI_FALADOR_ROOF_EDGE_TWO_MID_R, NONE).roof(18, 11846).roof(20, 11844).roof(21, 11845).lit(20, 375)
+			.recolored(new short[]{551, 916}, new short[]{10330, 10316}),
+		falador(ObjectID.FAI_FALADOR_ROOF_EDGE_TWO_MID_L, NONE).roof(18, 11846).roof(20, 11844).roof(21, 11845).mirrored().lit(20, 375)
+			.recolored(new short[]{551, 916}, new short[]{10330, 10316}),
+		falador(ObjectID.FAI_FALADOR_ROOF_EDGE_THREE_R, NONE).roof(18, 11843).lit(20, 375)
+			.recolored(new short[]{551, 916}, new short[]{10330, 10316}),
+		falador(ObjectID.FAI_FALADOR_ROOF_EDGE_THREE_L, NONE).roof(18, 11843).mirrored().lit(20, 375)
+			.recolored(new short[]{551, 916}, new short[]{10330, 10316}),
+		falador(ObjectID.FAI_FALADOR_ROOF_EDGE, NONE).roof(18, 11850).roof(19, 11849).roof(20, 11839).roof(21, 11848).lit(20, 375)
+			.recolored(new short[]{551, 916}, new short[]{10330, 10316}),
+		falador(ObjectID.FAI_FALADOR_ROOF_EDGE_MIRROR, NONE).roof(18, 11850).roof(19, 11849).roof(20, 11839).roof(21, 11848).mirrored().lit(20, 375)
+			.recolored(new short[]{551, 916}, new short[]{10330, 10316}),
+		falador(ObjectID.FAI_FALADOR_ROOF_EDGE_L_OFFSETS, NONE).roof(18, 11841).mirrored().offset(0, -28, 0).lit(20, 375)
+			.recolored(new short[]{551, 916}, new short[]{10330, 10316}),
+		falador(ObjectID.FAI_FALADOR_ROOF_EDGE_OFFSETS, NONE).roof(18, 11850).roof(19, 11849).roof(20, 11839).roof(21, 11848).offset(0, -14, 0).lit(20, 375)
+			.recolored(new short[]{551, 916}, new short[]{10330, 10316}),
+		falador(ObjectID.FAI_FALADOR_ROOF_EDGE_OFFSETS_V, NONE).roof(21, 11851).offset(0, -28, 0).lit(20, 375)
+			.recolored(new short[]{551, 916}, new short[]{10330, 10316}),
+		falador(ObjectID.FAI_FALADOR_ROOF_EDGE_RAISED, NONE).roof(18, 11850).roof(19, 11849).roof(20, 11839).roof(21, 11848).offset(0, -120, 0).lit(20, 375)
+			.recolored(new short[]{551, 916}, new short[]{10330, 10316}),
+		falador(ObjectID.FAI_FALADOR_ROOF_EDGE_MIRROR_RAISED, NONE).roof(18, 11850).roof(19, 11849).roof(20, 11839).roof(21, 11848).mirrored().offset(0, -120, 0).lit(20, 375)
+			.recolored(new short[]{551, 916}, new short[]{10330, 10316}),
+		falador(ObjectID.FAI_FALADOR_ROOF_EDGE_TWO_MID_R_TOP, NONE).roof(18, 11846).roof(20, 11844).roof(21, 11845).lit(20, 375)
+			.recolored(new short[]{551, 916}, new short[]{10330, 10316}),
+		falador(ObjectID.FAI_FALADOR_ROOF_EDGE_TOP, NONE).roof(18, 11850).roof(19, 11849).roof(20, 11839).roof(21, 11848).lit(20, 375)
+			.recolored(new short[]{551, 916}, new short[]{10330, 10316}),
+		falador(ObjectID.FAI_FALADOR_ROOF_EDGE_R_SHORT1, NONE).roof(18, 57364).lit(20, 375)
+			.recolored(new short[]{551, 916}, new short[]{10330, 10316}),
+		falador(ObjectID.FAI_FALADOR_ROOF_EDGE_SHORT1, NONE).roof(18, 57370).lit(20, 375)
+			.recolored(new short[]{551, 916}, new short[]{10330, 10316}),
+		falador(ObjectID.FAI_FALADOR_ROOF_EDGE_SHORT1_MIRROR, NONE).roof(18, 57370).mirrored().lit(20, 375)
+			.recolored(new short[]{551, 916}, new short[]{10330, 10316})
 	));
 
 	private static final Map<Integer, RetroWall> BY_OBJECT_ID = new HashMap<>();
@@ -172,11 +364,16 @@ public final class RetroWall
 
 	final int objectId;
 
+	private Family family = Family.VARROCK;
+
 	/** The live model per type in {@link #TYPES}, or -1 where the definition has none. */
 	private final int[] models;
 
 	/** For scenery standing on its tile, placement type 10: every model, drawn together. */
 	private int[] centrepiece = new int[0];
+
+	/** The model per roof type, {@link #FIRST_ROOF} on, or -1. */
+	private final int[] roofs = filled(LAST_ROOF - FIRST_ROOF + 1);
 
 	boolean mirrored;
 	boolean contoured;
@@ -205,6 +402,26 @@ public final class RetroWall
 	private static RetroWall wall(int objectId, int[] models)
 	{
 		return new RetroWall(objectId, models);
+	}
+
+	private static RetroWall falador(int objectId, int[] models)
+	{
+		RetroWall wall = new RetroWall(objectId, models);
+		wall.family = Family.FALADOR;
+		return wall;
+	}
+
+	private static int[] filled(int length)
+	{
+		int[] none = new int[length];
+		Arrays.fill(none, -1);
+		return none;
+	}
+
+	private RetroWall roof(int type, int model)
+	{
+		roofs[type - FIRST_ROOF] = model;
+		return this;
 	}
 
 	private RetroWall centrepiece(int... models)
@@ -258,6 +475,10 @@ public final class RetroWall
 	/** The live model the definition draws for a placement type, or -1. */
 	public int modelFor(int type)
 	{
+		if (type >= FIRST_ROOF && type <= LAST_ROOF)
+		{
+			return roofs[type - FIRST_ROOF];
+		}
 		for (int i = 0; i < TYPES.length; i++)
 		{
 			if (TYPES[i] == type)
@@ -276,6 +497,31 @@ public final class RetroWall
 	public static List<RetroWall> all()
 	{
 		return WALLS;
+	}
+
+	/**
+	 * The family whose stone a model is repainted as. Each model belongs to one: the bundle holds
+	 * one repaint of it.
+	 */
+	public static Family familyOf(int model)
+	{
+		Family found = null;
+		for (RetroWall wall : WALLS)
+		{
+			boolean uses = Arrays.stream(wall.models).anyMatch(m -> m == model)
+				|| Arrays.stream(wall.centrepiece).anyMatch(m -> m == model)
+				|| Arrays.stream(wall.roofs).anyMatch(m -> m == model);
+			if (!uses)
+			{
+				continue;
+			}
+			if (found != null && found != wall.family)
+			{
+				throw new IllegalStateException("Model " + model + " is drawn by both " + found + " and " + wall.family);
+			}
+			found = wall.family;
+		}
+		return found;
 	}
 
 	/** Whether a part is bundled as it is rather than repainted. */
@@ -300,6 +546,13 @@ public final class RetroWall
 			for (int model : wall.centrepiece)
 			{
 				ids.add(model);
+			}
+			for (int model : wall.roofs)
+			{
+				if (model != -1)
+				{
+					ids.add(model);
+				}
 			}
 		}
 		return ids;

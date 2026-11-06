@@ -47,6 +47,7 @@ Under **Scenery**:
 - **Dairy cows**
 - **Fishing spots** - Excluding sailing-specific spots
 - **Varrock walls** — Varrock's stone walls in the 2005 brick texture, on their current shapes
+- **Falador walls** — Falador's white stone walls in the same 2005 brick, on their current shapes
 
 ![config](img/retronpcswapperconfig.png)
 
@@ -69,7 +70,7 @@ geometry, the animation, or both have to come from the 2005 data instead of the 
 
 Scenery stand-ins draw over the live object, which stays in the scene: its clickbox and menu
 options are the live ones. Scenery is lit with its 2005 values, so it can read a shade darker than
-the live objects around it. Varrock's walls keep their 2007 shapes, placements and lighting; only their
+the live objects around it. Varrock's and Falador's walls keep their current shapes, placements and lighting; only their
 stone is repainted, and its roofs and floors are left as they are.
 
 <details>

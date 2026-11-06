@@ -64,7 +64,7 @@ public class RetroWallRepainterTest
 			for (int modelId : RetroWall.modelIds())
 			{
 				int[] before = bounds(live(store, modelId));
-				int[] after = bounds(RetroWallRepainter.repaint(live(store, modelId)));
+				int[] after = bounds(RetroWallRepainter.repaint(live(store, modelId), RetroWall.familyOf(modelId)::isStone));
 				for (int i = 0; i < before.length; i++)
 				{
 					// Even entries are minimums, odd ones maximums; inward is positive
@@ -72,6 +72,79 @@ public class RetroWallRepainterTest
 					String label = "model " + modelId + " bound " + i + " " + before[i] + " -> " + after[i];
 					assertTrue(label, inward >= -1);
 					assertTrue(label, inward <= RetroWallRepainter.DEFAULT_RELIEF + 1);
+				}
+			}
+		}
+	}
+
+	/**
+	 * No kept face lies over brick in the same plane at the same render priority. Priority becomes
+	 * depth bias on the stand-in, so a tie left there flickers - as the Rising Sun Inn's skirting did.
+	 */
+	@Test
+	public void testKeptFacesNeverTieWithBrick() throws Exception
+	{
+		File liveDir = RetroAssetGenerator.resolveLiveCacheDir();
+		assumeTrue("live cache not present", liveDir != null);
+
+		try (Store store = new Store(liveDir))
+		{
+			store.load();
+			for (int modelId : RetroWall.modelIds())
+			{
+				if (RetroWall.isKept(modelId))
+				{
+					continue;
+				}
+				ModelDefinition m = RetroWallRepainter.repaint(live(store, modelId), RetroWall.familyOf(modelId)::isStone);
+				ModelDefinition lifted = RetroWallRepainter.liftTies(m);
+				for (int f = 0; f < lifted.faceCount; f++)
+				{
+					if (lifted.faceTextures[f] != -1 || lifted.faceColors[f] == RetroWallRepainter.CAP_COLOR)
+					{
+						continue;
+					}
+					assertTrue("model " + modelId + " face " + f + " ties with brick",
+						RetroWallRepainter.tieArea(lifted, f) < 8);
+				}
+			}
+		}
+	}
+
+	/**
+	 * Kept faces keep their own textures. The roof edges' slate trim once lost its texture and drew
+	 * its placeholder colour, 127, as a white line along every Falador roof.
+	 */
+	@Test
+	public void testKeptFacesKeepTheirTextures() throws Exception
+	{
+		File liveDir = RetroAssetGenerator.resolveLiveCacheDir();
+		assumeTrue("live cache not present", liveDir != null);
+
+		try (Store store = new Store(liveDir))
+		{
+			store.load();
+			for (int modelId : RetroWall.modelIds())
+			{
+				ModelDefinition before = live(store, modelId);
+				if (before.faceTextures == null || RetroWall.isKept(modelId))
+				{
+					continue;
+				}
+				ModelDefinition after = RetroWallRepainter.repaint(live(store, modelId), RetroWall.familyOf(modelId)::isStone);
+				for (int f = 0; f < before.faceCount; f++)
+				{
+					int texture = before.faceTextures[f];
+					if (texture == -1 || texture == RetroWallRepainter.BRICK_TEXTURE)
+					{
+						continue;
+					}
+					boolean kept = false;
+					for (int g = 0; g < after.faceCount && !kept; g++)
+					{
+						kept = after.faceTextures[g] == texture && (after.textureCoords[g] & 0xFF) != 0xFF;
+					}
+					assertTrue("model " + modelId + " lost texture " + texture, kept);
 				}
 			}
 		}
@@ -98,7 +171,7 @@ public class RetroWallRepainterTest
 					continue;
 				}
 				ModelDefinition before = live(store, modelId);
-				ModelDefinition after = RetroWallRepainter.repaint(live(store, modelId));
+				ModelDefinition after = RetroWallRepainter.repaint(live(store, modelId), RetroWall.familyOf(modelId)::isStone);
 				for (int y = -280; y < 0; y += 8)
 				{
 					double[] was = reach(before, y);
@@ -165,18 +238,20 @@ public class RetroWallRepainterTest
 			store.load();
 			for (int modelId : RetroWall.modelIds())
 			{
-				ModelDefinition m = RetroWallRepainter.repaint(live(store, modelId));
-				assertTexturePlanesHoldTheirFaces(modelId, m);
+				ModelDefinition before = live(store, modelId);
+				ModelDefinition m = RetroWallRepainter.repaint(live(store, modelId), RetroWall.familyOf(modelId)::isStone);
+				java.util.Set<String> carried = carriedTriangles(before);
+				assertTexturePlanesHoldTheirFaces(modelId, m, carried);
 				assertTrue("model " + modelId + " has " + m.numTextureFaces + " texture triangles",
 					m.numTextureFaces < 0xFF);
 				for (int f = 0; f < m.faceCount; f++)
 				{
-					if (m.faceTextures[f] == -1)
+					// Brick the repaint laid only: a kept face keeps its live texture and mapping
+					int t = m.textureCoords[f] & 0xFF;
+					if (m.faceTextures[f] != RetroWallRepainter.BRICK_TEXTURE || isCarried(m, t, carried))
 					{
 						continue;
 					}
-					assertEquals(RetroWallRepainter.BRICK_TEXTURE, m.faceTextures[f]);
-					int t = m.textureCoords[f];
 					assertTrue("model " + modelId + " face " + f + " has no texture triangle", t >= 0);
 					for (int corner : new int[]{m.faceIndices1[f], m.faceIndices2[f], m.faceIndices3[f]})
 					{
@@ -219,6 +294,10 @@ public class RetroWallRepainterTest
 					{
 						assertEquals(label + " type " + type, firstModel(def, type), wall.modelFor(type));
 					}
+					for (int type = RetroWall.FIRST_ROOF; type <= RetroWall.LAST_ROOF; type++)
+					{
+						assertEquals(label + " roof " + type, firstModel(def, type), wall.modelFor(type));
+					}
 				}
 				assertEquals(label + " mirror", def.isRotated(), wall.isMirrored());
 				assertEquals(label + " contour", def.getContouredGround() == 0, wall.isContoured());
@@ -244,15 +323,34 @@ public class RetroWallRepainterTest
 	 * the triangle's corners. Off it, the GPU moves the corner onto the plane along the camera ray,
 	 * and a face far from its plane streaks as the camera turns.
 	 */
-	private static void assertTexturePlanesHoldTheirFaces(int modelId, ModelDefinition m)
+	/** Where the live model's texture triangles start - kept faces carry them over unmoved. */
+	private static java.util.Set<String> carriedTriangles(ModelDefinition live)
+	{
+		java.util.Set<String> starts = new java.util.HashSet<>();
+		for (int t = 0; t < live.numTextureFaces; t++)
+		{
+			int p = live.texIndices1[t] & 0xFFFF;
+			starts.add(live.vertexX[p] + "," + live.vertexY[p] + "," + live.vertexZ[p]);
+		}
+		return starts;
+	}
+
+	private static boolean isCarried(ModelDefinition m, int triangle, java.util.Set<String> carried)
+	{
+		int p = m.texIndices1[triangle] & 0xFFFF;
+		return carried.contains(m.vertexX[p] + "," + m.vertexY[p] + "," + m.vertexZ[p]);
+	}
+
+	private static void assertTexturePlanesHoldTheirFaces(int modelId, ModelDefinition m, java.util.Set<String> carried)
 	{
 		for (int f = 0; f < m.faceCount; f++)
 		{
-			if (m.faceTextures[f] == -1)
+			// Brick the repaint laid only: a kept face keeps its live texture and mapping
+			int t = m.textureCoords[f] & 0xFF;
+			if (m.faceTextures[f] != RetroWallRepainter.BRICK_TEXTURE || isCarried(m, t, carried))
 			{
 				continue;
 			}
-			int t = m.textureCoords[f];
 			int p = m.texIndices1[t] & 0xFFFF;
 			int q = m.texIndices2[t] & 0xFFFF;
 			int r = m.texIndices3[t] & 0xFFFF;

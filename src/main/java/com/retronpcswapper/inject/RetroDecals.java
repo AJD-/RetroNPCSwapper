@@ -342,6 +342,20 @@ public final class RetroDecals
 		return count;
 	}
 
+	/**
+	 * Biases each face toward the camera by its render priority above the lowest, leaving the
+	 * vertices where they are: where a model lays one face over another in the same plane, the
+	 * higher priority wins the tie, as it did when priority decided the drawing order.
+	 */
+	public static void biasByPriority(RetroModel model)
+	{
+		byte[] priorities = model.getFaceRenderPriorities();
+		if (priorities != null)
+		{
+			bias(priorities, 0, model.getFaceCount(), model);
+		}
+	}
+
 	/** Biases faces {@code [start, end)} one step toward the camera, the ties a painted-over part wins. */
 	public static void biasOver(RetroModel model, int start, int end)
 	{

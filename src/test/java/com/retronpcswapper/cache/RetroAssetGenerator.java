@@ -556,7 +556,8 @@ public class RetroAssetGenerator
 						break;
 					case LIVE_REPAINTED:
 						part = decodeLiveModel(store, modelId);
-						part = part == null || RetroWall.isKept(modelId) ? part : RetroWallRepainter.repaint(part);
+						part = part == null || RetroWall.isKept(modelId) ? part
+							: RetroWallRepainter.repaint(part, RetroWall.familyOf(modelId)::isStone);
 						break;
 					default:
 						part = decodeLiveModel(store, modelId);
