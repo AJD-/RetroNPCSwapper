@@ -1,0 +1,322 @@
+/*
+ * Copyright (c) 2026, AJD
+ * All rights reserved.
+ *
+ * Redistribution and use in source and binary forms, with or without
+ * modification, are permitted provided that the following conditions are met:
+ *
+ * 1. Redistributions of source code must retain the above copyright notice, this
+ *    list of conditions and the following disclaimer.
+ * 2. Redistributions in binary form must reproduce the above copyright notice,
+ *    this list of conditions and the following disclaimer in the documentation
+ *    and/or other materials provided with the distribution.
+ *
+ * THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND
+ * ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED
+ * WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+ * DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR CONTRIBUTORS BE LIABLE FOR
+ * ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES
+ * (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
+ * LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND
+ * ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+ * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
+ * SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ */
+package com.retronpcswapper.cache;
+
+import static org.junit.Assert.assertArrayEquals;
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertTrue;
+import static org.junit.Assume.assumeTrue;
+import com.retronpcswapper.RetroWall;
+import java.io.File;
+import net.runelite.cache.IndexType;
+import net.runelite.cache.ObjectManager;
+import net.runelite.cache.definitions.ModelDefinition;
+import net.runelite.cache.definitions.ObjectDefinition;
+import net.runelite.cache.definitions.loaders.ModelLoader;
+import net.runelite.cache.fs.Archive;
+import net.runelite.cache.fs.Store;
+import org.junit.Test;
+
+public class RetroWallRepainterTest
+{
+	private static ModelDefinition live(Store store, int modelId) throws Exception
+	{
+		Archive archive = store.getIndex(IndexType.MODELS).getArchive(modelId);
+		return new ModelLoader().load(modelId, archive.decompress(store.getStorage().loadArchive(archive)));
+	}
+
+	/**
+	 * A repaint keeps the wall's shape: relief is pulled forward onto the face it stands proud of,
+	 * never past it, so the wall never grows past the bounds the roofs and doors meet. A wall with
+	 * no back - a facade of blocks over mortar - loses its mortar and shrinks by the relief at most.
+	 */
+	@Test
+	public void testRepaintKeepsEveryWallsBounds() throws Exception
+	{
+		File liveDir = RetroAssetGenerator.resolveLiveCacheDir();
+		assumeTrue("live cache not present", liveDir != null);
+
+		try (Store store = new Store(liveDir))
+		{
+			store.load();
+			for (int modelId : RetroWall.modelIds())
+			{
+				int[] before = bounds(live(store, modelId));
+				int[] after = bounds(RetroWallRepainter.repaint(live(store, modelId)));
+				for (int i = 0; i < before.length; i++)
+				{
+					// Even entries are minimums, odd ones maximums; inward is positive
+					int inward = i % 2 == 0 ? after[i] - before[i] : before[i] - after[i];
+					String label = "model " + modelId + " bound " + i + " " + before[i] + " -> " + after[i];
+					assertTrue(label, inward >= -1);
+					assertTrue(label, inward <= RetroWallRepainter.DEFAULT_RELIEF + 1);
+				}
+			}
+		}
+	}
+
+	/**
+	 * A diagonal wall still reaches the tile corners where it meets the next one, at every height.
+	 * Flattening once slid its ends along the tile edge, opening a slit at every seam.
+	 */
+	@Test
+	public void testDiagonalWallsStillReachTheirSeams() throws Exception
+	{
+		File liveDir = RetroAssetGenerator.resolveLiveCacheDir();
+		assumeTrue("live cache not present", liveDir != null);
+
+		try (Store store = new Store(liveDir))
+		{
+			store.load();
+			for (RetroWall wall : RetroWall.all())
+			{
+				int modelId = wall.modelFor(9);
+				if (modelId == -1)
+				{
+					continue;
+				}
+				ModelDefinition before = live(store, modelId);
+				ModelDefinition after = RetroWallRepainter.repaint(live(store, modelId));
+				for (int y = -280; y < 0; y += 8)
+				{
+					double[] was = reach(before, y);
+					double[] is = reach(after, y);
+					if (was == null)
+					{
+						continue;
+					}
+					String label = "model " + modelId + " at y " + y;
+					assertTrue(label + " lost its whole row", is != null);
+					// Only along the wall: across it, flattening the relief is the point
+					int along = was[1] - was[0] >= was[3] - was[2] ? 0 : 2;
+					assertEquals(label + " near end", was[along], is[along], 1.5);
+					assertEquals(label + " far end", was[along + 1], is[along + 1], 1.5);
+				}
+			}
+		}
+	}
+
+	/**
+	 * How far a model's faces reach along both diagonals at one height, as {min, max} of x + z and
+	 * then of x - z, or null where it has none.
+	 */
+	private static double[] reach(ModelDefinition m, int y)
+	{
+		double[] r = {Double.MAX_VALUE, -Double.MAX_VALUE, Double.MAX_VALUE, -Double.MAX_VALUE};
+		for (int f = 0; f < m.faceCount; f++)
+		{
+			int[] corners = {m.faceIndices1[f], m.faceIndices2[f], m.faceIndices3[f]};
+			for (int i = 0; i < 3; i++)
+			{
+				int a = corners[i];
+				int b = corners[(i + 1) % 3];
+				double ya = m.vertexY[a];
+				double yb = m.vertexY[b];
+				if ((ya - y) * (yb - y) > 0 || ya == yb)
+				{
+					continue;
+				}
+				double k = (y - ya) / (yb - ya);
+				double x = m.vertexX[a] + k * (m.vertexX[b] - m.vertexX[a]);
+				double z = m.vertexZ[a] + k * (m.vertexZ[b] - m.vertexZ[a]);
+				r[0] = Math.min(r[0], x + z);
+				r[1] = Math.max(r[1], x + z);
+				r[2] = Math.min(r[2], x - z);
+				r[3] = Math.max(r[3], x - z);
+			}
+		}
+		return r[0] == Double.MAX_VALUE ? null : r;
+	}
+
+	/**
+	 * The GPU clamps texture coordinates rather than repeating, so every textured face has to sit
+	 * inside one repeat of its triangle. And a face can name 254 triangles at most.
+	 */
+	@Test
+	public void testEveryTexturedFaceStaysInsideOneRepeat() throws Exception
+	{
+		File liveDir = RetroAssetGenerator.resolveLiveCacheDir();
+		assumeTrue("live cache not present", liveDir != null);
+
+		try (Store store = new Store(liveDir))
+		{
+			store.load();
+			for (int modelId : RetroWall.modelIds())
+			{
+				ModelDefinition m = RetroWallRepainter.repaint(live(store, modelId));
+				assertTexturePlanesHoldTheirFaces(modelId, m);
+				assertTrue("model " + modelId + " has " + m.numTextureFaces + " texture triangles",
+					m.numTextureFaces < 0xFF);
+				for (int f = 0; f < m.faceCount; f++)
+				{
+					if (m.faceTextures[f] == -1)
+					{
+						continue;
+					}
+					assertEquals(RetroWallRepainter.BRICK_TEXTURE, m.faceTextures[f]);
+					int t = m.textureCoords[f];
+					assertTrue("model " + modelId + " face " + f + " has no texture triangle", t >= 0);
+					for (int corner : new int[]{m.faceIndices1[f], m.faceIndices2[f], m.faceIndices3[f]})
+					{
+						double[] uv = uv(m, t, corner);
+						for (double c : uv)
+						{
+							assertTrue("model " + modelId + " face " + f + " uv " + c, c > -0.01 && c < 1.01);
+						}
+					}
+				}
+			}
+		}
+	}
+
+	/** {@link RetroWall} carries what ObjectComposition does not expose; it must match the cache. */
+	@Test
+	public void testTheWallTableMatchesTheLiveDefinitions() throws Exception
+	{
+		File liveDir = RetroAssetGenerator.resolveLiveCacheDir();
+		assumeTrue("live cache not present", liveDir != null);
+
+		try (Store store = new Store(liveDir))
+		{
+			store.load();
+			ObjectManager objects = new ObjectManager(store);
+			objects.load();
+
+			for (RetroWall wall : RetroWall.all())
+			{
+				ObjectDefinition def = objects.getObject(wall.getObjectId());
+				String label = "object " + wall.getObjectId();
+				if (def.getObjectTypes() == null)
+				{
+					// Standing on its tile, every model drawn together
+					assertArrayEquals(label + " models", def.getObjectModels(), wall.getCentrepiece());
+				}
+				else
+				{
+					for (int type : RetroWall.TYPES)
+					{
+						assertEquals(label + " type " + type, firstModel(def, type), wall.modelFor(type));
+					}
+				}
+				assertEquals(label + " mirror", def.isRotated(), wall.isMirrored());
+				assertEquals(label + " contour", def.getContouredGround() == 0, wall.isContoured());
+				assertEquals(label + " contour kind", true, def.getContouredGround() <= 0);
+				assertEquals(label + " ambient", def.getAmbient(), wall.getAmbient());
+				assertEquals(label + " contrast", def.getContrast(), wall.getContrast());
+				assertEquals(label + " scale x", def.getModelSizeX(), wall.getScaleX());
+				assertEquals(label + " scale y", def.getModelSizeHeight(), wall.getScaleY());
+				assertEquals(label + " scale z", def.getModelSizeY(), wall.getScaleZ());
+				assertEquals(label + " offset x", (int) (short) def.getOffsetX(), wall.getOffsetX());
+				assertEquals(label + " offset y", (int) (short) def.getOffsetHeight(), wall.getOffsetY());
+				assertEquals(label + " offset z", (int) (short) def.getOffsetY(), wall.getOffsetZ());
+				short[] find = def.getRecolorToFind() == null ? new short[0] : def.getRecolorToFind();
+				short[] replace = def.getRecolorToReplace() == null ? new short[0] : def.getRecolorToReplace();
+				assertArrayEquals(label + " recolour", find, wall.getRecolorFind());
+				assertArrayEquals(label + " recolour to", replace, wall.getRecolorReplace());
+			}
+		}
+	}
+
+	/**
+	 * Every textured corner lies on its texture triangle's plane, to within the integer rounding of
+	 * the triangle's corners. Off it, the GPU moves the corner onto the plane along the camera ray,
+	 * and a face far from its plane streaks as the camera turns.
+	 */
+	private static void assertTexturePlanesHoldTheirFaces(int modelId, ModelDefinition m)
+	{
+		for (int f = 0; f < m.faceCount; f++)
+		{
+			if (m.faceTextures[f] == -1)
+			{
+				continue;
+			}
+			int t = m.textureCoords[f];
+			int p = m.texIndices1[t] & 0xFFFF;
+			int q = m.texIndices2[t] & 0xFFFF;
+			int r = m.texIndices3[t] & 0xFFFF;
+			double[] u = {m.vertexX[q] - m.vertexX[p], m.vertexY[q] - m.vertexY[p], m.vertexZ[q] - m.vertexZ[p]};
+			double[] v = {m.vertexX[r] - m.vertexX[p], m.vertexY[r] - m.vertexY[p], m.vertexZ[r] - m.vertexZ[p]};
+			double[] n = {u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]};
+			double length = Math.sqrt(dot(n, n));
+			for (int corner : new int[]{m.faceIndices1[f], m.faceIndices2[f], m.faceIndices3[f]})
+			{
+				double[] d = {m.vertexX[corner] - m.vertexX[p], m.vertexY[corner] - m.vertexY[p], m.vertexZ[corner] - m.vertexZ[p]};
+				double distance = Math.abs(dot(d, n)) / length;
+				assertTrue("model " + modelId + " face " + f + " sits " + distance + " off its texture plane", distance < 1.5);
+			}
+		}
+	}
+
+	private static int firstModel(ObjectDefinition def, int type)
+	{
+		int[] types = def.getObjectTypes();
+		for (int i = 0; types != null && i < types.length; i++)
+		{
+			if (types[i] == type)
+			{
+				return def.getObjectModels()[i];
+			}
+		}
+		return -1;
+	}
+
+	private static int[] bounds(ModelDefinition m)
+	{
+		int[] b = {Integer.MAX_VALUE, Integer.MIN_VALUE, Integer.MAX_VALUE, Integer.MIN_VALUE, Integer.MAX_VALUE, Integer.MIN_VALUE};
+		for (int f = 0; f < m.faceCount; f++)
+		{
+			for (int v : new int[]{m.faceIndices1[f], m.faceIndices2[f], m.faceIndices3[f]})
+			{
+				b[0] = Math.min(b[0], m.vertexX[v]);
+				b[1] = Math.max(b[1], m.vertexX[v]);
+				b[2] = Math.min(b[2], m.vertexY[v]);
+				b[3] = Math.max(b[3], m.vertexY[v]);
+				b[4] = Math.min(b[4], m.vertexZ[v]);
+				b[5] = Math.max(b[5], m.vertexZ[v]);
+			}
+		}
+		return b;
+	}
+
+	/** A corner's coordinates in its texture triangle's basis, as the GPU projects them. */
+	private static double[] uv(ModelDefinition m, int triangle, int vertex)
+	{
+		int p = m.texIndices1[triangle] & 0xFFFF;
+		int q = m.texIndices2[triangle] & 0xFFFF;
+		int r = m.texIndices3[triangle] & 0xFFFF;
+		double[] origin = {m.vertexX[p], m.vertexY[p], m.vertexZ[p]};
+		double[] u = {m.vertexX[q] - origin[0], m.vertexY[q] - origin[1], m.vertexZ[q] - origin[2]};
+		double[] v = {m.vertexX[r] - origin[0], m.vertexY[r] - origin[1], m.vertexZ[r] - origin[2]};
+		double[] d = {m.vertexX[vertex] - origin[0], m.vertexY[vertex] - origin[1], m.vertexZ[vertex] - origin[2]};
+		double uu = dot(u, u), uv = dot(u, v), vv = dot(v, v), du = dot(d, u), dv = dot(d, v);
+		double det = uu * vv - uv * uv;
+		return new double[]{(du * vv - dv * uv) / det, (dv * uu - du * uv) / det};
+	}
+
+	private static double dot(double[] a, double[] b)
+	{
+		return a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+	}
+}

@@ -60,12 +60,14 @@ import lombok.extern.slf4j.Slf4j;
 import net.runelite.api.gameval.VarbitID;
 import net.runelite.api.Actor;
 import net.runelite.api.Client;
+import net.runelite.api.GameObject;
 import net.runelite.api.GameState;
 import net.runelite.api.Model;
 import net.runelite.api.NPC;
 import net.runelite.api.NPCComposition;
 import net.runelite.api.Player;
 import net.runelite.api.Renderable;
+import net.runelite.api.Scene;
 import net.runelite.api.TileItem;
 import net.runelite.api.WorldType;
 import net.runelite.api.WorldView;
@@ -85,6 +87,8 @@ import net.runelite.api.events.NpcSpawned;
 import net.runelite.api.events.PlayerDespawned;
 import net.runelite.api.events.PostItemComposition;
 import net.runelite.api.events.VarbitChanged;
+import net.runelite.api.events.WallObjectDespawned;
+import net.runelite.api.events.WallObjectSpawned;
 import net.runelite.api.events.WorldChanged;
 import net.runelite.api.hooks.DrawCallbacks;
 import net.runelite.client.callback.ClientThread;
@@ -166,6 +170,9 @@ public class RetroNpcSwapperPlugin extends Plugin
 
 	@Inject
 	private RetroScenerySwapper scenerySwapper;
+
+	@Inject
+	private RetroWallSwapper wallSwapper;
 
 	@Inject
 	private RenderCallbackManager renderCallbackManager;
@@ -256,6 +263,7 @@ public class RetroNpcSwapperPlugin extends Plugin
 		loadMappings();
 		loadAssetBundle();
 		renderCallbackManager.register(scenerySwapper);
+		renderCallbackManager.register(wallSwapper);
 		chatheadSwapper.start(this::chatheadFor);
 		overlayManager.add(chatheadOverlay);
 		clientThread.invoke(() ->
@@ -335,6 +343,7 @@ public class RetroNpcSwapperPlugin extends Plugin
 		// off-and-on would let this run after the next startUp registered, and unregister that.
 		// Once it is gone nothing hides the symbols, so the zone rebuild below puts them back.
 		renderCallbackManager.unregister(scenerySwapper);
+		renderCallbackManager.unregister(wallSwapper);
 		overlayManager.remove(chatheadOverlay);
 
 		clientThread.invoke(() ->
@@ -342,6 +351,7 @@ public class RetroNpcSwapperPlugin extends Plugin
 			// detach() stands the Interact Highlight takeover down as part of dropping the wrapper
 			// Ahead of detach, so the zones it rebuilds are rebuilt by whichever renderer is drawing
 			scenerySwapper.shutDown();
+			wallSwapper.shutDown();
 			detach();
 			withdrawOutlines();
 			resetAllModifiedNpcs();
@@ -638,12 +648,26 @@ public class RetroNpcSwapperPlugin extends Plugin
 	public void onGameObjectSpawned(GameObjectSpawned event)
 	{
 		scenerySwapper.onSpawned(event.getGameObject());
+		wallSwapper.onSpawned(event.getGameObject());
 	}
 
 	@Subscribe
 	public void onGameObjectDespawned(GameObjectDespawned event)
 	{
 		scenerySwapper.onDespawned(event.getGameObject());
+		wallSwapper.onDespawned(event.getGameObject());
+	}
+
+	@Subscribe
+	public void onWallObjectSpawned(WallObjectSpawned event)
+	{
+		wallSwapper.onSpawned(event.getWallObject());
+	}
+
+	@Subscribe
+	public void onWallObjectDespawned(WallObjectDespawned event)
+	{
+		wallSwapper.onDespawned(event.getWallObject());
 	}
 
 	@Subscribe
@@ -751,6 +775,7 @@ public class RetroNpcSwapperPlugin extends Plugin
 			|| gameStateChanged.getGameState() == GameState.HOPPING)
 		{
 			scenerySwapper.onLoading();
+			wallSwapper.onLoading();
 			targetTracker.onLoading();
 		}
 		else if (gameStateChanged.getGameState() == GameState.LOGGED_IN)
@@ -1083,6 +1108,7 @@ public class RetroNpcSwapperPlugin extends Plugin
 
 				modelCache.setBundle(bundle);
 				scenerySwapper.setBundle(bundle);
+				wallSwapper.setBundle(bundle);
 
 				// The load is off-thread, so NPCs are usually already on screen by the time it
 				// lands - and setBundle only drops what was built, it does not rebuild. Without
@@ -1139,6 +1165,7 @@ public class RetroNpcSwapperPlugin extends Plugin
 		shieldSwapper.refresh(shield, shield);
 		// Likewise the scenery
 		scenerySwapper.refresh(allowed && wrapper != null ? wantedScenery(config) : EnumSet.noneOf(RetroScenery.class));
+		wallSwapper.refresh(allowed && wrapper != null && config.swapVarrockWalls());
 	}
 
 	/**
@@ -1236,7 +1263,7 @@ public class RetroNpcSwapperPlugin extends Plugin
 		else if (isSupportedHost(current, findGpuPlugin()))
 		{
 			RetroDrawCallbacks callbacks = new RetroDrawCallbacks(current, this::substitute,
-				shieldSwapper::substituteGroundItem, scenerySwapper::isHidden);
+				shieldSwapper::substituteGroundItem, this::isStandInHidden);
 			client.setDrawCallbacks(callbacks);
 			wrapper = callbacks;
 			declinedHost = null;
@@ -1501,6 +1528,14 @@ public class RetroNpcSwapperPlugin extends Plugin
 		{
 			return shieldSwapper.substituteGroundItem(renderable, vanilla);
 		}
-		return scenerySwapper.substitute(vanilla);
+		Model scenery = scenerySwapper.substitute(vanilla);
+		return scenery != null ? scenery : wallSwapper.substitute(vanilla);
+	}
+
+	/** Whether a scenery or wall stand-in sits where the renderer hides scenery this frame. */
+	private boolean isStandInHidden(Scene scene, GameObject gameObject, Model model, RetroDrawCallbacks.SceneLevels levels)
+	{
+		return scenerySwapper.isHidden(scene, gameObject, model, levels)
+			|| wallSwapper.isHidden(scene, gameObject, model, levels);
 	}
 }

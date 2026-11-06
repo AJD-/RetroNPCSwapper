@@ -24,6 +24,7 @@
  */
 package com.retronpcswapper.cache;
 
+import com.retronpcswapper.RetroWall;
 import com.retronpcswapper.inject.*;
 
 import java.io.ByteArrayInputStream;
@@ -423,7 +424,13 @@ public class RetroAssetGenerator
 		// The armoured goblins' heads, 298 green (142) and 299 red (144), which the Goblin guard 489
 		// shares. Their own rig and emotes, so a namespace of their own
 		Spec.keyed("Goblin chatheads", RetroAssetBundle.GOBLIN_CHATHEAD_KEY_BASE,
-			Source.RETRO, Source.RETRO, new int[]{142, 144}, GOBLIN_CHAT_EMOTES)
+			Source.RETRO, Source.RETRO, new int[]{142, 144}, GOBLIN_CHAT_EMOTES),
+		// Scenery: Varrock's stone walls, the live meshes repainted in the 2005 brick texture. The
+		// 2007 rework placed new objects rather than changing the 2005 ones, so there is no 2005
+		// mesh to restore on today's layout; the live shapes keep their windows, battlements and ends
+		Spec.keyed("Varrock walls", RetroAssetBundle.REPAINTED_WALL_KEY_BASE,
+			Source.LIVE_REPAINTED, Source.LIVE_REPAINTED,
+			RetroWall.modelIds().stream().mapToInt(Integer::intValue).toArray(), new int[]{})
 	);
 
 	enum Source
@@ -434,7 +441,9 @@ public class RetroAssetGenerator
 		 * The November 2005 cache. Its clips are decoded onto rig ids of their own, see
 		 * {@link RetroFrameDecoder#RETRO_NOV_RIG_ID_BASE}.
 		 */
-		RETRO_NOV
+		RETRO_NOV,
+		/** The live cache, repainted by {@link RetroWallRepainter}. Meshes only. */
+		LIVE_REPAINTED
 	}
 
 	public static void main(String[] args) throws IOException
@@ -545,6 +554,10 @@ public class RetroAssetGenerator
 					case RETRO_NOV:
 						part = decodeRetroModel(retroNov, modelId);
 						break;
+					case LIVE_REPAINTED:
+						part = decodeLiveModel(store, modelId);
+						part = part == null || RetroWall.isKept(modelId) ? part : RetroWallRepainter.repaint(part);
+						break;
 					default:
 						part = decodeLiveModel(store, modelId);
 				}
@@ -570,11 +583,13 @@ public class RetroAssetGenerator
 			// means "no triangle", so a merged NPC can carry 254 of them at most. Checked here
 			// rather than at the merge, which runs per spawn on the client thread and could only
 			// degrade the mapping it was asked to preserve.
+			// Repainted walls are drawn one mesh at a time, never merged, so for them the limit is per mesh
 			int triangles = 0;
 			for (int modelId : spec.modelIds)
 			{
 				RetroMesh mesh = meshes.get(spec.keyBase + modelId);
-				triangles += mesh == null ? 0 : mesh.getTextureTriangleCount();
+				int count = mesh == null ? 0 : mesh.getTextureTriangleCount();
+				triangles = spec.source == Source.LIVE_REPAINTED ? Math.max(triangles, count) : triangles + count;
 			}
 			if (triangles >= 0xFF)
 			{

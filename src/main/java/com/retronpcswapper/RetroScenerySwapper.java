@@ -520,11 +520,12 @@ public class RetroScenerySwapper implements RenderCallback
 	 */
 	public boolean isHidden(Scene scene, GameObject gameObject, Model model, RetroDrawCallbacks.SceneLevels levels)
 	{
-		if (model == null || !carried.containsKey(model))
-		{
-			return false;
-		}
+		return model != null && carried.containsKey(model) && isHiddenAt(scene, gameObject, levels);
+	}
 
+	/** Whether the renderer hides scenery on a stand-in's tile this frame. */
+	static boolean isHiddenAt(Scene scene, GameObject gameObject, RetroDrawCallbacks.SceneLevels levels)
+	{
 		int offset = scene.getWorldViewId() == WorldView.TOPLEVEL ? SCENE_OFFSET : 0;
 		int x = (gameObject.getX() >> Perspective.LOCAL_COORD_BITS) + offset;
 		int y = (gameObject.getY() >> Perspective.LOCAL_COORD_BITS) + offset;

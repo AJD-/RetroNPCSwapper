@@ -1,0 +1,972 @@
+/*
+ * Copyright (c) 2026, AJD
+ * All rights reserved.
+ *
+ * Redistribution and use in source and binary forms, with or without
+ * modification, are permitted provided that the following conditions are met:
+ *
+ * 1. Redistributions of source code must retain the above copyright notice, this
+ *    list of conditions and the following disclaimer.
+ * 2. Redistributions in binary form must reproduce the above copyright notice,
+ *    this list of conditions and the following disclaimer in the documentation
+ *    and/or other materials provided with the distribution.
+ *
+ * THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND
+ * ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED
+ * WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+ * DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR CONTRIBUTORS BE LIABLE FOR
+ * ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES
+ * (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
+ * LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND
+ * ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+ * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
+ * SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ */
+package com.retronpcswapper.cache;
+
+import java.awt.geom.Area;
+import java.awt.geom.Path2D;
+import java.awt.geom.PathIterator;
+import java.awt.geom.Rectangle2D;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.TreeSet;
+import net.runelite.cache.definitions.ModelDefinition;
+
+/**
+ * Repaints a live Varrock wall in the 2005 brick texture: relief flattened, grey stone faces merged
+ * per plane and mapped the way model 634 maps texture 2. Other faces are kept as they are.
+ */
+final class RetroWallRepainter
+{
+	/** Texture 2, small stone bricks. */
+	static final short BRICK_TEXTURE = 2;
+
+	/** Model 634's untextured cap colour. */
+	static final short CAP_COLOR = 24;
+
+	/** One texture repeat up the wall, from model 634. */
+	static final int REPEAT_HEIGHT = 240;
+
+	/** Half a tile: model 634's texture spans the tile edge to edge. */
+	private static final int HALF_TILE = 64;
+
+	/** Default relief depth snapped flat, in model units. */
+	static final int DEFAULT_RELIEF = 4;
+
+	/** The directions a wall face can face: the axes and both diagonals. */
+	private static final int[][] DIRECTIONS = {{1, 0}, {0, 1}, {1, 1}, {1, -1}};
+
+	private static final double FACING = 0.95;
+
+	/** A direction is flattened along when this much of the wall area faces it. */
+	private static final double DOMINANT_SHARE = 0.2;
+
+	/**
+	 * Faces steeper than this take the texture - walls, and the sloped stone of buttress steps and
+	 * chamfers. Only the near-flat tops are caps, in model 634's cap colour.
+	 */
+	private static final double WALL_NY = 0.9;
+
+	private RetroWallRepainter()
+	{
+	}
+
+	static ModelDefinition repaint(ModelDefinition live)
+	{
+		return repaint(live, DEFAULT_RELIEF);
+	}
+
+	static ModelDefinition repaint(ModelDefinition live, int relief)
+	{
+		double[] x = new double[live.vertexCount];
+		double[] y = new double[live.vertexCount];
+		double[] z = new double[live.vertexCount];
+		for (int v = 0; v < live.vertexCount; v++)
+		{
+			x[v] = live.vertexX[v];
+			y[v] = live.vertexY[v];
+			z[v] = live.vertexZ[v];
+		}
+		for (int[] direction : dominantDirections(live, x, y, z))
+		{
+			snap(live, x, y, z, direction, relief);
+		}
+
+		Builder out = new Builder(live.priority);
+		Map<String, Group> groups = new LinkedHashMap<>();
+
+		for (int f = 0; f < live.faceCount; f++)
+		{
+			int a = live.faceIndices1[f];
+			int b = live.faceIndices2[f];
+			int c = live.faceIndices3[f];
+			double[] n = normal(x[a], y[a], z[a], x[b], y[b], z[b], x[c], y[c], z[c]);
+			double length = length(n);
+			if (length < 1e-6)
+			{
+				continue;
+			}
+
+			if (!isStone(live, f))
+			{
+				out.copyFace(live, f, x, y, z);
+				continue;
+			}
+
+			n[0] /= length;
+			n[1] /= length;
+			n[2] /= length;
+			boolean wall = Math.abs(n[1]) < WALL_NY;
+			double offset = n[0] * x[a] + n[1] * y[a] + n[2] * z[a];
+			String key = (wall ? "w" : "c") + Math.round(n[0] * 100) + "," + Math.round(n[1] * 100) + ","
+				+ Math.round(n[2] * 100) + "@" + Math.round(offset * 2);
+			Group group = groups.computeIfAbsent(key, k -> new Group(n, offset, wall));
+			group.add(x[a], y[a], z[a], x[b], y[b], z[b], x[c], y[c], z[c]);
+		}
+
+		for (Group group : groups.values())
+		{
+			group.emit(out);
+		}
+		return out.build(live.id);
+	}
+
+	/**
+	 * The directions the wall itself runs across, by area. Chamfers on a block face the diagonals
+	 * too, and flattening along those would pull the block off the face it was just snapped to.
+	 */
+	private static List<int[]> dominantDirections(ModelDefinition m, double[] x, double[] y, double[] z)
+	{
+		double[] area = new double[DIRECTIONS.length];
+		double total = 0;
+		for (int f = 0; f < m.faceCount; f++)
+		{
+			int a = m.faceIndices1[f];
+			int b = m.faceIndices2[f];
+			int c = m.faceIndices3[f];
+			double[] n = normal(x[a], y[a], z[a], x[b], y[b], z[b], x[c], y[c], z[c]);
+			double length = length(n);
+			if (length < 1e-6 || Math.abs(n[1]) / length > 1 - FACING)
+			{
+				continue;
+			}
+			total += length;
+			for (int d = 0; d < DIRECTIONS.length; d++)
+			{
+				double dx = DIRECTIONS[d][0];
+				double dz = DIRECTIONS[d][1];
+				if (Math.abs(n[0] * dx + n[2] * dz) / (length * Math.sqrt(dx * dx + dz * dz)) > FACING)
+				{
+					area[d] += length;
+				}
+			}
+		}
+
+		List<int[]> dominant = new ArrayList<>();
+		for (int d = 0; d < DIRECTIONS.length; d++)
+		{
+			if (total > 0 && area[d] / total >= DOMINANT_SHARE)
+			{
+				dominant.add(DIRECTIONS[d]);
+			}
+		}
+		return dominant;
+	}
+
+	/**
+	 * Flattens relief facing along one horizontal direction: every vertex lying within
+	 * {@code relief} behind a face plane facing that way - mortar grooves, block chamfers - moves
+	 * forward onto it, along the direction, so the outline across it is kept.
+	 */
+	private static void snap(ModelDefinition m, double[] x, double[] y, double[] z, int[] direction, int relief)
+	{
+		double dx = direction[0];
+		double dz = direction[1];
+		double scale = Math.sqrt(dx * dx + dz * dz);
+		double reach = relief * scale + 1e-6;
+		double[] bounds = {Double.MAX_VALUE, -Double.MAX_VALUE, Double.MAX_VALUE, -Double.MAX_VALUE};
+		for (int v = 0; v < x.length; v++)
+		{
+			bounds[0] = Math.min(bounds[0], x[v]);
+			bounds[1] = Math.max(bounds[1], x[v]);
+			bounds[2] = Math.min(bounds[2], z[v]);
+			bounds[3] = Math.max(bounds[3], z[v]);
+		}
+
+		// Only stone is flattened; plaster and wood that touch no stone keep their shape
+		boolean[] stone = new boolean[x.length];
+		for (int f = 0; f < m.faceCount; f++)
+		{
+			if (isStone(m, f))
+			{
+				stone[m.faceIndices1[f]] = true;
+				stone[m.faceIndices2[f]] = true;
+				stone[m.faceIndices3[f]] = true;
+			}
+		}
+
+		for (int sign = 1; sign >= -1; sign -= 2)
+		{
+			// Signed so that larger is further out
+			TreeSet<Double> planes = new TreeSet<>();
+			for (int f = 0; f < m.faceCount; f++)
+			{
+				int a = m.faceIndices1[f];
+				int b = m.faceIndices2[f];
+				int c = m.faceIndices3[f];
+				double[] n = normal(x[a], y[a], z[a], x[b], y[b], z[b], x[c], y[c], z[c]);
+				double length = length(n);
+				if (length > 1e-6 && sign * (n[0] * dx + n[2] * dz) / (length * scale) > FACING)
+				{
+					planes.add(Math.rint(sign * (x[a] * dx + z[a] * dz) * 2) / 2);
+				}
+			}
+
+			// Outermost first, so a plane recessed behind another is itself pulled forward
+			double[] targets = new double[x.length];
+			java.util.Arrays.fill(targets, Double.NaN);
+			for (double plane : planes.descendingSet())
+			{
+				for (int v = 0; v < x.length; v++)
+				{
+					double coordinate = sign * (x[v] * dx + z[v] * dz);
+					if (stone[v] && Double.isNaN(targets[v]) && coordinate < plane + 0.5 && coordinate > plane - reach)
+					{
+						targets[v] = plane;
+					}
+				}
+			}
+			for (int v = 0; v < x.length; v++)
+			{
+				if (Double.isNaN(targets[v]))
+				{
+					continue;
+				}
+				double target = sign * targets[v];
+				if (dx == 0 || dz == 0)
+				{
+					double step = (target - (x[v] * dx + z[v] * dz)) / (scale * scale);
+					x[v] += step * dx;
+					z[v] += step * dz;
+					continue;
+				}
+
+				// Along a diagonal, a vertex on the tile's edge stays put: that is where the wall meets the
+				// next one, and sliding it along the edge opens a slit at the seam. One the move would
+				// carry past the model's bounds stops at them, still on the target plane
+				if (x[v] == bounds[0] || x[v] == bounds[1] || z[v] == bounds[2] || z[v] == bounds[3])
+				{
+					continue;
+				}
+				// A move of an odd number of units would leave the vertex on half units, which the merged
+				// stone and the kept faces round apart; the nearest whole point on the plane instead
+				double change = target - (x[v] * dx + z[v] * dz);
+				double nx = x[v] + Math.floor(change / 2) * dx;
+				double nz = z[v] + (change - Math.floor(change / 2)) * dz;
+				if (nx < bounds[0] || nx > bounds[1])
+				{
+					nx = clamp(nx, bounds[0], bounds[1]);
+					nz = (target - nx * dx) / dz;
+				}
+				if (nz < bounds[2] || nz > bounds[3])
+				{
+					nz = clamp(nz, bounds[2], bounds[3]);
+					nx = clamp((target - nz * dz) / dx, bounds[0], bounds[1]);
+				}
+				x[v] = nx;
+				z[v] = nz;
+			}
+		}
+	}
+
+	private static double clamp(double value, double min, double max)
+	{
+		return Math.max(min, Math.min(max, value));
+	}
+
+	/** Untextured, opaque and unsaturated: the live walls' greys. */
+	static boolean isStone(ModelDefinition m, int face)
+	{
+		if (m.faceTextures != null && m.faceTextures[face] != -1)
+		{
+			return false;
+		}
+		if (m.faceTransparencies != null && m.faceTransparencies[face] != 0)
+		{
+			return false;
+		}
+		int color = m.faceColors[face] & 0xFFFF;
+		return (color >> 7 & 7) == 0;
+	}
+
+	private static double[] normal(double ax, double ay, double az, double bx, double by, double bz,
+		double cx, double cy, double cz)
+	{
+		double ux = bx - ax, uy = by - ay, uz = bz - az;
+		double vx = cx - ax, vy = cy - ay, vz = cz - az;
+		return new double[]{uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx};
+	}
+
+	private static double length(double[] n)
+	{
+		return Math.sqrt(n[0] * n[0] + n[1] * n[1] + n[2] * n[2]);
+	}
+
+	/** Coplanar stone faces of one material, merged in the plane's own 2D basis. */
+	private static final class Group
+	{
+		final double[] n;
+		final double offset;
+		final boolean wall;
+		/** In-plane axes: s across, t along y on a wall. */
+		final double[] s;
+		final double[] t;
+		final double[] origin;
+		final Area area = new Area();
+
+		/** Where the texture repeats start, set as the group is emitted: see {@link #emit}. */
+		private double rise;
+		private double lift;
+		private double anchorS;
+		private double spanS;
+
+		Group(double[] n, double offset, boolean wall)
+		{
+			this.n = n;
+			this.offset = offset;
+			this.wall = wall;
+			double[] up = wall ? new double[]{0, 1, 0} : new double[]{0, 0, 1};
+			double dot = up[0] * n[0] + up[1] * n[1] + up[2] * n[2];
+			double[] along = {up[0] - dot * n[0], up[1] - dot * n[1], up[2] - dot * n[2]};
+			double length = length(along);
+			if (length < 1e-6)
+			{
+				along = new double[]{1, 0, 0};
+				length = 1;
+			}
+			t = new double[]{along[0] / length, along[1] / length, along[2] / length};
+			s = new double[]{
+				t[1] * n[2] - t[2] * n[1],
+				t[2] * n[0] - t[0] * n[2],
+				t[0] * n[1] - t[1] * n[0]};
+			origin = new double[]{n[0] * offset, n[1] * offset, n[2] * offset};
+		}
+
+		void add(double ax, double ay, double az, double bx, double by, double bz, double cx, double cy, double cz)
+		{
+			Path2D.Double path = new Path2D.Double();
+			path.moveTo(dot(s, ax, ay, az), dot(t, ax, ay, az));
+			path.lineTo(dot(s, bx, by, bz), dot(t, bx, by, bz));
+			path.lineTo(dot(s, cx, cy, cz), dot(t, cx, cy, cz));
+			path.closePath();
+			area.add(new Area(path));
+		}
+
+		/**
+		 * Triangulates the merged region, cut at each texture repeat on a wall: the GPU clamps the
+		 * texture rather than repeating it, so each repeat needs a triangle of its own.
+		 */
+		void emit(Builder out)
+		{
+			if (area.isEmpty())
+			{
+				return;
+			}
+
+			Rectangle2D bounds = area.getBounds2D();
+			if (!wall)
+			{
+				emitRegion(out, area, -1, 0);
+				return;
+			}
+
+			// Up the wall, model y (negative upward) is linear in t: band k spans y in [-(k+1)*240, -k*240]
+			rise = Math.sqrt(1 - n[1] * n[1]);
+			lift = n[1] * offset;
+			int first = (int) Math.floor(-(bounds.getMaxY() * rise + lift) / REPEAT_HEIGHT + 1e-6);
+			int last = (int) Math.floor(-(bounds.getMinY() * rise + lift) / REPEAT_HEIGHT - 1e-6);
+
+			// Across it, s is horizontal: repeat r spans the tile from its anchor edge, r tiles along
+			double[] anchor = Builder.anchor(n, origin);
+			anchorS = s[0] * anchor[0] + s[2] * anchor[1];
+			spanS = s[0] * anchor[2] + s[2] * anchor[3];
+			double fromS = (bounds.getMinX() - anchorS) / spanS;
+			double toS = (bounds.getMaxX() - anchorS) / spanS;
+			int firstRepeat = (int) Math.floor(Math.min(fromS, toS) + 1e-6);
+			int lastRepeat = (int) Math.ceil(Math.max(fromS, toS) - 1e-6) - 1;
+
+			for (int band = first; band <= last; band++)
+			{
+				double top = (-(band + 1.0) * REPEAT_HEIGHT - lift) / rise;
+				double bottom = (-band * (double) REPEAT_HEIGHT - lift) / rise;
+				for (int repeat = firstRepeat; repeat <= lastRepeat; repeat++)
+				{
+					double s0 = anchorS + repeat * spanS;
+					double s1 = s0 + spanS;
+					Area piece = new Area(new Rectangle2D.Double(Math.min(s0, s1), top,
+						Math.abs(spanS), bottom - top));
+					piece.intersect(area);
+					if (!piece.isEmpty())
+					{
+						emitRegion(out, piece, band, repeat);
+					}
+				}
+			}
+		}
+
+		/**
+		 * The texture triangle for one repeat, laid out as model 634's - up the wall one repeat from the
+		 * band's foot, across from the tile edge - and on this face's own plane. Off the plane, the GPU
+		 * projects each corner onto it along the camera ray, which a sloped face turns into streaks.
+		 */
+		private int textureTriangle(Builder out, int band, int repeat)
+		{
+			double foot = -band * (double) REPEAT_HEIGHT;
+			double across = anchorS + repeat * spanS;
+			double[] p = point(across, (foot - lift) / rise);
+			double[] up = point(across, (foot - REPEAT_HEIGHT - lift) / rise);
+			double[] next = point(across + spanS, (foot - lift) / rise);
+			return out.textureTriangle(this, band, repeat, p, up, next);
+		}
+
+		private double[] point(double sCoord, double tCoord)
+		{
+			return new double[]{
+				origin[0] + s[0] * sCoord + t[0] * tCoord,
+				origin[1] + s[1] * sCoord + t[1] * tCoord,
+				origin[2] + s[2] * sCoord + t[2] * tCoord};
+		}
+
+		private void emitRegion(Builder out, Area region, int band, int repeat)
+		{
+			int triangle = band < 0 ? -1 : textureTriangle(out, band, repeat);
+			short color = band < 0 ? CAP_COLOR : 127;
+			short texture = band < 0 ? -1 : BRICK_TEXTURE;
+
+			for (double[][] polygon : Triangulator.triangulate(region))
+			{
+				int[] corners = new int[3];
+				for (int i = 0; i < 3; i++)
+				{
+					double[] p = polygon[i];
+					corners[i] = out.vertex(
+						origin[0] + s[0] * p[0] + t[0] * p[1],
+						origin[1] + s[1] * p[0] + t[1] * p[1],
+						origin[2] + s[2] * p[0] + t[2] * p[1]);
+				}
+				out.face(corners[0], corners[1], corners[2], n, color, texture, triangle);
+			}
+		}
+	}
+
+	private static double dot(double[] axis, double x, double y, double z)
+	{
+		return axis[0] * x + axis[1] * y + axis[2] * z;
+	}
+
+	/** Ear clipping over an area's outlines, holes bridged into the outline that holds them. */
+	static final class Triangulator
+	{
+		private static final double EPSILON = 1e-6;
+
+		private Triangulator()
+		{
+		}
+
+		static List<double[][]> triangulate(Area area)
+		{
+			List<List<double[]>> loops = loops(area);
+			List<List<double[]>> outers = new ArrayList<>();
+			List<List<double[]>> holes = new ArrayList<>();
+			for (List<double[]> loop : loops)
+			{
+				// Counter-clockwise outlines are the region; clockwise ones are holes in it
+				if (signedArea(loop) > 0)
+				{
+					outers.add(loop);
+				}
+				else
+				{
+					holes.add(loop);
+				}
+			}
+
+			List<double[][]> triangles = new ArrayList<>();
+			for (List<double[]> outer : outers)
+			{
+				List<List<double[]>> mine = new ArrayList<>();
+				for (List<double[]> hole : holes)
+				{
+					if (contains(outer, hole.get(0)))
+					{
+						mine.add(hole);
+					}
+				}
+				List<double[]> polygon = new ArrayList<>(outer);
+				mine.sort((a, b) -> Double.compare(maxX(b), maxX(a)));
+				for (List<double[]> hole : mine)
+				{
+					polygon = bridge(polygon, hole);
+				}
+				clip(polygon, triangles);
+			}
+			return triangles;
+		}
+
+		/** The area's closed outlines, counter-clockwise for the region, duplicates and collinear points dropped. */
+		private static List<List<double[]>> loops(Area area)
+		{
+			List<List<double[]>> loops = new ArrayList<>();
+			List<double[]> current = new ArrayList<>();
+			double[] coords = new double[6];
+			for (PathIterator it = area.getPathIterator(null); !it.isDone(); it.next())
+			{
+				int type = it.currentSegment(coords);
+				if (type == PathIterator.SEG_MOVETO)
+				{
+					current = new ArrayList<>();
+					current.add(new double[]{round(coords[0]), round(coords[1])});
+				}
+				else if (type == PathIterator.SEG_LINETO)
+				{
+					current.add(new double[]{round(coords[0]), round(coords[1])});
+				}
+				else if (type == PathIterator.SEG_CLOSE)
+				{
+					List<double[]> clean = clean(current);
+					if (clean.size() >= 3 && Math.abs(signedArea(clean)) > EPSILON)
+					{
+						loops.add(clean);
+					}
+				}
+			}
+
+			// Area's winding is not documented; orient so the largest loop counts as the region
+			double largest = 0;
+			for (List<double[]> loop : loops)
+			{
+				if (Math.abs(signedArea(loop)) > Math.abs(largest))
+				{
+					largest = signedArea(loop);
+				}
+			}
+			if (largest < 0)
+			{
+				for (List<double[]> loop : loops)
+				{
+					java.util.Collections.reverse(loop);
+				}
+			}
+			return loops;
+		}
+
+		private static double round(double value)
+		{
+			return Math.round(value * 1000) / 1000.0;
+		}
+
+		private static List<double[]> clean(List<double[]> points)
+		{
+			List<double[]> out = new ArrayList<>();
+			for (double[] p : points)
+			{
+				if (out.isEmpty() || !same(out.get(out.size() - 1), p))
+				{
+					out.add(p);
+				}
+			}
+			while (out.size() > 1 && same(out.get(0), out.get(out.size() - 1)))
+			{
+				out.remove(out.size() - 1);
+			}
+
+			boolean changed = true;
+			while (changed && out.size() >= 3)
+			{
+				changed = false;
+				for (int i = 0; i < out.size(); i++)
+				{
+					double[] a = out.get((i + out.size() - 1) % out.size());
+					double[] b = out.get(i);
+					double[] c = out.get((i + 1) % out.size());
+					if (Math.abs(cross(a, b, c)) < 1e-3)
+					{
+						out.remove(i);
+						changed = true;
+						break;
+					}
+				}
+			}
+			return out;
+		}
+
+		private static boolean same(double[] a, double[] b)
+		{
+			return Math.abs(a[0] - b[0]) < 1e-3 && Math.abs(a[1] - b[1]) < 1e-3;
+		}
+
+		static double signedArea(List<double[]> loop)
+		{
+			double sum = 0;
+			for (int i = 0; i < loop.size(); i++)
+			{
+				double[] a = loop.get(i);
+				double[] b = loop.get((i + 1) % loop.size());
+				sum += a[0] * b[1] - b[0] * a[1];
+			}
+			return sum / 2;
+		}
+
+		private static double cross(double[] a, double[] b, double[] c)
+		{
+			return (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
+		}
+
+		private static double maxX(List<double[]> loop)
+		{
+			double max = Double.NEGATIVE_INFINITY;
+			for (double[] p : loop)
+			{
+				max = Math.max(max, p[0]);
+			}
+			return max;
+		}
+
+		private static boolean contains(List<double[]> loop, double[] p)
+		{
+			boolean inside = false;
+			for (int i = 0, j = loop.size() - 1; i < loop.size(); j = i++)
+			{
+				double[] a = loop.get(i);
+				double[] b = loop.get(j);
+				if ((a[1] > p[1]) != (b[1] > p[1])
+					&& p[0] < (b[0] - a[0]) * (p[1] - a[1]) / (b[1] - a[1]) + a[0])
+				{
+					inside = !inside;
+				}
+			}
+			return inside;
+		}
+
+		/**
+		 * Joins a hole into the polygon around it along a segment from the hole's rightmost vertex to
+		 * the nearest polygon vertex that sees it, walking the hole the other way round.
+		 */
+		private static List<double[]> bridge(List<double[]> polygon, List<double[]> hole)
+		{
+			int h = 0;
+			for (int i = 1; i < hole.size(); i++)
+			{
+				if (hole.get(i)[0] > hole.get(h)[0])
+				{
+					h = i;
+				}
+			}
+			double[] from = hole.get(h);
+
+			int best = -1;
+			double bestDistance = Double.MAX_VALUE;
+			for (int i = 0; i < polygon.size(); i++)
+			{
+				double[] to = polygon.get(i);
+				double distance = (to[0] - from[0]) * (to[0] - from[0]) + (to[1] - from[1]) * (to[1] - from[1]);
+				if (distance < bestDistance && visible(from, to, polygon, hole))
+				{
+					best = i;
+					bestDistance = distance;
+				}
+			}
+			if (best < 0)
+			{
+				return polygon;
+			}
+
+			List<double[]> joined = new ArrayList<>();
+			for (int i = 0; i <= best; i++)
+			{
+				joined.add(polygon.get(i));
+			}
+			for (int i = 0; i <= hole.size(); i++)
+			{
+				joined.add(hole.get((h + i) % hole.size()));
+			}
+			for (int i = best; i < polygon.size(); i++)
+			{
+				joined.add(polygon.get(i));
+			}
+			return joined;
+		}
+
+		private static boolean visible(double[] from, double[] to, List<double[]> polygon, List<double[]> hole)
+		{
+			for (List<double[]> loop : java.util.Arrays.asList(polygon, hole))
+			{
+				for (int i = 0; i < loop.size(); i++)
+				{
+					double[] a = loop.get(i);
+					double[] b = loop.get((i + 1) % loop.size());
+					if (same(a, from) || same(b, from) || same(a, to) || same(b, to))
+					{
+						continue;
+					}
+					if (intersects(from, to, a, b))
+					{
+						return false;
+					}
+				}
+			}
+			return true;
+		}
+
+		private static boolean intersects(double[] p1, double[] p2, double[] q1, double[] q2)
+		{
+			double d1 = cross(q1, q2, p1);
+			double d2 = cross(q1, q2, p2);
+			double d3 = cross(p1, p2, q1);
+			double d4 = cross(p1, p2, q2);
+			return ((d1 > EPSILON && d2 < -EPSILON) || (d1 < -EPSILON && d2 > EPSILON))
+				&& ((d3 > EPSILON && d4 < -EPSILON) || (d3 < -EPSILON && d4 > EPSILON));
+		}
+
+		/** Ear clipping of a counter-clockwise polygon, possibly with bridge seams. */
+		private static void clip(List<double[]> polygon, List<double[][]> out)
+		{
+			List<double[]> remaining = new ArrayList<>(polygon);
+			int guard = remaining.size() * remaining.size() + 10;
+			while (remaining.size() > 3 && guard-- > 0)
+			{
+				boolean clipped = false;
+				for (int i = 0; i < remaining.size(); i++)
+				{
+					double[] a = remaining.get((i + remaining.size() - 1) % remaining.size());
+					double[] b = remaining.get(i);
+					double[] c = remaining.get((i + 1) % remaining.size());
+					double turn = cross(a, b, c);
+					if (Math.abs(turn) < EPSILON)
+					{
+						// Collinear, or a bridge seam folding back on itself: no area to keep
+						remaining.remove(i);
+						clipped = true;
+						break;
+					}
+					if (turn < 0 || containsAny(a, b, c, remaining))
+					{
+						continue;
+					}
+					out.add(new double[][]{a, b, c});
+					remaining.remove(i);
+					clipped = true;
+					break;
+				}
+				if (!clipped)
+				{
+					break;
+				}
+			}
+			if (remaining.size() == 3 && cross(remaining.get(0), remaining.get(1), remaining.get(2)) > EPSILON)
+			{
+				out.add(new double[][]{remaining.get(0), remaining.get(1), remaining.get(2)});
+			}
+		}
+
+		private static boolean containsAny(double[] a, double[] b, double[] c, List<double[]> points)
+		{
+			for (double[] p : points)
+			{
+				if (p == a || p == b || p == c || same(p, a) || same(p, b) || same(p, c))
+				{
+					continue;
+				}
+				if (cross(a, b, p) >= -EPSILON && cross(b, c, p) >= -EPSILON && cross(c, a, p) >= -EPSILON)
+				{
+					return true;
+				}
+			}
+			return false;
+		}
+	}
+
+	/** Accumulates the repainted model, welding vertices by position. */
+	private static final class Builder
+	{
+		final byte priority;
+		final List<int[]> vertices = new ArrayList<>();
+		final Map<Long, Integer> byPosition = new HashMap<>();
+		final List<int[]> faces = new ArrayList<>();
+		final List<Short> colors = new ArrayList<>();
+		final List<Short> textures = new ArrayList<>();
+		final List<Byte> coords = new ArrayList<>();
+		final List<Byte> renderTypes = new ArrayList<>();
+		final List<Byte> transparencies = new ArrayList<>();
+		final List<Byte> priorities = new ArrayList<>();
+		final List<int[]> triangles = new ArrayList<>();
+		final Map<List<Object>, Integer> triangleKeys = new HashMap<>();
+
+		Builder(byte priority)
+		{
+			this.priority = priority;
+		}
+
+		int vertex(double x, double y, double z)
+		{
+			int ix = (int) Math.round(x);
+			int iy = (int) Math.round(y);
+			int iz = (int) Math.round(z);
+			long key = ((long) (ix & 0x1FFFFF) << 42) | ((long) (iy & 0x1FFFFF) << 21) | (iz & 0x1FFFFF);
+			Integer index = byPosition.get(key);
+			if (index == null)
+			{
+				index = vertices.size();
+				vertices.add(new int[]{ix, iy, iz});
+				byPosition.put(key, index);
+			}
+			return index;
+		}
+
+		void copyFace(ModelDefinition m, int f, double[] x, double[] y, double[] z)
+		{
+			int a = vertex(x[m.faceIndices1[f]], y[m.faceIndices1[f]], z[m.faceIndices1[f]]);
+			int b = vertex(x[m.faceIndices2[f]], y[m.faceIndices2[f]], z[m.faceIndices2[f]]);
+			int c = vertex(x[m.faceIndices3[f]], y[m.faceIndices3[f]], z[m.faceIndices3[f]]);
+			if (a == b || b == c || a == c)
+			{
+				return;
+			}
+			faces.add(new int[]{a, b, c});
+			colors.add(m.faceColors[f]);
+			textures.add((short) -1);
+			coords.add((byte) -1);
+			renderTypes.add(m.faceRenderTypes == null ? 0 : m.faceRenderTypes[f]);
+			transparencies.add(m.faceTransparencies == null ? 0 : m.faceTransparencies[f]);
+			priorities.add(m.faceRenderPriorities == null ? priority : m.faceRenderPriorities[f]);
+		}
+
+		void face(int a, int b, int c, double[] n, short color, short texture, int triangle)
+		{
+			if (a == b || b == c || a == c)
+			{
+				return;
+			}
+			int[] va = vertices.get(a), vb = vertices.get(b), vc = vertices.get(c);
+			double[] fn = normal(va[0], va[1], va[2], vb[0], vb[1], vb[2], vc[0], vc[1], vc[2]);
+			if (length(fn) < 1e-6)
+			{
+				return;
+			}
+			if (fn[0] * n[0] + fn[1] * n[1] + fn[2] * n[2] < 0)
+			{
+				int swap = b;
+				b = c;
+				c = swap;
+			}
+			faces.add(new int[]{a, b, c});
+			colors.add(color);
+			textures.add(texture);
+			coords.add((byte) triangle);
+			renderTypes.add((byte) 0);
+			transparencies.add((byte) 0);
+			priorities.add(priority);
+		}
+
+		/**
+		 * Where a wall plane's texture starts and which way it runs across, laid out as model 634's:
+		 * from the tile's +64 edge, or the +x end of a diagonal, to the opposite edge. As
+		 * {x, z} of that start and {x, z} of one repeat across.
+		 */
+		static double[] anchor(double[] n, double[] origin)
+		{
+			double hx = n[0];
+			double hz = n[2];
+			double h = Math.sqrt(hx * hx + hz * hz);
+			hx /= h;
+			hz /= h;
+			double offset = hx * origin[0] + hz * origin[2];
+
+			// Along the wall, pointing +x (or +z on an x-facing wall), stretched to reach the tile edge
+			double ax = -hz;
+			double az = hx;
+			if (ax < -1e-6 || (Math.abs(ax) < 1e-6 && az < 0))
+			{
+				ax = -ax;
+				az = -az;
+			}
+			double reach = HALF_TILE / Math.max(Math.abs(ax), Math.abs(az));
+			ax *= reach;
+			az *= reach;
+			return new double[]{hx * offset + ax, hz * offset + az, -2 * ax, -2 * az};
+		}
+
+		/** One texture triangle per group, band and repeat, its corners given. */
+		int textureTriangle(Object group, int band, int repeat, double[] p, double[] up, double[] next)
+		{
+			// Groups compare by identity, so each plane keeps triangles of its own
+			List<Object> key = java.util.Arrays.asList(group, band, repeat);
+			Integer index = triangleKeys.get(key);
+			if (index != null)
+			{
+				return index;
+			}
+			index = triangles.size();
+			triangles.add(new int[]{vertex(p[0], p[1], p[2]), vertex(up[0], up[1], up[2]), vertex(next[0], next[1], next[2])});
+			triangleKeys.put(key, index);
+			return index;
+		}
+
+		ModelDefinition build(int id)
+		{
+			ModelDefinition m = new ModelDefinition();
+			m.id = id;
+			m.priority = priority;
+			m.vertexCount = vertices.size();
+			m.vertexX = new int[m.vertexCount];
+			m.vertexY = new int[m.vertexCount];
+			m.vertexZ = new int[m.vertexCount];
+			for (int v = 0; v < m.vertexCount; v++)
+			{
+				m.vertexX[v] = vertices.get(v)[0];
+				m.vertexY[v] = vertices.get(v)[1];
+				m.vertexZ[v] = vertices.get(v)[2];
+			}
+
+			m.faceCount = faces.size();
+			m.faceIndices1 = new int[m.faceCount];
+			m.faceIndices2 = new int[m.faceCount];
+			m.faceIndices3 = new int[m.faceCount];
+			m.faceColors = new short[m.faceCount];
+			m.faceTextures = new short[m.faceCount];
+			m.textureCoords = new byte[m.faceCount];
+			m.faceRenderTypes = new byte[m.faceCount];
+			m.faceTransparencies = new byte[m.faceCount];
+			m.faceRenderPriorities = new byte[m.faceCount];
+			for (int f = 0; f < m.faceCount; f++)
+			{
+				m.faceIndices1[f] = faces.get(f)[0];
+				m.faceIndices2[f] = faces.get(f)[1];
+				m.faceIndices3[f] = faces.get(f)[2];
+				m.faceColors[f] = colors.get(f);
+				m.faceTextures[f] = textures.get(f);
+				m.textureCoords[f] = coords.get(f);
+				m.faceRenderTypes[f] = renderTypes.get(f);
+				m.faceTransparencies[f] = transparencies.get(f);
+				m.faceRenderPriorities[f] = priorities.get(f);
+			}
+
+			m.numTextureFaces = triangles.size();
+			m.texIndices1 = new short[m.numTextureFaces];
+			m.texIndices2 = new short[m.numTextureFaces];
+			m.texIndices3 = new short[m.numTextureFaces];
+			m.textureRenderTypes = new byte[m.numTextureFaces];
+			for (int t = 0; t < m.numTextureFaces; t++)
+			{
+				m.texIndices1[t] = (short) triangles.get(t)[0];
+				m.texIndices2[t] = (short) triangles.get(t)[1];
+				m.texIndices3[t] = (short) triangles.get(t)[2];
+			}
+			return m;
+		}
+	}
+}
