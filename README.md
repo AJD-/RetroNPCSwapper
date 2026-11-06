@@ -46,7 +46,7 @@ Under **Scenery**:
 - **Picnic benches**
 - **Dairy cows**
 - **Fishing spots** - Excluding sailing-specific spots
-- **Varrock walls** — Varrock's stone walls in the 2005 brick texture, on their current shapes
+- **Varrock walls** â€” Varrock's stone walls in the 2005 brick texture, on their current shapes
 
 ![config](img/retronpcswapperconfig.png)
 
