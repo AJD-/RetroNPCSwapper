@@ -328,6 +328,30 @@ public class RetroWallSwapper implements RenderCallback
 		removeAll();
 	}
 
+	/**
+	 * A scene has loaded. Picks up the walls that did not arrive as spawns - the ring beyond the
+	 * scene proper - and has their zones rebuilt, since the renderer may have reused zones built
+	 * before they had stand-ins.
+	 */
+	public void onLoaded()
+	{
+		if (active.isEmpty())
+		{
+			return;
+		}
+		Set<TileObject> before = new HashSet<>(placed.keySet());
+		scanLoadedScene();
+		Set<Integer> zones = new HashSet<>();
+		for (TileObject object : placed.keySet())
+		{
+			if (!before.contains(object))
+			{
+				zones.addAll(zonesOf(object));
+			}
+		}
+		invalidate(zones);
+	}
+
 	public void shutDown()
 	{
 		refresh(Collections.emptySet());
@@ -365,7 +389,9 @@ public class RetroWallSwapper implements RenderCallback
 			return;
 		}
 
-		for (Tile[][] plane : scene.getTiles())
+		// The extended tiles: the GPU plugin draws a wider ring of the map than the scene proper, and
+		// walls out there never arrive as spawns
+		for (Tile[][] plane : scene.getExtendedTiles())
 		{
 			for (Tile[] column : plane)
 			{
@@ -608,21 +634,23 @@ public class RetroWallSwapper implements RenderCallback
 		Set<Integer> zones = new HashSet<>();
 		for (TileObject object : placed.keySet())
 		{
-			if (object instanceof GameObject)
-			{
-				GameObject gameObject = (GameObject) object;
-				Point min = gameObject.getSceneMinLocation();
-				Point max = gameObject.getSceneMaxLocation();
-				zones.addAll(RetroScenerySwapper.zones(min.getX(), min.getY(), max.getX(), max.getY()));
-			}
-			else
-			{
-				LocalPoint location = object.getLocalLocation();
-				zones.addAll(RetroScenerySwapper.zones(location.getSceneX(), location.getSceneY(),
-					location.getSceneX(), location.getSceneY()));
-			}
+			zones.addAll(zonesOf(object));
 		}
 		return zones;
+	}
+
+	private static Set<Integer> zonesOf(TileObject object)
+	{
+		if (object instanceof GameObject)
+		{
+			GameObject gameObject = (GameObject) object;
+			Point min = gameObject.getSceneMinLocation();
+			Point max = gameObject.getSceneMaxLocation();
+			return RetroScenerySwapper.zones(min.getX(), min.getY(), max.getX(), max.getY());
+		}
+		LocalPoint location = object.getLocalLocation();
+		return RetroScenerySwapper.zones(location.getSceneX(), location.getSceneY(),
+			location.getSceneX(), location.getSceneY());
 	}
 
 	/**
