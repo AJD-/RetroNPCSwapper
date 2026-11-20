@@ -89,19 +89,10 @@ public class RetroNpcMapping
 		// Sailing's 5x5 boat spots never had a pre-Sailing form
 		NpcID.FISHING_BOAT_SALTFISH, NpcID.FISHING_BOAT_MEMBERFISH, NpcID.FISHING_BOAT_RAREFISH,
 		NpcID.FISHING_BOAT_KARAMBWANFISH, NpcID.FISHING_BOAT_PISCARILIUSFISH,
-		NpcID.FISHING_BOAT_MONKFISH
+		NpcID.FISHING_BOAT_MONKFISH,
+		// Barbarian archers
+		NpcID.FAI_BARBARIAN_14, NpcID.AKD_BARBARIAN_3
 	);
-
-	/**
-	 * Categories that resolve from the registered id list only, never from a name.
-	 *
-	 * <p>Suppressed at lookup rather than by dropping the name row, because
-	 * {@link #applyCacheDefinitions} walks {@code NAME_MAPPINGS} to graft the opcode 40 pairs
-	 * onto the archetypes.
-	 */
-	private static final Set<RetroNpcCategory> ID_ONLY_CATEGORIES =
-		Set.of(RetroNpcCategory.GUARDS, RetroNpcCategory.ELVES, RetroNpcCategory.ROUND_TABLE,
-			RetroNpcCategory.VARROCK);
 
 	/**
 	 * Ids whose registered row beats the name row even when the two disagree about the category.
@@ -1319,6 +1310,211 @@ public class RetroNpcMapping
 		new short[]{25238, 6798},
 		new short[]{5652, 4913}).chathead(52, 81).build();
 
+	// Seeded from gameval names around the live stances
+	public static final Set<Integer> BARBARIAN_MODERN_ATTACKS = Set.of(
+		AnimationID.BARROW_DHAROK_SLASH, AnimationID.BARROW_DHAROK_CRUSH,
+		AnimationID.HUMAN_DHSWORD_STAB, AnimationID.HUMAN_DHSWORD_CHOP, AnimationID.HUMAN_DHSWORD_SLASH,
+		AnimationID.HUMAN_DHSWORD_LUNGE, AnimationID.HUMAN_2H_AXE_ATTACK,
+		AnimationID.HUMAN_BLUNT_SPIKE, AnimationID.HUMAN_BLUNT_POUND, AnimationID.HUMAN_BLUNT_PUMMEL);
+	public static final Set<Integer> BARBARIAN_MODERN_DEFENDS = Set.of(
+		AnimationID.BARBARIAN_UNARMEDBLOCK, AnimationID.BARBARIAN_SWORD_BLOCK, AnimationID.BARBARIAN_BLUNT_BLOCK,
+		AnimationID.HUMAN_DHSWORD_BLOCK, AnimationID.HUMAN_2H_AXE_DEFEND, AnimationID.HUMAN_BLUNT_BLOCK);
+	public static final Set<Integer> BARBARIAN_WOMAN_MODERN_ATTACKS = Set.of(
+		AnimationID.HUMAN_SCYTHE_SLASH, AnimationID.HUMAN_SCYTHE_LUNGE, AnimationID.HUMAN_SCYTHE_SPIN,
+		AnimationID.HUMAN_SCYTHE_SWEEP, AnimationID.BARROWS_WAR_SPEAR_STAB, AnimationID.BARROWS_WAR_SPEAR_SLASH,
+		AnimationID.BARROWS_WAR_SPEAR_CRUSH);
+	public static final Set<Integer> BARBARIAN_WOMAN_MODERN_DEFENDS = Set.of(
+		AnimationID.BARBARIAN_UNARMEDBLOCK, AnimationID.BARBARIAN_SWORD_BLOCK, AnimationID.BARBARIAN_BLUNT_BLOCK,
+		AnimationID.HUMAN_SCYTHE_BLOCK);
+
+	/** Barbarian Village: plain Feb-2005 human kit, each its own 2005 definition. */
+	private static RetroNpcData.Builder barbarian(int[] parts, int idle, short[] find, short[] replace)
+	{
+		return RetroNpcData.builder()
+			.category(RetroNpcCategory.BARBARIANS)
+			.retroModelIds(parts)
+			.idleAnimationId(idle)
+			.walkAnimationId(AnimationID.HUMAN_WALK_F)
+			.deathAnimationId(AnimationID.HUMAN_DEATH)
+			.recolors(find, replace);
+	}
+
+	/** Battleaxe 550. */
+	private static RetroNpcData.Builder axeBarbarian(int[] parts, short[] replace)
+	{
+		return barbarian(parts, AnimationID.HUMAN_READY, new short[]{25238, 926, 6798, 8741}, replace)
+			.attackAnimationId(AnimationID.HUMAN_AXE_HACK)
+			.defendAnimationId(AnimationID.HUMAN_AXE_BLOCK)
+			.modernAttackAnims(BARBARIAN_MODERN_ATTACKS)
+			.modernDefendAnims(BARBARIAN_MODERN_DEFENDS);
+	}
+
+	/** Feb-2005 definition 12, the one male barbarian. */
+	public static final RetroNpcData BARBARIAN = axeBarbarian(
+		new int[]{219, 252, 311, 173, 176, 274, 242, 185, 550},
+		new short[]{5652, 61, 6854, 4769}).chathead(57, 84, 75).build();
+
+	/** Feb-2005 definition 17. Spear 540. */
+	public static final RetroNpcData BARBARIAN_WOMAN = barbarian(
+		new int[]{390, 469, 332, 353, 443, 361, 376, 540, 414}, AnimationID.HUMAN_STAFFREADY,
+		new short[]{926, 8741, 6798},
+		new short[]{8078, 8078, 6854})
+		.attackAnimationId(AnimationID.HUMAN_SPEAR_LUNGE)
+		.defendAnimationId(AnimationID.HUMAN_SPEAR_BLOCK)
+		.modernAttackAnims(BARBARIAN_WOMAN_MODERN_ATTACKS)
+		.modernDefendAnims(BARBARIAN_WOMAN_MODERN_DEFENDS)
+		.chathead(113, 101).build();
+
+	/** Feb-2005 definition 199. Battleaxe 550 and shield 523. */
+	public static final RetroNpcData GUNTHOR = axeBarbarian(
+		new int[]{219, 251, 299, 173, 176, 274, 242, 185, 550, 523},
+		new short[]{5652, 61, 6854, 4913})
+		.defendAnimationId(AnimationID.HUMAN_SHIELD_DEFENCE)
+		.chathead(57, 83, 75).build();
+
+	/** Feb-2005 definition 538. */
+	public static final RetroNpcData PEKSA = barbarian(
+		new int[]{219, 252, 299, 173, 176, 274, 244, 185}, AnimationID.HUMAN_READY,
+		new short[]{25238, 61, 6798, 8741, -22464},
+		new short[]{10508, 8741, 6854, 10508, 4550}).chathead(57, 84).build();
+
+	// No 2005 definition: Peksa's kit on bare torso 315, hair in live Atlas's white
+	public static final RetroNpcData ATLAS = barbarian(
+		new int[]{219, 252, 315, 173, 176, 274, 244, 185}, AnimationID.HUMAN_READY,
+		new short[]{25238, 61, 6798, 8741, -22464},
+		new short[]{10508, 8741, 7289, 10508, 4550}).chathead(57, 84).build();
+
+	// Live shorn sheep stand on the goat set
+	public static final Set<Integer> SHEEP_MODERN_ATTACKS = Set.of(
+		AnimationID.SHEEP_UPDATE_ATTACK, AnimationID.GOAT_UPDATE_ATTACK);
+	public static final Set<Integer> SHEEP_MODERN_DEFENDS = Set.of(
+		AnimationID.SHEEP_UPDATE_DEFEND, AnimationID.GOAT_UPDATE_DEFEND, AnimationID.SHEEP_UPDATE_SHAGGY_DEFEND);
+	public static final Set<Integer> SHEEP_MODERN_DEATHS = Set.of(
+		AnimationID.SHEEP_UPDATE_DEATH, AnimationID.GOAT_UPDATE_DEATH);
+
+	// Feb-2005 kits: 3786 head, 3787 legs, 3783 shorn body or 3784 fleece
+	private static final int[] SHEEP_SHORN_KIT = {3783, 3786, 3787};
+	private static final int[] SHEEP_WOOLLY_KIT = {3786, 3784, 3787};
+	private static final short SHEEP_SKIN = 10297;
+	private static final short SHEEP_FLEECE = 10351;
+	private static final short SHEEP_SHORN_BODY = 7283;
+
+	private static RetroNpcData.Builder sheep(int[] kit)
+	{
+		return RetroNpcData.builder()
+			.category(RetroNpcCategory.SHEEP)
+			.retroModelIds(kit)
+			.idleAnimationId(AnimationID.SHEEP_READY)
+			.walkAnimationId(AnimationID.SHEEP_WALK)
+			.attackAnimationId(AnimationID.SHEEP_ATTACK)
+			.defendAnimationId(AnimationID.SHEEP_BLOCK)
+			.deathAnimationId(AnimationID.SHEEP_DEATH)
+			.modernAttackAnims(SHEEP_MODERN_ATTACKS)
+			.modernDefendAnims(SHEEP_MODERN_DEFENDS)
+			.modernDeathAnims(SHEEP_MODERN_DEATHS);
+	}
+
+	/** Feb-2005 definitions 42 and 43, the light face. */
+	public static final RetroNpcData SHEEP_SHORN = sheep(SHEEP_SHORN_KIT).build();
+	public static final RetroNpcData SHEEP_WOOLLY = sheep(SHEEP_WOOLLY_KIT).build();
+
+	/** Nov-2005 definitions 1762 and 1763, the black face. */
+	public static final RetroNpcData SHEEP_SHORN_BLACK = sheep(SHEEP_SHORN_KIT).recolor(SHEEP_SKIN, 20).build();
+	public static final RetroNpcData SHEEP_WOOLLY_BLACK = sheep(SHEEP_WOOLLY_KIT).recolor(SHEEP_SKIN, 20).build();
+
+	/** Nov-2005 definitions 1764 and 1765, the dark grey face. */
+	public static final RetroNpcData SHEEP_SHORN_GREY = sheep(SHEEP_SHORN_KIT).recolor(SHEEP_SKIN, 10275).build();
+	public static final RetroNpcData SHEEP_WOOLLY_GREY = sheep(SHEEP_WOOLLY_KIT).recolor(SHEEP_SKIN, 10275).build();
+
+	/** Feb-2005 definition 1529. */
+	public static final RetroNpcData SHEEP_CASTLE_WARS = sheep(SHEEP_WOOLLY_KIT)
+		.recolor(SHEEP_SKIN, 20).scaleXZ(108).scaleY(108).build();
+
+	/** Feb-2005 definitions 1271 and 1272. */
+	public static final RetroNpcData GOLDEN_SHEEP_SHORN = sheep(SHEEP_SHORN_KIT)
+		.recolors(new short[]{SHEEP_SHORN_BODY, SHEEP_SKIN}, new short[]{8666, 10698}).build();
+	public static final RetroNpcData GOLDEN_SHEEP_WOOLLY = sheep(SHEEP_WOOLLY_KIT)
+		.recolors(new short[]{SHEEP_FLEECE, SHEEP_SKIN}, new short[]{8666, 10698}).build();
+
+	/** Sheep Herder: tinted skin under a sickly fleece. */
+	private static RetroNpcData plagueSheep(int skin)
+	{
+		return sheep(SHEEP_WOOLLY_KIT)
+			.recolors(new short[]{SHEEP_SKIN, SHEEP_FLEECE}, new short[]{(short) skin, 11489}).build();
+	}
+
+	/** Feb-2005 definitions 292-295. */
+	public static final RetroNpcData PLAGUE_SHEEP_RED = plagueSheep(194);
+	public static final RetroNpcData PLAGUE_SHEEP_GREEN = plagueSheep(21704);
+	public static final RetroNpcData PLAGUE_SHEEP_BLUE = plagueSheep(43069);
+	public static final RetroNpcData PLAGUE_SHEEP_YELLOW = plagueSheep(11179);
+
+	/** Mourning's End Part I, Nov-2005 definitions 2377-2380: the fleece is dyed as well. */
+	public static final RetroNpcData DYED_SHEEP_RED = sheep(SHEEP_WOOLLY_KIT)
+		.recolors(new short[]{SHEEP_SKIN, SHEEP_FLEECE}, new short[]{194, 2512}).build();
+	public static final RetroNpcData DYED_SHEEP_GREEN = sheep(SHEEP_WOOLLY_KIT)
+		.recolors(new short[]{SHEEP_FLEECE, SHEEP_SKIN}, new short[]{19656, 21704}).build();
+	public static final RetroNpcData DYED_SHEEP_BLUE = sheep(SHEEP_WOOLLY_KIT)
+		.recolors(new short[]{SHEEP_FLEECE, SHEEP_SKIN}, new short[]{29881, (short) 43069}).build();
+	public static final RetroNpcData DYED_SHEEP_YELLOW = sheep(SHEEP_WOOLLY_KIT)
+		.recolors(new short[]{SHEEP_FLEECE, SHEEP_SKIN}, new short[]{10809, 11179}).build();
+
+	/** Dec-2006 definition 3579. Live replaced both meshes at the same ids; its clips survive. */
+	public static final RetroNpcData THE_THING = RetroNpcData.builder()
+		.category(RetroNpcCategory.SHEEP)
+		.retroModelIds(new int[]{14084, 14085})
+		.idleAnimationId(AnimationID.THE_THING_READY)
+		.walkAnimationId(AnimationID.THE_THING_WALK)
+		.build();
+
+	public static final Set<Integer> UNICORN_MODERN_ATTACKS = Set.of(AnimationID.UNICORN_REWORK_ATTACK);
+	public static final Set<Integer> UNICORN_MODERN_DEFENDS = Set.of(AnimationID.UNICORN_REWORK_DEFEND);
+	public static final Set<Integer> UNICORN_MODERN_DEATHS = Set.of(AnimationID.UNICORN_REWORK_DEATH);
+
+	// Remodelled in place by Dec-2006: the bundle holds the Feb-2005 mesh, the live cache the 2006 one
+	private static final int UNICORN_BODY = 2933;
+	private static final int ANGER_AURA = 14288;
+	private static final short[] BLACK_UNICORN_FIND = {7289, 8666, 6241, 115};
+	private static final short[] BLACK_UNICORN_REPLACE = {8, 652, 138, 26};
+
+	private static RetroNpcData.Builder unicorn(RetroNpcCategory category, int... kit)
+	{
+		return RetroNpcData.builder()
+			.category(category)
+			.retroModelIds(kit)
+			.idleAnimationId(AnimationID.UNICORN_READY)
+			.walkAnimationId(AnimationID.UNICORN_WALK)
+			.attackAnimationId(AnimationID.UNICORN_ATTACK)
+			.defendAnimationId(AnimationID.UNICORN_BLOCK)
+			.deathAnimationId(AnimationID.UNICORN_DEATH)
+			.modernAttackAnims(UNICORN_MODERN_ATTACKS)
+			.modernDefendAnims(UNICORN_MODERN_DEFENDS)
+			.modernDeathAnims(UNICORN_MODERN_DEATHS);
+	}
+
+	/** Feb-2005 definitions 89 and 987. */
+	public static final RetroNpcData UNICORN = unicorn(RetroNpcCategory.UNICORNS, UNICORN_BODY).build();
+
+	/** Feb-2005 definition 1328. */
+	public static final RetroNpcData UNICORN_FOAL = unicorn(RetroNpcCategory.UNICORNS, UNICORN_BODY)
+		.recolors(new short[]{7289, 8666, 115}, new short[]{9445, 8906, 86})
+		.scaleXZ(96).scaleY(96).build();
+
+	/** Feb-2005 definition 133. */
+	public static final RetroNpcData BLACK_UNICORN = unicorn(RetroNpcCategory.UNICORNS, UNICORN_BODY)
+		.recolors(BLACK_UNICORN_FIND, BLACK_UNICORN_REPLACE).build();
+
+	/** Feb-2005 definition 1329. */
+	public static final RetroNpcData BLACK_UNICORN_FOAL = unicorn(RetroNpcCategory.UNICORNS, UNICORN_BODY)
+		.recolors(BLACK_UNICORN_FIND, BLACK_UNICORN_REPLACE)
+		.scaleXZ(96).scaleY(96).build();
+
+	/** Dec-2006 definitions 3646 and 3661, on the 2006 mesh. */
+	public static final RetroNpcData ANGRY_UNICORN = unicorn(RetroNpcCategory.ANGRY_UNICORNS,
+		UNICORN_BODY, ANGER_AURA)
+		.recolors(new short[]{7289, 6241, 115, 7244, 0}, new short[]{728, 1730, 11740, 970, 127})
+		.build();
+
 	/**
 	 * The 2005 body every giant and the cyclops is built on. Preserved in the live cache - 177
 	 * vertices in both, 355 faces against 347 - so the cache-backed path can still load it.
@@ -1512,21 +1708,43 @@ public class RetroNpcMapping
 	 */
 	private static RetroNpcData goblin(int[] models, short[] find, short[] replace, int... chathead)
 	{
-		return RetroNpcData.builder()
-			.category(RetroNpcCategory.GOBLINS)
+		return goblinBase()
 			.retroModelIds(models)
 			.chathead(chathead)
 			.chatheadKeyBase(RetroAssetBundle.GOBLIN_CHATHEAD_KEY_BASE)
 			.idleAnimationId(AnimationID.GOBLIN_READY)
 			.walkAnimationId(AnimationID.GOBLIN_WALK)
+			.recolors(find, replace)
+			.build();
+	}
+
+	/** A goblin row with its own scale and stance. */
+	private static RetroNpcData goblinPosed(int[] models, short[] find, short[] replace, int scale,
+		int stance, int walk, int... chathead)
+	{
+		return goblinBase()
+			.retroModelIds(models)
+			.scaleXZ(scale)
+			.scaleY(scale)
+			.chathead(chathead)
+			.chatheadKeyBase(RetroAssetBundle.GOBLIN_CHATHEAD_KEY_BASE)
+			.idleAnimationId(stance)
+			.walkAnimationId(walk)
+			.recolors(find, replace)
+			.build();
+	}
+
+	/** What a goblin row has in every era: the category and the combat animations. */
+	static RetroNpcData.Builder goblinBase()
+	{
+		return RetroNpcData.builder()
+			.category(RetroNpcCategory.GOBLINS)
 			.attackAnimationId(AnimationID.GOBLIN_ATTACK_UNARMED)
 			.defendAnimationId(AnimationID.GOBLIN_BLOCK)
 			.deathAnimationId(AnimationID.GOBLIN_DEATH)
-			.recolors(find, replace)
 			.modernAttackAnims(GOBLIN_MODERN_ATTACKS)
 			.modernDefendAnims(GOBLIN_MODERN_DEFENDS)
-			.modernDeathAnims(GOBLIN_MODERN_DEATHS)
-			.build();
+			.modernDeathAnims(GOBLIN_MODERN_DEATHS);
 	}
 
 	// The six 2005 goblin definitions
@@ -1554,6 +1772,130 @@ public class RetroNpcMapping
 	// goblin's head 142
 	public static final RetroNpcData GOBLIN_GUARD_DEFAULT = goblin(
 		GOBLIN_ARMED_PARTS, GOBLIN_WEAPON_DRIFT_FIND, GOBLIN_WEAPON_DRIFT_REPLACE, 142);
+
+	/** Dec-2006 definitions 3648 and 3663. No 2005 goblin was angry, so this row serves both eras. */
+	public static final RetroNpcData ANGRY_GOBLIN = goblin(
+		new int[]{5535, 5542, 5544, 5554, 5547, 5541},
+		new short[]{41, 14238, 8086, -22237, 935}, new short[]{4824, 1730, 3024, 970, 127});
+
+	// Defs 296 and 297, the generals. Bentnoze's skin pair also catches the 12 faces of live 2953
+	// that drifted to 14238
+	private static final short[] BENTNOZE_FIND = {916, 61, 14238};
+	private static final short[] BENTNOZE_REPLACE = {933, 933, 11158};
+	private static final short[] WARTFACE_FIND = {916, 61};
+	private static final short[] WARTFACE_REPLACE = {22443, 22443};
+
+	public static final RetroNpcData GENERAL_BENTNOZE = bentnoze(AnimationID.GOBLIN_READY, AnimationID.GOBLIN_WALK);
+	public static final RetroNpcData GENERAL_WARTFACE = wartface(AnimationID.GOBLIN_READY, AnimationID.GOBLIN_WALK);
+
+	private static RetroNpcData bentnoze(int stance, int walk)
+	{
+		return goblinPosed(GOBLIN_STRONG_PARTS, BENTNOZE_FIND, BENTNOZE_REPLACE, 128, stance, walk, 145);
+	}
+
+	private static RetroNpcData wartface(int stance, int walk)
+	{
+		return goblinPosed(GOBLIN_PARTS, WARTFACE_FIND, WARTFACE_REPLACE, 128, stance, walk, 144);
+	}
+
+	// Dec-2006 defs 4496-4498. No 2005 cache has a Grubfoot, so these rows serve both eras
+	private static final int[] GRUBFOOT_PARTS = {2951, 2953, 2955, 5548, 5538, 5541};
+	public static final RetroNpcData GRUBFOOT_BROWN = grubfoot(6798);
+	public static final RetroNpcData GRUBFOOT_ORANGE = grubfoot(4932);
+	public static final RetroNpcData GRUBFOOT_BLUE = grubfoot(-21604);
+
+	private static RetroNpcData grubfoot(int armour)
+	{
+		return goblinPosed(GRUBFOOT_PARTS, new short[]{916}, new short[]{(short) armour}, 108,
+			AnimationID.GOBLIN_READY, AnimationID.GOBLIN_WALK, 142, 15552);
+	}
+
+	// Live cave goblins are expected to fight on the Dorgesh-Kaan set; the 2005 ids are listed too
+	public static final Set<Integer> CAVE_GOBLIN_MODERN_ATTACKS = Set.of(
+		AnimationID.DORGESH_GOBLIN_UNARMED_ATTACK, AnimationID.DORGESH_GOBLIN_CLUB_ATTACK,
+		AnimationID.CAVE_GOBLIN_ATTACK, AnimationID.CAVE_GOBLIN_BONE_SPEAR_ATTACK,
+		AnimationID.CAVE_GOBLIN_BONE_CLUB_ATTACK);
+	public static final Set<Integer> CAVE_GOBLIN_MODERN_DEFENDS = Set.of(
+		AnimationID.DORGESH_GOBLIN_UNARMED_DEFEND, AnimationID.DORGESH_GOBLIN_SPEAR_BLOCK,
+		AnimationID.CAVE_GOBLIN_DEFEND, AnimationID.CAVE_GOBLIN_BONE_SPEAR_BLOCK);
+	public static final Set<Integer> CAVE_GOBLIN_MODERN_DEATHS = Set.of(
+		AnimationID.DORGESH_GOBLIN_DEATH, AnimationID.CAVE_GOBLIN_DEATH);
+
+	// Nov-2005 kits: 5781 head, 5782 torso, 5783 legs, 5784 arms; 6942 pickaxe, 6943 spear, 6941 club
+	private static final int[] CAVE_GOBLIN_KIT = {5781, 5782, 5783, 5784};
+	private static final int[] CAVE_GOBLIN_MINER_KIT = {6936, 5782, 5783, 5784, 6942};
+	// The four colourways defs 1822-1825, 2069-2072 and 2075-2078 each repeat
+	private static final short[][] CAVE_GOBLIN_FIND = {
+		{10894, 14990}, {10894, 14990, 12942}, {10894, 14990, 12942, 8976},
+		{10894, 14990, 12942, 8976, 8609}};
+	private static final short[][] CAVE_GOBLIN_REPLACE = {
+		{8976, 12942}, {8976, 12467, 12463}, {12480, 12467, 12463, 12484},
+		{12480, 12467, 12463, 12484, 12488}};
+
+	private static RetroNpcData.Builder caveGoblin(int[] kit, int head, int colourway, int stance, int walk)
+	{
+		return RetroNpcData.builder()
+			.category(RetroNpcCategory.CAVE_GOBLINS)
+			.retroModelIds(kit)
+			.assetKeyBase(RetroAssetBundle.NOV_HUMAN_KEY_BASE)
+			.chathead(head)
+			.recolors(CAVE_GOBLIN_FIND[colourway], CAVE_GOBLIN_REPLACE[colourway])
+			.idleAnimationId(stance)
+			.walkAnimationId(walk)
+			.attackAnimationId(AnimationID.CAVE_GOBLIN_ATTACK)
+			.defendAnimationId(AnimationID.CAVE_GOBLIN_DEFEND)
+			.deathAnimationId(AnimationID.CAVE_GOBLIN_DEATH)
+			.modernAttackAnims(CAVE_GOBLIN_MODERN_ATTACKS)
+			.modernDefendAnims(CAVE_GOBLIN_MODERN_DEFENDS)
+			.modernDeathAnims(CAVE_GOBLIN_MODERN_DEATHS);
+	}
+
+	private static List<RetroNpcData> caveGoblins(int[] kit, int head, int stance)
+	{
+		List<RetroNpcData> rows = new ArrayList<>();
+		for (int colourway = 0; colourway < CAVE_GOBLIN_FIND.length; colourway++)
+		{
+			rows.add(caveGoblin(kit, head, colourway, stance, AnimationID.CAVE_GOBLIN_WALK).build());
+		}
+		return Collections.unmodifiableList(rows);
+	}
+
+	/** Nov-2005 definitions 1822-1825. */
+	public static final List<RetroNpcData> CAVE_GOBLINS = caveGoblins(CAVE_GOBLIN_KIT, 5798,
+		AnimationID.CAVE_GOBLIN_READY);
+
+	/** Nov-2005 definitions 2069-2072, and 2075-2078 at work. */
+	public static final List<RetroNpcData> CAVE_GOBLIN_MINERS =
+		caveGoblins(CAVE_GOBLIN_MINER_KIT, 6957, AnimationID.CAVE_GOBLIN_READY);
+	public static final List<RetroNpcData> CAVE_GOBLIN_MINERS_MINING =
+		caveGoblins(CAVE_GOBLIN_MINER_KIT, 6957, AnimationID.CAVE_GOBLIN_MINING);
+
+	private static RetroNpcData caveGoblinGuard(int weapon, int attack)
+	{
+		return caveGoblin(new int[]{6934, 6937, 5783, 5784, weapon}, 6955, 0,
+			AnimationID.CAVE_GOBLIN_BONE_SPEAR_READY, AnimationID.CAVE_GOBLIN_BONE_SPEAR_WALK)
+			.attackAnimationId(attack)
+			.defendAnimationId(AnimationID.CAVE_GOBLIN_BONE_SPEAR_BLOCK)
+			.build();
+	}
+
+	/** Nov-2005 definition 2073, level 26, which Kazgar (2086) repeats. */
+	public static final RetroNpcData CAVE_GOBLIN_GUARD_SPEAR =
+		caveGoblinGuard(6943, AnimationID.CAVE_GOBLIN_BONE_SPEAR_ATTACK);
+
+	/** Nov-2005 definition 2074, level 24. */
+	public static final RetroNpcData CAVE_GOBLIN_GUARD_CLUB =
+		caveGoblinGuard(6941, AnimationID.CAVE_GOBLIN_BONE_CLUB_ATTACK);
+
+	/** Nov-2005 definitions 2084, and 2089 in the cutscene. */
+	public static final RetroNpcData MISTAG = caveGoblin(new int[]{6933, 6938, 6940, 5784}, 6954, 0,
+		AnimationID.CAVE_GOBLIN_READY, AnimationID.CAVE_GOBLIN_WALK).build();
+	public static final RetroNpcData MISTAG_CUTSCENE = caveGoblin(new int[]{5781, 6938, 6940, 5784}, 5798, 0,
+		AnimationID.CAVE_GOBLIN_READY, AnimationID.CAVE_GOBLIN_WALK).build();
+
+	/** Nov-2005 definition 2087. */
+	public static final RetroNpcData UR_TAG = caveGoblin(new int[]{6935, 6939, 5784}, 6956, 0,
+		AnimationID.CAVE_GOBLIN_READY, AnimationID.CAVE_GOBLIN_WALK).build();
 
 	// The 2005 hellhound is def 49: mesh 2997, no opcode 40 data, no resize. Found in the live cache.
 	private static final int HELLHOUND_BODY = 2997;
@@ -1713,7 +2055,8 @@ public class RetroNpcMapping
 
 	// The 2005 spiders are four meshes on two rigs, all of which exist in the live cache.
 	// The opcode 40 pairs below live only here. npc-mappings.json has no spider row, so
-	// applyCacheDefinitions has nothing to graft, and SPIDERS stays out of categoryUsesRecolors.
+	// applyCacheDefinitions has nothing to graft, and the spider categories stay out of
+	// categoryUsesRecolors.
 	private static final int POISON_SPIDER_BODY = 2883;
 	private static final int GIANT_SPIDER_BODY = 2884;
 	private static final int ICE_SPIDER_BODY = 2885;
@@ -1723,7 +2066,7 @@ public class RetroNpcMapping
 	private static RetroNpcData.Builder largeSpider(int mesh)
 	{
 		return RetroNpcData.builder()
-			.category(RetroNpcCategory.SPIDERS)
+			.category(RetroNpcCategory.GIANT_SPIDERS)
 			.retroModelIds(new int[]{mesh})
 			.idleAnimationId(AnimationID.GIANTSPIDER_READY)
 			.walkAnimationId(AnimationID.GIANTSPIDER_WALK)
@@ -1741,7 +2084,7 @@ public class RetroNpcMapping
 	private static RetroNpcData.Builder smallSpider(int bodyColor)
 	{
 		return RetroNpcData.builder()
-			.category(RetroNpcCategory.SPIDERS)
+			.category(RetroNpcCategory.SMALL_SPIDERS)
 			.retroModelIds(new int[]{SMALL_SPIDER_BODY})
 			.staticIdle()
 			.walkAnimationId(AnimationID.SPIDER_WALK)
@@ -2125,24 +2468,7 @@ public class RetroNpcMapping
 	 */
 	public static boolean requiresInjectedGeometry(RetroNpcCategory category)
 	{
-		return category == RetroNpcCategory.ADULT_DRAGONS
-			|| category == RetroNpcCategory.BABY_DRAGONS
-			|| category == RetroNpcCategory.LESSER_DEMONS
-			|| category == RetroNpcCategory.GREATER_DEMONS
-			|| category == RetroNpcCategory.BLACK_DEMONS
-			|| category == RetroNpcCategory.IMPS
-			|| category == RetroNpcCategory.FIRE_GIANTS
-			|| category == RetroNpcCategory.ICE_GIANTS
-			|| category == RetroNpcCategory.MOSS_GIANTS
-			|| category == RetroNpcCategory.CYCLOPS
-			|| category == RetroNpcCategory.GUARDS
-			|| category == RetroNpcCategory.SKELETON_MAGES
-			|| category == RetroNpcCategory.COWS
-			|| category == RetroNpcCategory.SCORPIONS
-			|| category == RetroNpcCategory.ELVES
-			|| category == RetroNpcCategory.KALPHITES
-			|| category == RetroNpcCategory.ROUND_TABLE
-			|| category == RetroNpcCategory.VARROCK;
+		return category != null && category.requiresInjectedGeometry();
 	}
 
 	/**
@@ -2160,7 +2486,7 @@ public class RetroNpcMapping
 	 */
 	public static boolean usesInjectedGeometry(RetroNpcCategory category)
 	{
-		return requiresInjectedGeometry(category) || category == RetroNpcCategory.HILL_GIANTS;
+		return category != null && category.usesInjectedGeometry();
 	}
 
 	/**
@@ -2173,25 +2499,7 @@ public class RetroNpcMapping
 	 */
 	private static boolean categoryUsesRecolors(RetroNpcCategory category)
 	{
-		return category == RetroNpcCategory.ADULT_DRAGONS
-			|| category == RetroNpcCategory.BABY_DRAGONS
-			|| category == RetroNpcCategory.LESSER_DEMONS
-			|| category == RetroNpcCategory.GREATER_DEMONS
-			|| category == RetroNpcCategory.BLACK_DEMONS
-			// Fire, ice and moss giants are the same body mesh as the hill giant, told apart only by
-			// their 2005 opcode 40 pairs.
-			|| category == RetroNpcCategory.FIRE_GIANTS
-			|| category == RetroNpcCategory.ICE_GIANTS
-			|| category == RetroNpcCategory.MOSS_GIANTS
-			// A guard's parts are generic 2005 human kit shared with everything else that wears it,
-			// so the opcode 40 pairs are what make the kit a guard's colors rather than a
-			// townsperson's. The pairs come from the definition the parts come from.
-			|| category == RetroNpcCategory.GUARDS
-			// The skeleton mage is the same generic human kit, and its pairs are what paint it bone.
-			// There is only one 2005 definition, so no variant's colors can win by accident.
-			|| category == RetroNpcCategory.SKELETON_MAGES
-			// The undead chicken is just a recolored regular chicken
-			|| category == RetroNpcCategory.CHICKENS;
+		return category != null && category.usesDefinitionRecolors();
 	}
 
 	private static void registerMapping(RetroNpcData data, int... npcIds)
@@ -2322,7 +2630,7 @@ public class RetroNpcMapping
 		// Guards
 		NAME_MAPPINGS.put("guard", GUARD_DEFAULT);
 		registerMapping(GUARD_DEFAULT,
-			// The base rows of each family. GUARDS is in ID_ONLY_CATEGORIES, so the name no longer
+			// The base rows of each family. GUARDS is id-only, so the name no longer
 			// resolves and every guard has to be named here - including the _F and _VARIANT
 			// derivatives below, which the name lookup used to cover.
 			NpcID.GUARD1,
@@ -2647,6 +2955,53 @@ public class RetroNpcMapping
 		registerMapping(JAIL_MUGGER, NpcID.JAIL_MUGGER);
 		registerMapping(TRAMP, NpcID.TRAMP, NpcID.TRAMPPG);
 
+		// Barbarian Village. 2005 had one male and one female barbarian, so the crowd is uniform.
+		registerMapping(BARBARIAN, NpcID.FAI_BARBARIAN_1, NpcID.FAI_BARBARIAN_2, NpcID.FAI_BARBARIAN_3,
+			NpcID.FAI_BARBARIAN_4, NpcID.FAI_BARBARIAN_5, NpcID.FAI_BARBARIAN_6, NpcID.FAI_BARBARIAN_7,
+			NpcID.FAI_BARBARIAN_8, NpcID.FAI_BARBARIAN_9, NpcID.FAI_BARBARIAN_10, NpcID.FAI_BARBARIAN_11,
+			NpcID.FAI_BARBARIAN_12, NpcID.FAI_BARBARIAN_13, NpcID.BARBARIAN, NpcID.AKD_BARBARIAN_1,
+			NpcID.AKD_BARBARIAN_2, NpcID.AKD_BARBARIAN_WARLORD);
+		// BARBARIANWOMAN_VARROCK is in Blue Moon Inn
+		registerMapping(BARBARIAN_WOMAN, NpcID.FAI_BARBARIAN_FEMALE_1, NpcID.FAI_BARBARIAN_FEMALE_2,
+			NpcID.FAI_BARBARIAN_FEMALE_3, NpcID.FAI_BARBARIAN_FEMALE_4, NpcID.BARBARIANWOMAN_VARROCK,
+			NpcID.SOS_BARB_VISIBLE, NpcID.AKD_BARBARIAN_4, NpcID.AKD_BARBARIAN_5);
+		registerMapping(GUNTHOR, NpcID.GUNTHOR_THE_BRAVE);
+		registerMapping(PEKSA, NpcID.PEKSA);
+		registerMapping(ATLAS, NpcID.BIM_ATLAS);
+
+		// Sheep, by face: live's black, grey (G) and light (W). The shaggy ones have no 2005 look.
+		// Rams are left alone: live still draws their 2006 model
+		registerMapping(SHEEP_SHORN_BLACK, NpcID.SHEEPSHEERED, NpcID.SHEEPSHEERED2, NpcID.SHEEPSHEERED3,
+			NpcID.FAIRY_SHEEPSHEERED);
+		registerMapping(SHEEP_WOOLLY_BLACK, NpcID.SHEEPUNSHEERED, NpcID.SHEEPUNSHEERED2, NpcID.SHEEPUNSHEERED3,
+			NpcID.FAIRY_SHEEP);
+		registerMapping(SHEEP_SHORN_GREY, NpcID.SHEEPSHEEREDG, NpcID.SHEEPSHEERED2G, NpcID.SHEEPSHEERED3G);
+		registerMapping(SHEEP_WOOLLY_GREY, NpcID.SHEEPUNSHEEREDG, NpcID.SHEEPUNSHEERED2G, NpcID.SHEEPUNSHEERED3G);
+		registerMapping(SHEEP_SHORN, NpcID.SHEEPSHEEREDW, NpcID.SHEEPSHEERED2W, NpcID.SHEEPSHEERED3W,
+			NpcID.FAIRY_SHEEPSHEERED2, NpcID.SHEEPSHEEREDSHAGGY, NpcID.SHEEPSHEEREDSHAGGY2);
+		registerMapping(SHEEP_WOOLLY, NpcID.SHEEPUNSHEEREDW, NpcID.SHEEPUNSHEERED2W, NpcID.SHEEPUNSHEERED3W,
+			NpcID.FAIRY_SHEEP2, NpcID.SHEEPUNSHEEREDSHAGGY, NpcID.SHEEPUNSHEEREDSHAGGY2);
+		registerMapping(SHEEP_CASTLE_WARS, NpcID.CASTLEWARS_SHEEP);
+		registerMapping(GOLDEN_SHEEP_SHORN, NpcID.VIKING_GOLDEN_SHEEPSHEERED, NpcID.VIKING_GOLDEN_SHEEPSHEERED2);
+		registerMapping(GOLDEN_SHEEP_WOOLLY, NpcID.VIKING_GOLDEN_SHEEPUNSHEERED,
+			NpcID.VIKING_GOLDEN_SHEEPUNSHEERED2);
+		registerMapping(PLAGUE_SHEEP_RED, NpcID.HERDER_PLAGUESHEEP_1);
+		registerMapping(PLAGUE_SHEEP_GREEN, NpcID.HERDER_PLAGUESHEEP_2);
+		registerMapping(PLAGUE_SHEEP_BLUE, NpcID.HERDER_PLAGUESHEEP_3);
+		registerMapping(PLAGUE_SHEEP_YELLOW, NpcID.HERDER_PLAGUESHEEP_4);
+		registerMapping(DYED_SHEEP_RED, NpcID.MOURNING_PLAGUESHEEP_1);
+		registerMapping(DYED_SHEEP_GREEN, NpcID.MOURNING_PLAGUESHEEP_2);
+		registerMapping(DYED_SHEEP_BLUE, NpcID.MOURNING_PLAGUESHEEP_3);
+		registerMapping(DYED_SHEEP_YELLOW, NpcID.MOURNING_PLAGUESHEEP_4);
+		registerMapping(THE_THING, NpcID.SHEEP_SHEARER_THE_THING);
+
+		// Unicorns
+		registerMapping(UNICORN, NpcID.UNICORN, NpcID.UNICORN_LOWWANDER, NpcID.UNICORN_UPASS_VIS);
+		registerMapping(UNICORN_FOAL, NpcID.UNICORN_FOAL_1);
+		registerMapping(BLACK_UNICORN, NpcID.BLACK_UNICORN);
+		registerMapping(BLACK_UNICORN_FOAL, NpcID.BLACK_UNICORN_FOAL);
+		registerMapping(ANGRY_UNICORN, NpcID.SOULBANE_ANGER_UNICORN, NpcID.SOULBANE_UNICORN);
+
 		// The giant family. All five are the same 2005 body with a variant head, so they share the
 		// animations and differ only in their parts and their 2005 recolor pairs.
 		NAME_MAPPINGS.put("hill giant", HILL_GIANT_DEFAULT);
@@ -2763,6 +3118,56 @@ public class RetroNpcMapping
 		NAME_MAPPINGS.put("goblin guard", GOBLIN_GUARD_DEFAULT);
 		registerMapping(GOBLIN_GUARD_DEFAULT, NpcID.GOBLIN_GUARD);
 
+		// A Soul's Bane
+		registerMapping(ANGRY_GOBLIN, NpcID.SOULBANE_ANGER_GOBLIN, NpcID.SOULBANE_GOBLIN);
+
+		// The generals. Deliberately left out: GENERAL_BENTNOZE and GENERAL_WARTFACE, which live
+		// still draws from defs 296 and 297
+		registerMapping(GENERAL_BENTNOZE, NpcID.GENERAL_BENTNOZE_RED, NpcID.SLICE_CUTSCENE_BENTNOZE,
+			NpcID.GENERAL_BENTNOZE_RED_NOOP);
+		registerMapping(GENERAL_WARTFACE, NpcID.GENERAL_WARTFACE_GREEN, NpcID.SLICE_CUTSCENE_WARTFACE,
+			NpcID.GENERAL_WARTFACE_GREEN_NOOP);
+		// Recipe for Disaster keeps each general's seated or frozen pose
+		registerMapping(bentnoze(AnimationID._100_GOB_SIT, AnimationID._100_GOB_SIT),
+			NpcID._100_GENERAL_BENTNOZE);
+		registerMapping(bentnoze(AnimationID._100_GOBTWO_SIT, AnimationID._100_GOBTWO_SIT),
+			NpcID.HUNDRED_GOBLIN_2);
+		registerMapping(bentnoze(AnimationID._100_GOBTWO_FROZE, AnimationID._100_GOBTWO_FROZE),
+			NpcID.HUNDRED_GOBLIN_2_FROZEN_BASE);
+		registerMapping(wartface(AnimationID._100_GOBTWO_SIT, AnimationID._100_GOBTWO_SIT),
+			NpcID._100_GENERAL_WARTFACE);
+		registerMapping(wartface(AnimationID._100_GOB_SIT, AnimationID._100_GOB_SIT),
+			NpcID.HUNDRED_GOBLIN_1);
+		registerMapping(wartface(AnimationID._100_GOB_FROZE, AnimationID._100_GOB_FROZE),
+			NpcID.HUNDRED_GOBLIN_1_FROZEN_BASE);
+
+		// Grubfoot, by armour colour
+		registerMapping(GRUBFOOT_BROWN, NpcID.CATWALK_GOBLIN_BROWN, NpcID.CATWALK_GOBLIN_BROWN_NOOP,
+			NpcID.SLICE_CUTSCENE_GRUBFOOT, NpcID.LOTG_GRUBFOOT, NpcID.LOTG_GRUBFOOT_FOLLOWER);
+		registerMapping(GRUBFOOT_ORANGE, NpcID.CATWALK_GOBLIN_ORANGE, NpcID.CATWALK_GOBLIN_ORANGE_NOOP);
+		registerMapping(GRUBFOOT_BLUE, NpcID.CATWALK_GOBLIN_BLUE, NpcID.CATWALK_GOBLIN_BLUE_NOOP);
+
+		// The Lost Tribe cave goblins, in id order over each def run; guards by combat level.
+		// Deliberately left out: Dorgesh-Kaan and its citizens, which no 2005 or 2006 cache defines
+		int[] caveGoblins = {NpcID.CAVE_GOBLIN, NpcID.CAVE_GOBLIN2, NpcID.CAVE_GOBLIN3, NpcID.CAVE_GOBLIN4};
+		int[] miners = {NpcID.CAVE_GOBLIN_MINER, NpcID.CAVE_GOBLIN_MINER2, NpcID.CAVE_GOBLIN_MINER3,
+			NpcID.CAVE_GOBLIN_MINER4};
+		int[] mining = {NpcID.CAVE_GOBLIN_MINER_MINING, NpcID.CAVE_GOBLIN_MINER2_MINING,
+			NpcID.CAVE_GOBLIN_MINER3_MINING, NpcID.CAVE_GOBLIN_MINER4_MINING};
+		for (int i = 0; i < caveGoblins.length; i++)
+		{
+			registerMapping(CAVE_GOBLINS.get(i), caveGoblins[i]);
+			registerMapping(CAVE_GOBLIN_MINERS.get(i), miners[i]);
+			registerMapping(CAVE_GOBLIN_MINERS_MINING.get(i), mining[i]);
+		}
+		registerMapping(CAVE_GOBLIN_GUARD_SPEAR, NpcID.CAVE_GOBLIN_GUARD1,
+			NpcID.LOST_TRIBE_GUIDE_2OPS, NpcID.LOST_TRIBE_GUIDE_3OPS);
+		registerMapping(CAVE_GOBLIN_GUARD_CLUB, NpcID.CAVE_GOBLIN_GUARD2);
+		registerMapping(MISTAG, NpcID.LOST_TRIBE_MISTAG_1OP, NpcID.LOST_TRIBE_MISTAG_2OPS,
+			NpcID.LOST_TRIBE_MISTAG_3OPS);
+		registerMapping(MISTAG_CUTSCENE, NpcID.LOST_TRIBE_CUTSCENE_MISTAG);
+		registerMapping(UR_TAG, NpcID.LOST_TRIBE_CUTSCENE_URTAG);
+
 		// Hellhounds
 		// Deliberately not registered:
 		// revenant hellhounds, the reanimated hellhound, the scarred hellhounds (DT2, their own mesh),
@@ -2809,9 +3214,8 @@ public class RetroNpcMapping
 		);
 
 		// Giant rats. The three Lumbridge gray variants need the ids registered for the recolor.
-		// Deliberately not registered: the angry giant rats (Soul's Bane), which were introduced after
-		// the cutoff for the cache the plugin is based off of
-		// TODO: Update the 2005 cache to December of 2005 to address this?
+		// Deliberately not registered: the angry giant rats (Soul's Bane). Live still draws their
+		// 2006 model
 		NAME_MAPPINGS.put("giant rat", GIANT_RAT_DEFAULT);
 		registerMapping(GIANT_RAT_DEFAULT,
 			NpcID.GIANTRAT, NpcID.GIANTRAT2, NpcID.GIANTRAT3,
@@ -3107,24 +3511,51 @@ public class RetroNpcMapping
 
 	public static RetroNpcData get(int npcId, String npcName)
 	{
+		return get(npcId, npcName, GoblinEra.RETRO_2005);
+	}
+
+	public static RetroNpcData get(int npcId, String npcName, GoblinEra era)
+	{
 		// Ahead of both tables: an excluded NPC must not be reachable by name either
 		if (EXCLUDED_IDS.contains(npcId))
 		{
 			return null;
 		}
 
-		if (npcName == null)
+		String nameLower = npcName == null ? null : npcName.toLowerCase(Locale.ROOT).trim();
+		if (era == GoblinEra.RETRO_2006)
+		{
+			RetroNpcData goblin2006 = RetroGoblinMapping2006.get(npcId, nameLower);
+			if (goblin2006 != null)
+			{
+				return goblin2006;
+			}
+		}
+
+		RetroNpcData resolved = resolve(npcId, nameLower);
+		// Eras never mix: a goblin with no row in the chosen era stays modern
+		if (resolved != null && resolved.getCategory() == RetroNpcCategory.GOBLINS
+			&& era != GoblinEra.RETRO_2005)
+		{
+			return null;
+		}
+		return resolved;
+	}
+
+	private static RetroNpcData resolve(int npcId, String nameLower)
+	{
+		if (nameLower == null)
 		{
 			return ID_MAPPINGS.get(npcId);
 		}
 
-		String nameLower = npcName.toLowerCase(Locale.ROOT).trim();
 		RetroNpcData byName = NAME_MAPPINGS.get(nameLower);
 		RetroNpcData byId = ID_MAPPINGS.get(npcId);
 
-		if (byName != null && ID_ONLY_CATEGORIES.contains(byName.getCategory()))
+		if (byName != null && byName.getCategory() != null && byName.getCategory().isIdOnly())
 		{
-			// Sharing a name with the town guard is not enough to be one
+			// Sharing a name with the town guard is not enough to be one. Suppressed here rather
+			// than by dropping the name row, which applyCacheDefinitions walks for the recolors
 			byName = null;
 		}
 

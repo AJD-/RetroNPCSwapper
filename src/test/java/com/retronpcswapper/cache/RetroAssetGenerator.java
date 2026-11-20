@@ -185,6 +185,22 @@ public class RetroAssetGenerator
 		// animated faces are bound to their neighbours; the other 10 are a detached 8-face cluster on
 		// top of the head, joined to nothing that moves, so they stay static and cannot tear.
 		new Spec("Undead cows", Source.RETRO, Source.RETRO, new int[]{5237}, new int[]{58, 59, 60, 61, 62}),
+		// Sheep are the cow case: 3783, 3784 and 3787 survive in live with renumbered groups, and
+		// head 3786 was redrawn
+		new Spec("Sheep", Source.RETRO, Source.RETRO, new int[]{3783, 3784, 3786, 3787},
+			new int[]{249, 250, 251, 252, 253}),
+		// The unicorn was remodelled and re-rigged in place by Dec-2006, clips 288-292 with it
+		new Spec("Unicorns", Source.RETRO, Source.RETRO, new int[]{2933},
+			new int[]{288, 289, 290, 291, 292}),
+		// The Lost Tribe cave goblins. Live keeps every mesh but re-bound two neck vertices that
+		// live framemap 33 no longer moves with the body, so meshes and clips are both Nov-2005
+		Spec.keyed("Cave goblins", RetroAssetBundle.NOV_HUMAN_KEY_BASE, Source.RETRO_NOV, Source.RETRO_NOV,
+			new int[]{5781, 5782, 5783, 5784, 6933, 6934, 6935, 6936, 6937, 6938, 6939, 6940, 6941, 6942, 6943},
+			new int[]{1783, 1784, 1785, 1786, 1787, 2118, 2119, 2120, 2121, 2123, 2124}),
+		// The Thing's Dec-2006 kit; live replaced both meshes at the same ids. Clips stay LIVE:
+		// their frames are the 2006 ones, and live framemap 347 only adds groups the kit lacks
+		new Spec("The Thing", Source.RETRO_2006, Source.LIVE, new int[]{14084, 14085},
+			new int[]{AnimationID.THE_THING_WALK, AnimationID.THE_THING_READY, AnimationID.THE_THING_SHEAR}),
 		// Guards are the first subject needing 2005 clips for a reason other than re-authored frames:
 		// the human meshes are byte-identical in both caches but their vertex groups were RENUMBERED.
 		// 2005 bindings all sit in [0..34]; live framemap 0 is a 218-group rig. Live clips would drive
@@ -302,6 +318,19 @@ public class RetroAssetGenerator
 			Source.RETRO_NOV, Source.RETRO_NOV,
 			new int[]{230, 243, 246, 310, 167, 176, 275, 185},
 			new int[]{2701, 819, 836, 422, 423, 424}),
+		// Barbarian Village, Feb-2005 human kit: definitions 12 Barbarian, 17 Barbarian woman, 199
+		// Gunthor and 538 Peksa. The men carry battleaxe 550 (Gunthor shield 523 too), the women
+		// spear 540, so each brings its family: 393-399 axe, 428-431 spear, 1156 shield block.
+		// 315 is the bare torso Atlas wears
+		new Spec("Barbarians", Source.RETRO, Source.RETRO,
+			new int[]{219, 252, 311, 173, 176, 274, 242, 185, 550,
+				390, 469, 332, 353, 443, 361, 376, 540, 414,
+				251, 299, 523,
+				244,
+				315},
+			new int[]{808, 813, 819, 836, 1156,
+				393, 394, 395, 396, 397, 398, 399,
+				428, 429, 430, 431}),
 		// The large scorpion's 2005 mesh 2967 is gone from the live cache (0% vertex overlap). Its
 		// 2005 sequences 244-248 (frame file 44) have been overwritten as well
 		new Spec("Scorpions", Source.RETRO, Source.RETRO, new int[]{2967},
@@ -407,24 +436,28 @@ public class RetroAssetGenerator
 		// the Feb elves 1680 Islwyn (4011), 1202 Arianwyn (4012) and 1679 Eluned (4013), Elena (113),
 		// the Carnillean guard 887 (60), and the ghosts - 491 the plain Ghost (10), the Restless
 		// ghost (28, 78), the Gardener ghost (5179) and the Port Phasmatys townsfolk (5202-5205) -
-		// and Arthur's court, whose heads follow, then the Gypsy's 103.
+		// and Arthur's court, whose heads follow, then the Gypsy's 103 and the barbarians' 75 and 101.
 		// Drawn by the chathead overlay, posed by the human emotes from the same cache
 		new Spec("Chatheads", Source.RETRO, Source.RETRO,
 			new int[]{4011, 4012, 4013, 113, 60, 10, 28, 78, 5179, 5202, 5203, 5204, 5205,
 				46, 49, 81, 53, 84, 43, 56, 65, 83, 66, 80, 57, 52, 82, 44, 35, 59, 55, 85, 34,
-				103},
+				103, 75, 101},
 			HUMAN_CHAT_EMOTES),
 		// The Lletya elves' heads. Nov re-authored the human rig, heads included, so these and their
 		// emotes sit in the Nov namespace beside the bodies. 41 is Gethin's chef's hat, the second
-		// part of his head
+		// part of his head. 5798 and 6954-6957 are the cave goblins', which bind the human head's
+		// groups rather than the goblin's
 		Spec.keyed("Chatheads (Nov 2005)", RetroAssetBundle.NOV_HUMAN_KEY_BASE,
 			Source.RETRO_NOV, Source.RETRO_NOV,
-			new int[]{4011, 4012, 4013, 8257, 8258, 8259, 8260, 8261, 41},
+			new int[]{4011, 4012, 4013, 8257, 8258, 8259, 8260, 8261, 41, 5798, 6954, 6955, 6956, 6957},
 			HUMAN_CHAT_EMOTES),
 		// The armoured goblins' heads, 298 green (142) and 299 red (144), which the Goblin guard 489
-		// shares. Their own rig and emotes, so a namespace of their own
+		// shares, and General Bentnoze's 145. Their own rig and emotes, so a namespace of their own
 		Spec.keyed("Goblin chatheads", RetroAssetBundle.GOBLIN_CHATHEAD_KEY_BASE,
-			Source.RETRO, Source.RETRO, new int[]{142, 144}, GOBLIN_CHAT_EMOTES),
+			Source.RETRO, Source.RETRO, new int[]{142, 144, 145}, GOBLIN_CHAT_EMOTES),
+		// The 2006 goblins' extra head parts, on the same head rig, so posed by the Feb emotes above
+		Spec.keyed("Goblin chatheads (2006)", RetroAssetBundle.GOBLIN_CHATHEAD_KEY_BASE,
+			Source.RETRO_2006, Source.RETRO_2006, new int[]{15550, 15551, 15552}, new int[]{}),
 		// Scenery: Varrock's stone walls, the live meshes repainted in the 2005 brick texture. The
 		// 2007 rework placed new objects rather than changing the 2005 ones, so there is no 2005
 		// mesh to restore on today's layout; the live shapes keep their windows, battlements and ends
@@ -442,6 +475,8 @@ public class RetroAssetGenerator
 		 * {@link RetroFrameDecoder#RETRO_NOV_RIG_ID_BASE}.
 		 */
 		RETRO_NOV,
+		/** The Dec-2006 cache. Meshes only: its clips use the modern frame format. */
+		RETRO_2006,
 		/** The live cache, repainted by {@link RetroWallRepainter}. Meshes only. */
 		LIVE_REPAINTED
 	}
@@ -477,21 +512,43 @@ public class RetroAssetGenerator
 			return;
 		}
 
+		Retro2006CacheReader retro2006 = null;
+		if (SPECS.stream().anyMatch(spec -> spec.source == Source.RETRO_2006))
+		{
+			File retro2006Dir = Retro2006CacheReader.resolveDir();
+			retro2006 = Retro2006CacheReader.open(retro2006Dir);
+			if (retro2006 == null)
+			{
+				retro.close();
+				retroNov.close();
+				System.err.println("Could not read the December 2006 cache at " + retro2006Dir.getAbsolutePath()
+					+ " - extract the OpenRS2 233 disk.zip there flat (main_file_cache.dat2 and the idx files directly"
+					+ " inside), or pass one with -Pretro2006Dir=<path>.");
+				System.exit(1);
+				return;
+			}
+		}
+
 		try (Store store = new Store(liveDir))
 		{
 			store.load();
 
-			RetroAssetBundle bundle = build(store, retro, retroNov);
+			RetroAssetBundle bundle = build(store, retro, retroNov, retro2006);
 			write(bundle);
 		}
 		finally
 		{
 			retro.close();
 			retroNov.close();
+			if (retro2006 != null)
+			{
+				retro2006.close();
+			}
 		}
 	}
 
-	static RetroAssetBundle build(Store store, RetroCacheReader retro, RetroCacheReader retroNov) throws IOException
+	static RetroAssetBundle build(Store store, RetroCacheReader retro, RetroCacheReader retroNov,
+		Retro2006CacheReader retro2006) throws IOException
 	{
 		Map<Integer, RetroMesh> meshes = new LinkedHashMap<>();
 		Map<Integer, RetroRig> rigs = new LinkedHashMap<>();
@@ -499,7 +556,7 @@ public class RetroAssetGenerator
 
 		RetroFrameIndex retroFrames = null;
 		Map<Integer, RetroSeqDefinition> retroSequences = null;
-		if (SPECS.stream().anyMatch(spec -> spec.clipSource == Source.RETRO))
+		if (SPECS.stream().anyMatch(spec -> spec.clipSource == Source.RETRO && spec.sequenceIds.length > 0))
 		{
 			retroFrames = RetroFrameDecoder.decodeAll(retro);
 			retroSequences = decodeRetroSequences(retro);
@@ -509,7 +566,7 @@ public class RetroAssetGenerator
 
 		RetroFrameIndex novFrames = null;
 		Map<Integer, RetroSeqDefinition> novSequences = null;
-		if (SPECS.stream().anyMatch(spec -> spec.clipSource == Source.RETRO_NOV))
+		if (SPECS.stream().anyMatch(spec -> spec.clipSource == Source.RETRO_NOV && spec.sequenceIds.length > 0))
 		{
 			novFrames = RetroFrameDecoder.decodeAll(retroNov, RetroFrameDecoder.RETRO_NOV_RIG_ID_BASE);
 			novSequences = decodeRetroSequences(retroNov);
@@ -553,6 +610,9 @@ public class RetroAssetGenerator
 						break;
 					case RETRO_NOV:
 						part = decodeRetroModel(retroNov, modelId);
+						break;
+					case RETRO_2006:
+						part = retro2006.model(modelId);
 						break;
 					case LIVE_REPAINTED:
 						part = decodeLiveModel(store, modelId);
@@ -646,6 +706,8 @@ public class RetroAssetGenerator
 						clip = buildRetroClip(store, sequenceId, retroSequenceId, key,
 							novFrames, novSequences, rigs);
 						break;
+					case RETRO_2006:
+						throw new IllegalStateException(spec.label + ": 2006 clips are not decoded (modern frame format)");
 					case LIVE:
 						sourceSequences = null;
 						clip = buildClip(store, sequenceId, rigs);

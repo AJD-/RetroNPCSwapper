@@ -113,6 +113,10 @@ public class RetroClipReachTest
 			CLIP_FLOORS.put(NOV + humanClip, 60);
 		}
 		CLIP_FLOORS.put(NOV + 819, 55);
+		// The cave goblin stance and walk. Every legged kit reaches 100%; Mistag and Ur-tag wear a robe
+		// with no legs mesh, so the leg ops land on nothing: Mistag 83% and 87%, Ur-tag 66% and 74%
+		CLIP_FLOORS.put(NOV + 1783, 65);
+		CLIP_FLOORS.put(NOV + 1784, 70);
 	}
 
 	/**
@@ -161,6 +165,50 @@ public class RetroClipReachTest
 		// shift of a few units against a 128-unit tile.
 		{58, 3341, 3342}, {59, 3341, 3342}, {60, 3341, 3342},
 		{61, 3341, 3342}, {62, 3341, 3342},
+		// Sheep: shorn kit, then woolly
+		{249, 3783, 3786, 3787}, {250, 3783, 3786, 3787}, {251, 3783, 3786, 3787},
+		{252, 3783, 3786, 3787}, {253, 3783, 3786, 3787},
+		{249, 3786, 3784, 3787}, {250, 3786, 3784, 3787}, {251, 3786, 3784, 3787},
+		{252, 3786, 3784, 3787}, {253, 3786, 3784, 3787},
+		// The Feb-2005 unicorn
+		{288, 2933}, {289, 2933}, {290, 2933}, {291, 2933}, {292, 2933},
+		// The Lost Tribe cave goblins, Nov-2005, a kit at a time
+		// cave goblin
+		{NOV + 1783, NOV + 5781, NOV + 5782, NOV + 5783, NOV + 5784},
+		{NOV + 1784, NOV + 5781, NOV + 5782, NOV + 5783, NOV + 5784},
+		{NOV + 1785, NOV + 5781, NOV + 5782, NOV + 5783, NOV + 5784},
+		{NOV + 1786, NOV + 5781, NOV + 5782, NOV + 5783, NOV + 5784},
+		{NOV + 1787, NOV + 5781, NOV + 5782, NOV + 5783, NOV + 5784},
+		// miner
+		{NOV + 1783, NOV + 6936, NOV + 5782, NOV + 5783, NOV + 5784, NOV + 6942},
+		{NOV + 1784, NOV + 6936, NOV + 5782, NOV + 5783, NOV + 5784, NOV + 6942},
+		{NOV + 1785, NOV + 6936, NOV + 5782, NOV + 5783, NOV + 5784, NOV + 6942},
+		{NOV + 1786, NOV + 6936, NOV + 5782, NOV + 5783, NOV + 5784, NOV + 6942},
+		{NOV + 1787, NOV + 6936, NOV + 5782, NOV + 5783, NOV + 5784, NOV + 6942},
+		{NOV + 2118, NOV + 6936, NOV + 5782, NOV + 5783, NOV + 5784, NOV + 6942},
+		// spear guard and Kazgar
+		{NOV + 2124, NOV + 6934, NOV + 6937, NOV + 5783, NOV + 5784, NOV + 6943},
+		{NOV + 2119, NOV + 6934, NOV + 6937, NOV + 5783, NOV + 5784, NOV + 6943},
+		{NOV + 2120, NOV + 6934, NOV + 6937, NOV + 5783, NOV + 5784, NOV + 6943},
+		{NOV + 2121, NOV + 6934, NOV + 6937, NOV + 5783, NOV + 5784, NOV + 6943},
+		{NOV + 1787, NOV + 6934, NOV + 6937, NOV + 5783, NOV + 5784, NOV + 6943},
+		// club guard
+		{NOV + 2124, NOV + 6934, NOV + 6937, NOV + 5783, NOV + 5784, NOV + 6941},
+		{NOV + 2119, NOV + 6934, NOV + 6937, NOV + 5783, NOV + 5784, NOV + 6941},
+		{NOV + 2123, NOV + 6934, NOV + 6937, NOV + 5783, NOV + 5784, NOV + 6941},
+		{NOV + 2121, NOV + 6934, NOV + 6937, NOV + 5783, NOV + 5784, NOV + 6941},
+		{NOV + 1787, NOV + 6934, NOV + 6937, NOV + 5783, NOV + 5784, NOV + 6941},
+		// Mistag
+		{NOV + 1783, NOV + 6933, NOV + 6938, NOV + 6940, NOV + 5784},
+		{NOV + 1784, NOV + 6933, NOV + 6938, NOV + 6940, NOV + 5784},
+		// Mistag in the cutscene
+		{NOV + 1783, NOV + 5781, NOV + 6938, NOV + 6940, NOV + 5784},
+		{NOV + 1784, NOV + 5781, NOV + 6938, NOV + 6940, NOV + 5784},
+		// Ur-tag
+		{NOV + 1783, NOV + 6935, NOV + 6939, NOV + 5784},
+		{NOV + 1784, NOV + 6935, NOV + 6939, NOV + 5784},
+		// The Thing, Dec-2006
+		{3568, 14084, 14085}, {3569, 14084, 14085}, {3570, 14084, 14085},
 		{58, 5237}, {59, 5237}, {60, 5237}, {61, 5237}, {62, 5237},
 		// The November 2005 dairy cow, body and stool, on the live chewing clip that is still its
 		// own (DairyCowFramesTest). It reaches 95%: the 90 ops that miss are the ones the live rig
@@ -340,6 +388,24 @@ public class RetroClipReachTest
 		{836, 230, 246, 310, 167, 176, 275, 185, 243},
 		{808, 214, 249, 310, 151, 176, 275, 181},
 		{819, 214, 249, 310, 151, 176, 275, 181},
+		// Barbarian Village, Feb-2005 kit: the barbarian and Gunthor on the axe family, Gunthor's
+		// shield block, the barbarian woman on the spear family, Peksa, and Atlas on bare torso 315
+		{808, 219, 252, 311, 173, 176, 274, 242, 185, 550},
+		{819, 219, 252, 311, 173, 176, 274, 242, 185, 550},
+		{836, 219, 252, 311, 173, 176, 274, 242, 185, 550},
+		{395, 219, 252, 311, 173, 176, 274, 242, 185, 550},
+		{397, 219, 252, 311, 173, 176, 274, 242, 185, 550},
+		{395, 219, 251, 299, 173, 176, 274, 242, 185, 550, 523},
+		{1156, 219, 251, 299, 173, 176, 274, 242, 185, 550, 523},
+		{813, 390, 469, 332, 353, 443, 361, 376, 540, 414},
+		{819, 390, 469, 332, 353, 443, 361, 376, 540, 414},
+		{836, 390, 469, 332, 353, 443, 361, 376, 540, 414},
+		{429, 390, 469, 332, 353, 443, 361, 376, 540, 414},
+		{430, 390, 469, 332, 353, 443, 361, 376, 540, 414},
+		{808, 219, 252, 299, 173, 176, 274, 244, 185},
+		{819, 219, 252, 299, 173, 176, 274, 244, 185},
+		{808, 219, 252, 315, 173, 176, 274, 244, 185},
+		{819, 219, 252, 315, 173, 176, 274, 244, 185},
 		// The jail mugger, Nov-2005 definition 2697, in the angry stance only that build has
 		{NOV + 2701, NOV + 230, NOV + 243, NOV + 246, NOV + 310, NOV + 167, NOV + 176, NOV + 275, NOV + 185},
 		{NOV + 819, NOV + 230, NOV + 243, NOV + 246, NOV + 310, NOV + 167, NOV + 176, NOV + 275, NOV + 185},
@@ -696,7 +762,9 @@ public class RetroClipReachTest
 			RetroNpcMapping.SIR_PELLEAS, RetroNpcMapping.SIR_LUCAN, RetroNpcMapping.SIR_PALOMEDES,
 			RetroNpcMapping.SIR_PERCIVAL, RetroNpcMapping.KING_PERCIVAL, RetroNpcMapping.RENEGADE_KNIGHT,
 			RetroNpcMapping.GYPSY_ARIS, RetroNpcMapping.ROMEO, RetroNpcMapping.SIR_PRYSIN,
-			RetroNpcMapping.KING_ROALD, RetroNpcMapping.MUGGER, RetroNpcMapping.TRAMP};
+			RetroNpcMapping.KING_ROALD, RetroNpcMapping.MUGGER, RetroNpcMapping.TRAMP,
+			RetroNpcMapping.BARBARIAN, RetroNpcMapping.BARBARIAN_WOMAN, RetroNpcMapping.GUNTHOR,
+			RetroNpcMapping.PEKSA, RetroNpcMapping.ATLAS};
 
 		assertEquals(NOV, RetroNpcMapping.JAIL_MUGGER.getAssetKeyBase());
 		assertResolves(bundle, RetroNpcMapping.JAIL_MUGGER, true);
@@ -710,6 +778,42 @@ public class RetroClipReachTest
 			assertEquals(0, elf.getAssetKeyBase());
 			assertResolves(bundle, elf, false);
 		}
+	}
+
+	/** Nine Feb-2005 frames under a 17-frame live sequence: the death plays once, then holds. */
+	@Test
+	public void testTheUnicornDeathPlaysOnceAndHolds() throws Exception
+	{
+		RetroClip death = loadBundle().getClip(292);
+		assertNotNull(death);
+		assertEquals(17, death.getFrameCount());
+		for (int frame = 0; frame < 8; frame++)
+		{
+			assertFalse("frame " + frame + " repeats", sameFrame(death, frame, frame + 1));
+		}
+		for (int frame = 9; frame < 17; frame++)
+		{
+			assertTrue("frame " + frame + " leaves the corpse", sameFrame(death, frame, 8));
+		}
+	}
+
+	private static boolean sameFrame(RetroClip clip, int a, int b)
+	{
+		if (clip.getOpCount(a) != clip.getOpCount(b))
+		{
+			return false;
+		}
+		for (int op = 0; op < clip.getOpCount(a); op++)
+		{
+			if (clip.getTransform(a, op) != clip.getTransform(b, op)
+				|| clip.getDx(a, op) != clip.getDx(b, op)
+				|| clip.getDy(a, op) != clip.getDy(b, op)
+				|| clip.getDz(a, op) != clip.getDz(b, op))
+			{
+				return false;
+			}
+		}
+		return true;
 	}
 
 	private static void assertResolves(RetroAssetBundle bundle, RetroNpcData data, boolean nov)

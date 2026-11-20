@@ -143,12 +143,18 @@ public class RetroCacheTest
 		assertChathead(feb, 299, RetroNpcMapping.GOBLIN_RED);
 		assertChathead(feb, 489, RetroNpcMapping.GOBLIN_GUARD_DEFAULT);
 		assertChathead(feb, 100, RetroNpcMapping.GOBLIN_DEFAULT);
+		assertChathead(feb, 296, RetroNpcMapping.GENERAL_BENTNOZE);
+		assertChathead(feb, 297, RetroNpcMapping.GENERAL_WARTFACE);
 		assertChathead(feb, 887, RetroNpcMapping.CARNILLEAN_GUARD_DEFAULT);
 		for (Object[] row : ROUND_TABLE_DEFINITIONS)
 		{
 			assertChathead(feb, (int) row[0], (RetroNpcData) row[1]);
 		}
 		for (Object[] row : VARROCK_DEFINITIONS)
+		{
+			assertChathead(feb, (int) row[0], (RetroNpcData) row[1]);
+		}
+		for (Object[] row : BARBARIAN_DEFINITIONS)
 		{
 			assertChathead(feb, (int) row[0], (RetroNpcData) row[1]);
 		}
@@ -223,6 +229,129 @@ public class RetroCacheTest
 
 		Map<Integer, RetroNpcDefinition> nov = NpcMappingGenerator.decodeDefinitions(NOV_CACHE_DIR);
 		assertDefinition(nov.get(2697), RetroNpcMapping.JAIL_MUGGER);
+	}
+
+	private static final Object[][] BARBARIAN_DEFINITIONS = {
+		{12, RetroNpcMapping.BARBARIAN}, {17, RetroNpcMapping.BARBARIAN_WOMAN}, {199, RetroNpcMapping.GUNTHOR},
+		{538, RetroNpcMapping.PEKSA}};
+
+	/** Barbarian Village is one Feb-2005 definition per costume; Nov's are identical. */
+	@Test
+	public void testBarbarianArchetypesAreTheir2005Definitions() throws Exception
+	{
+		assumeTrue("2005 cache not present at " + CACHE_DIR, CACHE_DIR.exists());
+		assumeTrue("Nov-2005 cache not present at " + NOV_CACHE_DIR, NOV_CACHE_DIR.exists());
+
+		Map<Integer, RetroNpcDefinition> feb = NpcMappingGenerator.decodeDefinitions(CACHE_DIR);
+		Map<Integer, RetroNpcDefinition> nov = NpcMappingGenerator.decodeDefinitions(NOV_CACHE_DIR);
+		for (Object[] row : BARBARIAN_DEFINITIONS)
+		{
+			assertDefinition(feb.get((int) row[0]), (RetroNpcData) row[1]);
+			assertDefinition(nov.get((int) row[0]), (RetroNpcData) row[1]);
+		}
+	}
+
+	private static final Object[][] SHEEP_FEB_DEFINITIONS = {
+		{42, RetroNpcMapping.SHEEP_SHORN}, {43, RetroNpcMapping.SHEEP_WOOLLY},
+		{1529, RetroNpcMapping.SHEEP_CASTLE_WARS},
+		{1271, RetroNpcMapping.GOLDEN_SHEEP_SHORN}, {1272, RetroNpcMapping.GOLDEN_SHEEP_WOOLLY},
+		{292, RetroNpcMapping.PLAGUE_SHEEP_RED}, {293, RetroNpcMapping.PLAGUE_SHEEP_GREEN},
+		{294, RetroNpcMapping.PLAGUE_SHEEP_BLUE}, {295, RetroNpcMapping.PLAGUE_SHEEP_YELLOW}};
+
+	private static final Object[][] SHEEP_NOV_DEFINITIONS = {
+		{1762, RetroNpcMapping.SHEEP_SHORN_BLACK}, {1763, RetroNpcMapping.SHEEP_WOOLLY_BLACK},
+		{1764, RetroNpcMapping.SHEEP_SHORN_GREY}, {1765, RetroNpcMapping.SHEEP_WOOLLY_GREY},
+		{2377, RetroNpcMapping.DYED_SHEEP_RED}, {2378, RetroNpcMapping.DYED_SHEEP_GREEN},
+		{2379, RetroNpcMapping.DYED_SHEEP_BLUE}, {2380, RetroNpcMapping.DYED_SHEEP_YELLOW}};
+
+	/** Every sheep is its own 2005 definition; the face shades and the dyed sheep are Nov's. */
+	@Test
+	public void testSheepArchetypesAreTheir2005Definitions() throws Exception
+	{
+		assumeTrue("2005 cache not present at " + CACHE_DIR, CACHE_DIR.exists());
+		assumeTrue("Nov-2005 cache not present at " + NOV_CACHE_DIR, NOV_CACHE_DIR.exists());
+
+		Map<Integer, RetroNpcDefinition> feb = NpcMappingGenerator.decodeDefinitions(CACHE_DIR);
+		for (Object[] row : SHEEP_FEB_DEFINITIONS)
+		{
+			assertSheepDefinition(feb.get((int) row[0]), (RetroNpcData) row[1]);
+		}
+
+		Map<Integer, RetroNpcDefinition> nov = NpcMappingGenerator.decodeDefinitions(NOV_CACHE_DIR);
+		for (Object[] row : SHEEP_NOV_DEFINITIONS)
+		{
+			assertSheepDefinition(nov.get((int) row[0]), (RetroNpcData) row[1]);
+		}
+	}
+
+	private static final Object[][] UNICORN_FEB_DEFINITIONS = {
+		{89, RetroNpcMapping.UNICORN}, {987, RetroNpcMapping.UNICORN},
+		{133, RetroNpcMapping.BLACK_UNICORN},
+		{1328, RetroNpcMapping.UNICORN_FOAL}, {1329, RetroNpcMapping.BLACK_UNICORN_FOAL}};
+
+	/** Every plain unicorn is its own Feb-2005 definition; 987 is the caged one. */
+	@Test
+	public void testUnicornArchetypesAreTheir2005Definitions() throws Exception
+	{
+		assumeTrue("2005 cache not present at " + CACHE_DIR, CACHE_DIR.exists());
+
+		Map<Integer, RetroNpcDefinition> feb = NpcMappingGenerator.decodeDefinitions(CACHE_DIR);
+		for (Object[] row : UNICORN_FEB_DEFINITIONS)
+		{
+			assertSheepDefinition(feb.get((int) row[0]), (RetroNpcData) row[1]);
+		}
+	}
+
+	private static final Object[][] CAVE_GOBLIN_NOV_DEFINITIONS = {
+		{1822, RetroNpcMapping.CAVE_GOBLINS.get(0)}, {1823, RetroNpcMapping.CAVE_GOBLINS.get(1)},
+		{1824, RetroNpcMapping.CAVE_GOBLINS.get(2)}, {1825, RetroNpcMapping.CAVE_GOBLINS.get(3)},
+		{2069, RetroNpcMapping.CAVE_GOBLIN_MINERS.get(0)}, {2070, RetroNpcMapping.CAVE_GOBLIN_MINERS.get(1)},
+		{2071, RetroNpcMapping.CAVE_GOBLIN_MINERS.get(2)}, {2072, RetroNpcMapping.CAVE_GOBLIN_MINERS.get(3)},
+		{2075, RetroNpcMapping.CAVE_GOBLIN_MINERS_MINING.get(0)},
+		{2076, RetroNpcMapping.CAVE_GOBLIN_MINERS_MINING.get(1)},
+		{2077, RetroNpcMapping.CAVE_GOBLIN_MINERS_MINING.get(2)},
+		{2078, RetroNpcMapping.CAVE_GOBLIN_MINERS_MINING.get(3)},
+		{2073, RetroNpcMapping.CAVE_GOBLIN_GUARD_SPEAR}, {2074, RetroNpcMapping.CAVE_GOBLIN_GUARD_CLUB},
+		{2086, RetroNpcMapping.CAVE_GOBLIN_GUARD_SPEAR},
+		{2084, RetroNpcMapping.MISTAG}, {2089, RetroNpcMapping.MISTAG_CUTSCENE},
+		{2087, RetroNpcMapping.UR_TAG}};
+
+	/** The cave goblins first appear in Nov-2005; the guards pair with live by combat level. */
+	@Test
+	public void testCaveGoblinArchetypesAreTheirNov2005Definitions() throws Exception
+	{
+		assumeTrue("2005 cache not present at " + CACHE_DIR, CACHE_DIR.exists());
+		assumeTrue("Nov-2005 cache not present at " + NOV_CACHE_DIR, NOV_CACHE_DIR.exists());
+
+		Map<Integer, RetroNpcDefinition> nov = NpcMappingGenerator.decodeDefinitions(NOV_CACHE_DIR);
+		for (Object[] row : CAVE_GOBLIN_NOV_DEFINITIONS)
+		{
+			assertSheepDefinition(nov.get((int) row[0]), (RetroNpcData) row[1]);
+			assertChathead(nov, (int) row[0], (RetroNpcData) row[1]);
+		}
+		assertEquals(26, nov.get(2073).getCombatLevel());
+		assertEquals(24, nov.get(2074).getCombatLevel());
+
+		// February has none of them
+		for (RetroNpcDefinition def : NpcMappingGenerator.decodeDefinitions(CACHE_DIR).values())
+		{
+			String name = def.getName() == null ? "" : def.getName().toLowerCase();
+			assertFalse(name, name.contains("cave goblin") || name.equals("mistag") || name.equals("ur-tag"));
+		}
+	}
+
+	private static void assertSheepDefinition(RetroNpcDefinition def, RetroNpcData data)
+	{
+		String label = def.getId() + " " + def.getName();
+		short[] find = def.getOriginalColors() == null ? new short[0] : def.getOriginalColors();
+		short[] replace = def.getReplacementColors() == null ? new short[0] : def.getReplacementColors();
+		assertArrayEquals(label, def.getModels(), data.getRetroModelIds());
+		assertArrayEquals(label, find, data.getOriginalColors());
+		assertArrayEquals(label, replace, data.getReplacementColors());
+		assertEquals(label, def.getStanceAnimation(), data.getIdleAnimationId());
+		assertEquals(label, def.getWalkAnimation(), data.getWalkAnimationId());
+		assertEquals(label, def.getScaleXZ(), data.getScaleXZ());
+		assertEquals(label, def.getScaleY(), data.getScaleY());
 	}
 
 	private static void assertDefinition(RetroNpcDefinition def, RetroNpcData data)
