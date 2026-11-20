@@ -74,6 +74,7 @@ public enum RetroNpcCategory
 	UNICORNS(RetroNpcConfig::swapUnicorns, Geometry.BUNDLE_ONLY, Trait.ID_ONLY),
 	// Shares the Unicorns toggle
 	ANGRY_UNICORNS(RetroNpcConfig::swapUnicorns, Geometry.CACHE, Trait.ID_ONLY),
+	CHOMPY_BIRDS(RetroNpcConfig::swapChompyBirds, Geometry.BUNDLE_ONLY, Trait.ID_ONLY),
 	FISHING_SPOTS(RetroNpcConfig::swapFishingSpots, Geometry.CACHE);
 
 	/** Where a category's 2005 geometry and clips come from. */

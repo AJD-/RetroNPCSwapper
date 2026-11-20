@@ -446,6 +446,20 @@ public interface RetroNpcConfig extends Config
 	}
 
 	@ConfigItem(
+		keyName = "swapChompyBirds",
+		name = "Chompy Birds",
+		description = "<html><body style='width:170px'>Swap chompy birds and their chicks to their 2005 "
+			+ "retro models and animations, and jubbly birds to their December 2006 model.<br><br>"
+			+ "Both birds need <b>Use Converted 2005 Assets</b>, which is on by default.</body></html>",
+		section = npcTogglesSection,
+		position = 25
+	)
+	default boolean swapChompyBirds()
+	{
+		return true;
+	}
+
+	@ConfigItem(
 		keyName = "swapChatheads",
 		name = "Chatheads",
 		description = "<html><body style='width:170px'>Show a swapped NPC's 2004/2005 dialogue head in "
@@ -454,7 +468,7 @@ public interface RetroNpcConfig extends Config
 			+ "others.<br><br>Follows each NPC's own toggle, and needs <b>Use Converted 2005 Assets</b>, "
 			+ "which is on by default.</body></html>",
 		section = npcTogglesSection,
-		position = 25
+		position = 26
 	)
 	default boolean swapChatheads()
 	{
