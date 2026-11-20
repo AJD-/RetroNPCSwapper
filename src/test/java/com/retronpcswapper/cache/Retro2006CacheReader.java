@@ -178,6 +178,10 @@ public class Retro2006CacheReader
 					seq.setFrameLengths(parsed[1]);
 					seqs.put(file.getFileId(), seq);
 				}
+				else
+				{
+					log.debug("2006 sequence {} did not parse and was dropped", file.getFileId());
+				}
 			}
 		}
 		catch (IOException e)

@@ -154,6 +154,37 @@ public class Retro2006CacheTest
 		}
 	}
 
+	/** Jubbly bird, defs 3476 and 3477: 13435 is the 2006 mesh, still intact in live. */
+	@Test
+	public void testJubblyBirdDefinitions() throws Exception
+	{
+		Map<Integer, RetroNpcDefinition> defs = reader.npcDefinitions();
+		Object[][] rows = {
+			{3476, 3463, 3464, RetroNpcMapping.JUBBLY_BIRD}, {3477, 3467, 3467, RetroNpcMapping.JUBBLY_BIRD_DEAD}};
+		for (Object[] row : rows)
+		{
+			RetroNpcDefinition def = defs.get((int) row[0]);
+			RetroNpcData data = (RetroNpcData) row[3];
+			String label = "def " + row[0];
+			assertEquals(label, "Jubbly bird", def.getName());
+			assertArrayEquals(label, new int[]{13435}, def.getModels());
+			assertEquals(label, 128, def.getScaleXZ());
+			assertEquals(label, 128, def.getScaleY());
+			assertEquals(label, 3, def.getSize());
+			assertEquals(label, (int) row[1], def.getStanceAnimation());
+			assertEquals(label, (int) row[2], def.getWalkAnimation());
+			assertArrayEquals(label, data.getRetroModelIds(), def.getModels());
+		}
+
+		File liveDir = RetroAssetGenerator.resolveLiveCacheDir();
+		assumeTrue("live cache not found", liveDir != null);
+		try (Store store = new Store(liveDir))
+		{
+			store.load();
+			assertIdenticalInLive(store, 13435);
+		}
+	}
+
 	/** The Thing, def 3579: the kit live replaced at the same ids. */
 	@Test
 	public void testTheThingDefinition() throws Exception

@@ -113,10 +113,6 @@ public class ChompyBirdClipsTest
 					}
 				}
 				boolean endsOnCorpse = samePose(frameOf(frames, seq, ids.length - 1), corpse);
-				System.out.println("seq " + row[0] + ": rig " + row[1] + " frames " + ids.length + " ops " + ops
-					+ " reach " + landed * 100 / ops + "% coverage " + moved.size() * 100 / meshGroups.size()
-					+ "% (" + moved.size() + "/" + meshGroups.size() + ") endsOn1010 " + endsOnCorpse
-					+ " lengths " + Arrays.toString(seq.getFrameLengths()));
 				assertEquals("seq " + row[0] + " frames", row[2], ids.length);
 				assertEquals("seq " + row[0] + " ops", row[3], ops);
 				assertEquals("seq " + row[0] + " reach", ops, landed);
@@ -267,6 +263,16 @@ public class ChompyBirdClipsTest
 				}
 			}
 
+			// Live re-rigged the chompy's own seqs: none is on the 2005 rig, which is why the bundle carries them
+			int[][] liveRigs = {{1007, 1533}, {1008, 1533}, {1009, 1533}, {1010, 1533}, {1012, 1533},
+				{1013, 1533}, {1014, 1539}, {1015, 1539}};
+			for (int[] row : liveRigs)
+			{
+				FrameDefinition[] now = loadFrames(live, RetroAssetGenerator.loadSequence(live, row[0]).frameIDs);
+				assertEquals("live " + row[0] + " framemap", row[1], now[0].framemap.id);
+				assertNotEquals("live " + row[0] + " is not the 2005 rig", CHOMPY_RIG - 100_000, now[0].framemap.id);
+			}
+
 			// The 2006 dead stance is the death's last frame, but live 3466 does not hold it
 			FrameDefinition corpse = loadFrames(old,
 				Retro2006CacheReader.parseSequence(oldSeqs.get(AnimationID.SEAGULL_ATTACK))[0])[0];
@@ -279,8 +285,6 @@ public class ChompyBirdClipsTest
 			}
 			assertEquals(7, death.frameLengths[17]);
 			assertEquals(-1, death.frameStep);
-			System.out.println("live 3466 frameStep " + death.frameStep + " maxLoops " + death.maxLoops
-				+ " replyMode " + death.replyMode);
 
 			// 3466 opens on the chompy death's first five frames
 			FrameDefinition[] chompyDeath = loadFrames(old, Retro2006CacheReader.parseSequence(oldSeqs.get(1009))[0]);
@@ -369,8 +373,6 @@ public class ChompyBirdClipsTest
 				SequenceDefinition now = RetroAssetGenerator.loadSequence(live, row[0]);
 				int[] map = RetroAssetGenerator.resample(now.frameLengths, old.getFrameLengths(),
 					now.frameIDs.length, old.getFrameIds().length);
-				System.out.println(row[0] + " <- 2006 " + row[1] + " lengths " + Arrays.toString(old.getFrameLengths())
-					+ " live " + Arrays.toString(now.frameLengths) + " map " + Arrays.toString(map));
 				int[] expected = JUBBLY_RESAMPLE[i];
 				if (expected == null)
 				{
@@ -431,9 +433,6 @@ public class ChompyBirdClipsTest
 						}
 					}
 				}
-				System.out.println("live " + row[0] + " on " + JUBBLY_MESH + ": ops " + ops + " reach "
-					+ landed * 100 / ops + "% coverage " + moved.size() * 100 / meshGroups.size()
-					+ "% (" + moved.size() + "/" + meshGroups.size() + ")");
 				assertEquals("seq " + row[0] + " reach", ops, landed);
 				assertEquals("seq " + row[0] + " coverage", row[1], moved.size() * 100 / meshGroups.size());
 			}

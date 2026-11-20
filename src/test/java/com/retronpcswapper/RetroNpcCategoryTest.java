@@ -1341,6 +1341,100 @@ public class RetroNpcCategoryTest
 	}
 
 	@Test
+	public void testChompyBirds()
+	{
+		// archetype, kit, scale, live id, live name
+		Object[][] rows = {
+			{RetroNpcMapping.CHOMPY_BIRD, 3445, 180, NpcID.CHOMPYBIRD, "Chompy bird"},
+			{RetroNpcMapping.CHOMPY_BIRD_DEAD, 3445, 180, NpcID.CHOMPYBIRD_DEAD, "Chompy bird"},
+			{RetroNpcMapping.CHOMPY_CHICK_POH, 3445, 117, NpcID.POH_CHOMPYBIRD_PET, "Chompy chick"},
+			{RetroNpcMapping.CHOMPY_CHICK_PET, 3445, 134, NpcID.CHOMPY_BIRD_PET, "Chompy chick"},
+			{RetroNpcMapping.JUBBLY_BIRD, 13435, 128, NpcID._100_JUBBLY_BIRD, "Jubbly bird"},
+			{RetroNpcMapping.JUBBLY_BIRD_DEAD, 13435, 128, NpcID._100_JUBBLY_BIRD_DEAD, "Jubbly bird"},
+			{RetroNpcMapping.JUBBLY_JIVE_BIRD, 13435, 64, NpcID.SAILING_BT_JUBBLY_JIVE_BIRD, "Jubbly bird"}};
+
+		int registered = 0;
+		for (Object[] row : rows)
+		{
+			RetroNpcData data = (RetroNpcData) row[0];
+			boolean chompy = (int) row[1] == 3445;
+			boolean dead = data == RetroNpcMapping.CHOMPY_BIRD_DEAD || data == RetroNpcMapping.JUBBLY_BIRD_DEAD;
+			assertEquals(RetroNpcCategory.CHOMPY_BIRDS, data.getCategory());
+			assertArrayEquals(new int[]{(int) row[1]}, data.getRetroModelIds());
+			assertFalse(data.hasRecolors());
+			assertEquals((int) row[2], data.getScaleXZ());
+			assertEquals((int) row[2], data.getScaleY());
+
+			// The retro clips themselves are left to play
+			int[] retroClips = chompy ? new int[]{1005, 1006, 1007, 1008, 1009, 1010, 1011, 1012, 1013, 1014, 1015}
+				: new int[]{3463, 3464, 3465, 3466, 3467, 3468, 1011};
+			for (int retro : retroClips)
+			{
+				assertFalse(data.isAttackAnimation(retro));
+				assertFalse(data.isDefendAnimation(retro));
+				assertFalse(data.isDeathAnimation(retro));
+				assertFalse(data.isMiscAnimation(retro));
+			}
+
+			// The fly clips and the dead stance are bundled clips, not intercepted
+			int[] bundled = chompy
+				? new int[]{AnimationID.CHOMPY_UPDATE_FLY_DOWN, AnimationID.CHOMPY_UPDATE_FLY_UP,
+					AnimationID.CHOMPY_UPDATE_PERMADEATH}
+				: new int[]{AnimationID.JUBBLY_UPDATE_FLY_DOWN, AnimationID.JUBBLY_UPDATE_FLY_UP,
+					AnimationID.JUBBLY_UPDATE_PERMADEATH};
+			for (int anim : bundled)
+			{
+				assertFalse(data.isAttackAnimation(anim));
+				assertFalse(data.isDefendAnimation(anim));
+				assertFalse(data.isDeathAnimation(anim));
+				assertFalse(data.isMiscAnimation(anim));
+			}
+
+			if (chompy)
+			{
+				assertEquals(dead ? AnimationID.CHOMPY_UPDATE_PERMADEATH : AnimationID.CHOMPY_UPDATE_READY_AND_EXTRA,
+					data.getIdleAnimationId());
+				assertEquals(dead ? AnimationID.CHOMPY_UPDATE_PERMADEATH : AnimationID.CHOMPY_UPDATE_WALK,
+					data.getWalkAnimationId());
+				assertEquals(AnimationID.CHOMPY_UPDATE_ATTACK,
+					data.getAttackAnimationFor(AnimationID.CHOMPY_UPDATE_ATTACK));
+				assertEquals(AnimationID.CHOMPY_UPDATE_DEFEND, data.getDefendAnimationId());
+				assertTrue(data.isDefendAnimation(AnimationID.CHOMPY_UPDATE_DEFEND));
+				assertEquals(AnimationID.CHOMPY_UPDATE_DEATH, data.getDeathAnimationId());
+				assertTrue(data.isDeathAnimation(AnimationID.CHOMPY_UPDATE_DEATH));
+
+				// As testScorpions: the targets are in the intercept sets themselves, and
+				// onAnimationChanged's early return (anim == target) makes each id map to itself
+				assertTrue(data.isAttackAnimation(AnimationID.CHOMPY_UPDATE_ATTACK));
+			}
+			else
+			{
+				assertEquals(dead ? AnimationID.JUBBLY_UPDATE_PERMADEATH : AnimationID._100_JUBBLY_READY,
+					data.getIdleAnimationId());
+				assertEquals(dead ? AnimationID.JUBBLY_UPDATE_PERMADEATH : AnimationID._100_JUBBLY_WALK,
+					data.getWalkAnimationId());
+				assertEquals(AnimationID.CHOMPY_ATTACK, data.getAttackAnimationFor(AnimationID.JUBBLY_UPDATE_ATTACK));
+				assertEquals(AnimationID._100_JUBBLY_DEFEND, data.getDefendAnimationId());
+				assertTrue(data.isDefendAnimation(AnimationID.JUBBLY_UPDATE_DEFEND));
+				assertEquals(AnimationID._100_JUBBLY_DEATH, data.getDeathAnimationId());
+				assertTrue(data.isDeathAnimation(AnimationID.JUBBLY_UPDATE_DEATH));
+			}
+
+			assertSame("npc " + row[3], data, RetroNpcMapping.get((int) row[3], (String) row[4]));
+			registered++;
+		}
+		assertEquals(7, registered);
+
+		// The 2005 mesh is only in the bundle
+		assertTrue(RetroNpcMapping.requiresInjectedGeometry(RetroNpcCategory.CHOMPY_BIRDS));
+
+		// By registered id only
+		assertNull(RetroNpcMapping.get(0, "Chompy bird"));
+		assertNull(RetroNpcMapping.get(0, "Chompy chick"));
+		assertNull(RetroNpcMapping.get(0, "Jubbly bird"));
+	}
+
+	@Test
 	public void testTheAngryGoblinWearsIts2006ModelInBothEras()
 	{
 		// Dec-2006 defs 3648 and 3663
