@@ -233,6 +233,9 @@ public class RetroClipReachTest
 		// fully - 63-90%, with groups left orphaned - and all of hers
 		{6236, 3854}, {6235, 3854}, {6234, 3854}, {6237, 3854}, {6233, 3854}, {6270, 3854},
 		{1170, 3854}, {1178, 3854}, {1250, 3854}, {11813, 3854},
+		// The chompy bird, keyed by the modern CHOMPY_UPDATE sequences its 2005 frames fill
+		{6764, 3445}, {6765, 3445}, {6761, 3445}, {6763, 3445},
+		{6762, 3445}, {6768, 3445}, {6766, 3445}, {6767, 3445},
 		// A full 2005 guard kit against the 2005 human rig. Measured against the LIVE rig these
 		// score 60-63%, which looks like a mismatch but is not: framemap 0 addresses 218 groups for
 		// every equipment slot, and a nine-part kit only ever uses the ~35 named in the javadoc.
@@ -794,6 +797,23 @@ public class RetroClipReachTest
 		for (int frame = 9; frame < 17; frame++)
 		{
 			assertTrue("frame " + frame + " leaves the corpse", sameFrame(death, frame, 8));
+		}
+	}
+
+	/** The shipped chompy death: 14 Feb-2005 frames under 16 live ones, then the corpse. */
+	@Test
+	public void testTheChompyDeathPlaysOnceAndHolds() throws Exception
+	{
+		RetroClip death = loadBundle().getClip(6762);
+		assertNotNull(death);
+		assertEquals(16, death.getFrameCount());
+		for (int frame = 0; frame < 13; frame++)
+		{
+			assertFalse("frame " + frame + " repeats", sameFrame(death, frame, frame + 1));
+		}
+		for (int frame = 14; frame < 16; frame++)
+		{
+			assertTrue("frame " + frame + " leaves the corpse", sameFrame(death, frame, 13));
 		}
 	}
 

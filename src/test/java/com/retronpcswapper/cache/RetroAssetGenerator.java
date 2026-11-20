@@ -403,6 +403,16 @@ public class RetroAssetGenerator
 			new int[]{1176, 1178, 1250, 1179, 1182, 1181,
 				1170, 1178,
 				1250, 1250}),
+		// The Feb-2005 chompy bird; its 2005 clips were re-rigged, so they are keyed under CHOMPY_UPDATE
+		new Spec("Chompy birds", Source.RETRO, Source.RETRO, new int[]{3445},
+			new int[]{AnimationID.CHOMPY_UPDATE_READY_AND_EXTRA, AnimationID.CHOMPY_UPDATE_WALK,
+				AnimationID.CHOMPY_UPDATE_ATTACK, AnimationID.CHOMPY_UPDATE_DEFEND,
+				AnimationID.CHOMPY_UPDATE_DEATH, AnimationID.CHOMPY_UPDATE_PERMADEATH,
+				AnimationID.CHOMPY_UPDATE_FLY_DOWN, AnimationID.CHOMPY_UPDATE_FLY_UP},
+			new int[]{1008, 1007,
+				1011, 1012,
+				1009, 1010,
+				1014, 1015}),
 		// Scenery, not an NPC: the pentagram on the Mystical wall chart, object 908. The object id
 		// survives as today's Magical symbol and so does model id 2086, but the mesh behind it was
 		// overwritten in 2006 and is nowhere else in the live cache. Static - no rig, no clips -
