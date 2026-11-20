@@ -231,7 +231,7 @@ public class ChompyBirdClipsTest
 			Set<Integer> onRig = new TreeSet<>();
 			for (Map.Entry<Integer, byte[]> e : oldSeqs.entrySet())
 			{
-				int[][] parsed = parse2006(e.getValue());
+				int[][] parsed = Retro2006CacheReader.parseSequence(e.getValue());
 				if (parsed != null && parsed[0].length > 0 && framemapOf(old, parsed[0][0], groupRig) == BIRD_FRAMEMAP)
 				{
 					onRig.add(e.getKey());
@@ -251,7 +251,7 @@ public class ChompyBirdClipsTest
 				{AnimationID.DUCK_REWORK_DEATH, 41, 31, 1539, 0}};
 			for (int[] row : rows)
 			{
-				FrameDefinition[] then = loadFrames(old, parse2006(oldSeqs.get(row[0]))[0]);
+				FrameDefinition[] then = loadFrames(old, Retro2006CacheReader.parseSequence(oldSeqs.get(row[0]))[0]);
 				FrameDefinition[] now = loadFrames(live, RetroAssetGenerator.loadSequence(live, row[0]).frameIDs);
 				assertEquals("2006 " + row[0], row[1], then.length);
 				assertEquals("live " + row[0], row[2], now.length);
@@ -262,13 +262,14 @@ public class ChompyBirdClipsTest
 					{
 						assertTrue(row[0] + " frame " + i, sameFrame(then[i], now[i]));
 					}
-					assertArrayEquals(parse2006(oldSeqs.get(row[0]))[1],
+					assertArrayEquals(Retro2006CacheReader.parseSequence(oldSeqs.get(row[0]))[1],
 						RetroAssetGenerator.loadSequence(live, row[0]).frameLengths);
 				}
 			}
 
 			// The 2006 dead stance is the death's last frame, but live 3466 does not hold it
-			FrameDefinition corpse = loadFrames(old, parse2006(oldSeqs.get(AnimationID.SEAGULL_ATTACK))[0])[0];
+			FrameDefinition corpse = loadFrames(old,
+				Retro2006CacheReader.parseSequence(oldSeqs.get(AnimationID.SEAGULL_ATTACK))[0])[0];
 			SequenceDefinition death = RetroAssetGenerator.loadSequence(live, AnimationID._100_JUBBLY_DEATH);
 			FrameDefinition[] deathFrames = loadFrames(live, death.frameIDs);
 			assertTrue(sameFrame(deathFrames[17], corpse));
@@ -282,12 +283,110 @@ public class ChompyBirdClipsTest
 				+ " replyMode " + death.replyMode);
 
 			// 3466 opens on the chompy death's first five frames
-			FrameDefinition[] chompyDeath = loadFrames(old, parse2006(oldSeqs.get(1009))[0]);
+			FrameDefinition[] chompyDeath = loadFrames(old, Retro2006CacheReader.parseSequence(oldSeqs.get(1009))[0]);
 			for (int i = 0; i < 5; i++)
 			{
 				assertTrue("3466 frame " + i, sameFrame(deathFrames[i], chompyDeath[i]));
 			}
 			assertFalse(sameFrame(deathFrames[5], chompyDeath[5]));
+		}
+	}
+
+	// live key, 2006 seq
+	private static final int[][] JUBBLY_CLIPS = {
+		{AnimationID.JUBBLY_UPDATE_READY_AND_EXTRA, 3463}, {AnimationID.JUBBLY_UPDATE_WALK, 3464},
+		{AnimationID.JUBBLY_UPDATE_DEFEND, 3465}, {AnimationID.JUBBLY_UPDATE_DEATH, 3466},
+		{AnimationID.JUBBLY_UPDATE_ATTACK, 1011}, {AnimationID.JUBBLY_UPDATE_PERMADEATH, 3467},
+		{AnimationID.JUBBLY_UPDATE_FLY_DOWN, 1014}, {AnimationID.JUBBLY_UPDATE_FLY_UP, 1015}};
+
+	/** Which 2006 frame fills each live slot, parallel to {@link #JUBBLY_CLIPS}. */
+	private static final int[][] JUBBLY_RESAMPLE = {
+		{0, 1, 2, 2, 3, 4, 5, 6, 6, 7, 8, 9, 10, 10, 11, 12, 13, 14, 14, 15, 16, 17, 18, 18, 19, 20,
+			21, 22, 23, 24, 25, 26, 28, 30, 32, 33, 35, 37, 39, 41},
+		{0, 1, 1, 2, 3, 4, 4, 5, 6, 7, 7, 8, 9, 10, 10, 11},
+		{0, 1, 1, 2, 3, 3, 3, 4, 4, 5},
+		// The live death holds its last slot, so the corpse takes it
+		{0, 1, 3, 5, 5, 6, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17},
+		{0, 1, 2, 3, 4, 4, 5, 5, 5, 7, 7, 7, 8},
+		{0, 0},
+		{0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 5, 6, 6, 6, 7, 7, 7, 7, 8, 8, 8, 9, 9, 9, 9, 9, 10, 10, 10, 10, 11,
+			11, 12, 12, 12, 12, 12, 12, 12, 12},
+		{0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11,
+			11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11}};
+
+	/** The 2006 clip path: modern loaders, rig 300382, and the resample onto the live jubbly ids. */
+	@Test
+	public void testJubblyClipsComeThroughThe2006Path() throws Exception
+	{
+		File liveDir = RetroAssetGenerator.resolveLiveCacheDir();
+		assumeTrue("live cache not found", liveDir != null);
+		Retro2006CacheReader reader = open2006();
+		try (Store live = new Store(liveDir))
+		{
+			live.load();
+			Map<Integer, RetroSeqDefinition> seqs = reader.sequences();
+			List<RetroSeqDefinition> wanted = new ArrayList<>();
+			for (int[] row : JUBBLY_CLIPS)
+			{
+				wanted.add(seqs.get(row[1]));
+			}
+			RetroFrameIndex frames = reader.frames(wanted);
+
+			// One framemap, the live 382 under its own id
+			assertEquals(1, frames.getGroups().size());
+			RetroFramemapDefinition rig = frames.getGroups().iterator().next().getFramemap();
+			assertEquals(RetroFrameDecoder.RETRO_2006_RIG_ID_BASE + BIRD_FRAMEMAP, rig.getId());
+			Map<Integer, RetroRig> liveRigs = new LinkedHashMap<>();
+			RetroClip oracle = RetroAssetGenerator.buildClip(live, 1011, liveRigs);
+			RetroRig liveRig = liveRigs.get(BIRD_FRAMEMAP);
+			for (int t = 0; t < rig.getLength(); t++)
+			{
+				assertEquals(liveRig.getType(t), rig.getTypes()[t]);
+				assertArrayEquals(liveRig.getGroups(t), rig.getGroups()[t]);
+			}
+			assertEquals(liveRig.getTransformCount(), rig.getLength());
+
+			// Live-intact clips decode op for op like the live path
+			for (int seq : new int[]{1011, AnimationID._100_JUBBLY_READY, AnimationID._100_JUBBLY_WALK,
+				AnimationID._100_JUBBLY_DEFEND, AnimationID._100_JUBBLY_DEATH})
+			{
+				oracle = RetroAssetGenerator.buildClip(live, seq, liveRigs);
+				int[] ids = seqs.get(seq).getFrameIds();
+				assertEquals(oracle.getFrameCount(), ids.length);
+				for (int f = 0; f < ids.length; f++)
+				{
+					RetroFrameDefinition frame = frames.getFrame(ids[f]);
+					assertEquals(seq + " frame " + f, oracle.getOpCount(f), frame.getIndexFrameIds().length);
+					for (int op = 0; op < oracle.getOpCount(f); op++)
+					{
+						assertEquals(oracle.getTransform(f, op), frame.getIndexFrameIds()[op]);
+						assertEquals(oracle.getDx(f, op), frame.getTranslatorX()[op]);
+						assertEquals(oracle.getDy(f, op), frame.getTranslatorY()[op]);
+						assertEquals(oracle.getDz(f, op), frame.getTranslatorZ()[op]);
+					}
+				}
+			}
+
+			for (int i = 0; i < JUBBLY_CLIPS.length; i++)
+			{
+				int[] row = JUBBLY_CLIPS[i];
+				RetroSeqDefinition old = seqs.get(row[1]);
+				SequenceDefinition now = RetroAssetGenerator.loadSequence(live, row[0]);
+				int[] map = RetroAssetGenerator.resample(now.frameLengths, old.getFrameLengths(),
+					now.frameIDs.length, old.getFrameIds().length);
+				System.out.println(row[0] + " <- 2006 " + row[1] + " lengths " + Arrays.toString(old.getFrameLengths())
+					+ " live " + Arrays.toString(now.frameLengths) + " map " + Arrays.toString(map));
+				assertArrayEquals("clip " + row[0], JUBBLY_RESAMPLE[i], map);
+
+				RetroClip clip = RetroAssetGenerator.buildRetroClip(live, row[0], row[1], frames, seqs,
+					new LinkedHashMap<>());
+				assertEquals(rig.getId(), clip.getRigId());
+				assertEquals(now.frameIDs.length, clip.getFrameCount());
+			}
+		}
+		finally
+		{
+			reader.close();
 		}
 	}
 
@@ -513,80 +612,5 @@ public class ChompyBirdClipsTest
 			out[i] = new FrameLoader().load(framemap, packed[i] & 0xFFFF, data);
 		}
 		return out;
-	}
-
-	/** Build-443 seq as {packed frames, lengths}; opcode 1 has a u8 count. Null if it does not parse. */
-	static int[][] parse2006(byte[] b)
-	{
-		if (b == null)
-		{
-			return null;
-		}
-		int[] frames = new int[0];
-		int[] lengths = new int[0];
-		int p = 0;
-		try
-		{
-			while (p < b.length)
-			{
-				int op = b[p++] & 0xFF;
-				if (op == 0)
-				{
-					return p == b.length ? new int[][]{frames, lengths} : null;
-				}
-				if (op == 1)
-				{
-					int n = b[p++] & 0xFF;
-					lengths = new int[n];
-					frames = new int[n];
-					for (int i = 0; i < n; i++, p += 2)
-					{
-						lengths[i] = u16(b, p);
-					}
-					for (int i = 0; i < n; i++, p += 2)
-					{
-						frames[i] = u16(b, p);
-					}
-					for (int i = 0; i < n; i++, p += 2)
-					{
-						frames[i] |= u16(b, p) << 16;
-					}
-				}
-				else if (op == 2 || op == 6 || op == 7)
-				{
-					p += 2;
-				}
-				else if (op == 3)
-				{
-					p += 1 + (b[p] & 0xFF);
-				}
-				else if (op == 5 || (op >= 8 && op <= 11))
-				{
-					p++;
-				}
-				else if (op == 12)
-				{
-					p += 1 + 4 * (b[p] & 0xFF);
-				}
-				else if (op == 13)
-				{
-					p += 1 + 3 * (b[p] & 0xFF);
-				}
-				else if (op != 4)
-				{
-					return null;
-				}
-			}
-		}
-		catch (ArrayIndexOutOfBoundsException e)
-		{
-			return null;
-		}
-		return null;
-	}
-
-	private static int u16(byte[] b, int p)
-	{
-		return ((b[p] & 0xFF) << 8) | (b[p + 1] & 0xFF);
 	}
 }
