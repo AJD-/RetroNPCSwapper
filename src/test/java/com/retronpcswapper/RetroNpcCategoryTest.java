@@ -1418,6 +1418,8 @@ public class RetroNpcCategoryTest
 				assertTrue(data.isDefendAnimation(AnimationID.JUBBLY_UPDATE_DEFEND));
 				assertEquals(AnimationID._100_JUBBLY_DEATH, data.getDeathAnimationId());
 				assertTrue(data.isDeathAnimation(AnimationID.JUBBLY_UPDATE_DEATH));
+				assertTrue(data.isAttackAnimation(AnimationID.JUBBLY_UPDATE_ATTACK));
+				assertFalse(data.isAttackAnimation(AnimationID.CHOMPY_ATTACK));
 			}
 
 			assertSame("npc " + row[3], data, RetroNpcMapping.get((int) row[3], (String) row[4]));

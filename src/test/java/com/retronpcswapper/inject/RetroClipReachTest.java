@@ -784,6 +784,32 @@ public class RetroClipReachTest
 		}
 	}
 
+	/** Every chompy and jubbly row resolves its five roles to bundled clips on the bird rig. */
+	@Test
+	public void testChompyBirdRowsResolve() throws Exception
+	{
+		RetroAssetBundle bundle = loadBundle();
+		RetroNpcData[] chompy = {RetroNpcMapping.CHOMPY_BIRD, RetroNpcMapping.CHOMPY_BIRD_DEAD,
+			RetroNpcMapping.CHOMPY_CHICK_POH, RetroNpcMapping.CHOMPY_CHICK_PET};
+		RetroNpcData[] jubbly = {RetroNpcMapping.JUBBLY_BIRD, RetroNpcMapping.JUBBLY_BIRD_DEAD,
+			RetroNpcMapping.JUBBLY_JIVE_BIRD};
+		for (RetroNpcData[] rows : new RetroNpcData[][]{chompy, jubbly})
+		{
+			int rig = rows == chompy ? 100228 : 300382;
+			for (RetroNpcData row : rows)
+			{
+				assertResolves(bundle, row, false);
+				for (int anim : new int[]{row.getIdleAnimationId(), row.getWalkAnimationId(),
+					row.getAttackAnimationId(), row.getDefendAnimationId(), row.getDeathAnimationId()})
+				{
+					RetroClip clip = bundle.getClip(row.getAssetKeyBase() + anim);
+					assertNotNull("clip " + anim + " is missing from the bundle", clip);
+					assertEquals("clip " + anim + " rig", rig, clip.getRigId());
+				}
+			}
+		}
+	}
+
 	/** Nine Feb-2005 frames under a 17-frame live sequence: the death plays once, then holds. */
 	@Test
 	public void testTheUnicornDeathPlaysOnceAndHolds() throws Exception

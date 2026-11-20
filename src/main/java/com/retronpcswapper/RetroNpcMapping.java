@@ -1600,7 +1600,7 @@ public class RetroNpcMapping
 			.retroModelIds(new int[]{JUBBLY_BODY})
 			.idleAnimationId(AnimationID._100_JUBBLY_READY)
 			.walkAnimationId(AnimationID._100_JUBBLY_WALK)
-			.attackAnimationId(AnimationID.CHOMPY_ATTACK)
+			.attackAnimationId(AnimationID.CHOMPY_ATTACK) // 2006 attack is the shared 1011
 			.defendAnimationId(AnimationID._100_JUBBLY_DEFEND)
 			.deathAnimationId(AnimationID._100_JUBBLY_DEATH)
 			.scaleXZ(scale)

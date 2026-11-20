@@ -188,9 +188,10 @@ public class ChompyBirdClipsTest
 	public void testNoBoneVerticesAreAStaticIsland()
 	{
 		RetroCacheReader retro = openFeb();
-		Retro2006CacheReader reader = open2006();
+		Retro2006CacheReader reader = null;
 		try
 		{
+			reader = open2006();
 			ModelDefinition chompy = RetroAssetGenerator.decodeRetroModel(retro, CHOMPY_MESH);
 			ModelDefinition jubbly = reader.model(JUBBLY_MESH);
 			assertNoBoneIsland(chompy, new int[]{159, 160, 161});
@@ -204,7 +205,10 @@ public class ChompyBirdClipsTest
 		finally
 		{
 			retro.close();
-			reader.close();
+			if (reader != null)
+			{
+				reader.close();
+			}
 		}
 	}
 

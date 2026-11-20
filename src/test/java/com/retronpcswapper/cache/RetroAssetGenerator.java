@@ -415,7 +415,8 @@ public class RetroAssetGenerator
 				1014, 1015}),
 		// The Dec-2006 Jubbly bird under its own ids; only clips live lost are keyed onto JUBBLY_UPDATE
 		new Spec("Jubbly birds", Source.RETRO_2006, Source.RETRO_2006, new int[]{13435},
-			new int[]{3463, 3464, 3465, 3466, 1011,
+			new int[]{AnimationID._100_JUBBLY_READY, AnimationID._100_JUBBLY_WALK,
+				AnimationID._100_JUBBLY_DEFEND, AnimationID._100_JUBBLY_DEATH, AnimationID.CHOMPY_ATTACK,
 				AnimationID.JUBBLY_UPDATE_PERMADEATH,
 				AnimationID.JUBBLY_UPDATE_FLY_DOWN, AnimationID.JUBBLY_UPDATE_FLY_UP},
 			new int[]{3463, 3464, 3465, 3466, 1011,
