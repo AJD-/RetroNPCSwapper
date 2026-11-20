@@ -292,29 +292,24 @@ public class ChompyBirdClipsTest
 		}
 	}
 
-	// live key, 2006 seq
+	// bundle key (and the live sequence it resamples onto), 2006 seq
 	private static final int[][] JUBBLY_CLIPS = {
-		{AnimationID.JUBBLY_UPDATE_READY_AND_EXTRA, 3463}, {AnimationID.JUBBLY_UPDATE_WALK, 3464},
-		{AnimationID.JUBBLY_UPDATE_DEFEND, 3465}, {AnimationID.JUBBLY_UPDATE_DEATH, 3466},
-		{AnimationID.JUBBLY_UPDATE_ATTACK, 1011}, {AnimationID.JUBBLY_UPDATE_PERMADEATH, 3467},
+		{AnimationID._100_JUBBLY_READY, 3463}, {AnimationID._100_JUBBLY_WALK, 3464},
+		{AnimationID._100_JUBBLY_DEFEND, 3465}, {AnimationID._100_JUBBLY_DEATH, 3466},
+		{1011, 1011}, {AnimationID.JUBBLY_UPDATE_PERMADEATH, 3467},
 		{AnimationID.JUBBLY_UPDATE_FLY_DOWN, 1014}, {AnimationID.JUBBLY_UPDATE_FLY_UP, 1015}};
 
-	/** Which 2006 frame fills each live slot, parallel to {@link #JUBBLY_CLIPS}. */
+	/** Which 2006 frame fills each live slot, parallel to {@link #JUBBLY_CLIPS}; null is 1:1. */
 	private static final int[][] JUBBLY_RESAMPLE = {
-		{0, 1, 2, 2, 3, 4, 5, 6, 6, 7, 8, 9, 10, 10, 11, 12, 13, 14, 14, 15, 16, 17, 18, 18, 19, 20,
-			21, 22, 23, 24, 25, 26, 28, 30, 32, 33, 35, 37, 39, 41},
-		{0, 1, 1, 2, 3, 4, 4, 5, 6, 7, 7, 8, 9, 10, 10, 11},
-		{0, 1, 1, 2, 3, 3, 3, 4, 4, 5},
-		// The live death holds its last slot, so the corpse takes it
-		{0, 1, 3, 5, 5, 6, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17},
-		{0, 1, 2, 3, 4, 4, 5, 5, 5, 7, 7, 7, 8},
+		null, null, null, null, null,
 		{0, 0},
 		{0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 5, 6, 6, 6, 7, 7, 7, 7, 8, 8, 8, 9, 9, 9, 9, 9, 10, 10, 10, 10, 11,
 			11, 12, 12, 12, 12, 12, 12, 12, 12},
+		// 1015 ends on a 20000 hold: plays once, then holds the top of the climb
 		{0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11,
 			11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11, 11}};
 
-	/** The 2006 clip path: modern loaders, rig 300382, and the resample onto the live jubbly ids. */
+	/** The 2006 clip path: modern loaders, rig 300382; live-intact clips 1:1, lost ones resampled. */
 	@Test
 	public void testJubblyClipsComeThroughThe2006Path() throws Exception
 	{
@@ -376,7 +371,14 @@ public class ChompyBirdClipsTest
 					now.frameIDs.length, old.getFrameIds().length);
 				System.out.println(row[0] + " <- 2006 " + row[1] + " lengths " + Arrays.toString(old.getFrameLengths())
 					+ " live " + Arrays.toString(now.frameLengths) + " map " + Arrays.toString(map));
-				assertArrayEquals("clip " + row[0], JUBBLY_RESAMPLE[i], map);
+				int[] expected = JUBBLY_RESAMPLE[i];
+				if (expected == null)
+				{
+					expected = new int[map.length];
+					Arrays.setAll(expected, f -> f);
+					assertEquals(old.getFrameIds().length, map.length);
+				}
+				assertArrayEquals("clip " + row[0], expected, map);
 
 				RetroClip clip = RetroAssetGenerator.buildRetroClip(live, row[0], row[1], frames, seqs,
 					new LinkedHashMap<>());

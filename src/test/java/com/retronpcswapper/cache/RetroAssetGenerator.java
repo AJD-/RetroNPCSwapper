@@ -413,15 +413,13 @@ public class RetroAssetGenerator
 				1011, 1012,
 				1009, 1010,
 				1014, 1015}),
-		// The Dec-2006 Jubbly bird; live reused its corpse 3467 for a seagull
+		// The Dec-2006 Jubbly bird under its own ids; only clips live lost are keyed onto JUBBLY_UPDATE
 		new Spec("Jubbly birds", Source.RETRO_2006, Source.RETRO_2006, new int[]{13435},
-			new int[]{AnimationID.JUBBLY_UPDATE_READY_AND_EXTRA, AnimationID.JUBBLY_UPDATE_WALK,
-				AnimationID.JUBBLY_UPDATE_DEFEND, AnimationID.JUBBLY_UPDATE_DEATH,
-				AnimationID.JUBBLY_UPDATE_ATTACK, AnimationID.JUBBLY_UPDATE_PERMADEATH,
+			new int[]{3463, 3464, 3465, 3466, 1011,
+				AnimationID.JUBBLY_UPDATE_PERMADEATH,
 				AnimationID.JUBBLY_UPDATE_FLY_DOWN, AnimationID.JUBBLY_UPDATE_FLY_UP},
-			new int[]{3463, 3464,
-				3465, 3466,
-				1011, 3467,
+			new int[]{3463, 3464, 3465, 3466, 1011,
+				3467,
 				1014, 1015}),
 		// Scenery, not an NPC: the pentagram on the Mystical wall chart, object 908. The object id
 		// survives as today's Magical symbol and so does model id 2086, but the mesh behind it was
@@ -1356,12 +1354,11 @@ public class RetroAssetGenerator
 	 * Maps each live frame onto the 2005 frame at the same point in the cycle, so a 2005 clip plays
 	 * over the live sequence's duration however many frames it actually has.
 	 *
-	 * <p>Four cases, in the order they are tried. A clip that ends on a hold - see
+	 * <p>Three cases, in the order they are tried. A clip that ends on a hold - see
 	 * {@link #endsOnAHold}, which is where the death animations land - plays once, a frame at a
-	 * time, and holds its last pose for whatever is left. When only the live sequence ends on a hold,
-	 * the clip's last frame takes that slot and the rest are resampled before it. Otherwise it is
-	 * weighted by duration when <em>every</em> frame on both sides declares one, and proportional by
-	 * index when any does not, which is the same answer when frames are uniform.
+	 * time, and holds its last pose for whatever is left. Otherwise it is weighted by duration when
+	 * <em>every</em> frame on both sides declares one, and proportional by index when any does not,
+	 * which is the same answer when frames are uniform.
 	 *
 	 * <p>Requiring every frame rather than a positive total is load-bearing: partial duration data
 	 * is absent data, and one non-zero entry among zeros would otherwise take the weighted path
@@ -1382,15 +1379,6 @@ public class RetroAssetGenerator
 			{
 				mapping[i] = Math.min(i, retroCount - 1);
 			}
-			return mapping;
-		}
-
-		if (retroCount > 1 && liveCount > 1 && endsOnAHold(liveLengths, liveCount))
-		{
-			// The live clip holds its last frame: the source's last frame takes that slot
-			int[] head = resample(liveLengths, retroLengths, liveCount - 1, retroCount - 1);
-			System.arraycopy(head, 0, mapping, 0, head.length);
-			mapping[liveCount - 1] = retroCount - 1;
 			return mapping;
 		}
 

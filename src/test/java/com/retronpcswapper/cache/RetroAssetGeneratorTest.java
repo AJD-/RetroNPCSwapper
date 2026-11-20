@@ -493,17 +493,6 @@ public class RetroAssetGeneratorTest
 	}
 
 	@Test
-	public void testResampleLandsOnTheLastFrameWhenTheLiveClipHolds()
-	{
-		// Otherwise the 500-tick hold takes the timeline: 0 0 0 0 3, never reaching the corpse
-		int[] live = {4, 4, 4, 4, 500};
-		int[] retro = {4, 4, 4, 4, 4, 4};
-
-		assertArrayEquals(new int[]{0, 1, 3, 4, 5},
-			RetroAssetGenerator.resample(live, retro, 5, 6));
-	}
-
-	@Test
 	public void testResampleFallsBackToIndicesWithoutDurations()
 	{
 		assertArrayEquals(new int[]{0, 0, 1, 1, 2, 2},

@@ -236,9 +236,9 @@ public class RetroClipReachTest
 		// The chompy bird, keyed by the modern CHOMPY_UPDATE sequences its 2005 frames fill
 		{6764, 3445}, {6765, 3445}, {6761, 3445}, {6763, 3445},
 		{6762, 3445}, {6768, 3445}, {6766, 3445}, {6767, 3445},
-		// The Dec-2006 Jubbly bird under the JUBBLY_UPDATE sequences
-		{6803, 13435}, {6804, 13435}, {6802, 13435}, {6801, 13435},
-		{6800, 13435}, {6807, 13435}, {6805, 13435}, {6806, 13435},
+		// The Dec-2006 Jubbly bird: its own ids, and JUBBLY_UPDATE for the clips live lost
+		{3463, 13435}, {3464, 13435}, {3465, 13435}, {3466, 13435},
+		{1011, 13435}, {6807, 13435}, {6805, 13435}, {6806, 13435},
 		// A full 2005 guard kit against the 2005 human rig. Measured against the LIVE rig these
 		// score 60-63%, which looks like a mismatch but is not: framemap 0 addresses 218 groups for
 		// every equipment slot, and a nine-part kit only ever uses the ~35 named in the javadoc.
@@ -818,22 +818,22 @@ public class RetroClipReachTest
 		}
 	}
 
-	/** The shipped jubbly death: 18 Dec-2006 frames under 16 live ones, ending on the 2006 corpse 3467. */
+	/** The shipped jubbly death, 2006 3466 under its own id, ends on the 2006 corpse 3467 (keyed 6807). */
 	@Test
 	public void testTheJubblyDeathEndsOnTheCorpse() throws Exception
 	{
 		RetroAssetBundle bundle = loadBundle();
-		RetroClip death = bundle.getClip(6801);
+		RetroClip death = bundle.getClip(3466);
 		RetroClip corpse = bundle.getClip(6807);
 		assertNotNull(death);
 		assertNotNull(corpse);
-		assertEquals(16, death.getFrameCount());
+		assertEquals(18, death.getFrameCount());
 		assertEquals(2, corpse.getFrameCount());
 		assertEquals(300_382, death.getRigId());
 		assertEquals(300_382, corpse.getRigId());
 		assertTrue(sameFrame(corpse, 0, corpse, 1));
-		assertTrue("the death ends on the corpse", sameFrame(death, 15, corpse, 0));
-		for (int frame = 0; frame < 15; frame++)
+		assertTrue("the death ends on the corpse", sameFrame(death, 17, corpse, 0));
+		for (int frame = 0; frame < 17; frame++)
 		{
 			assertFalse("frame " + frame + " is the corpse", sameFrame(death, frame, corpse, 0));
 		}
