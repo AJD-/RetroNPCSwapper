@@ -95,7 +95,7 @@ public interface RetroNpcConfig extends Config
 			+ "plugin owns rather than handing the client's own model to the renderer.<br><br>"
 			+ "This is what restores meshes and animation that no longer exist anywhere in the live "
 			+ "game cache. Turn it off and only Chickens, Goblins (not cave goblins), Skeletons, Zombies, Hill Giants, "
-			+ "Ghosts, Hellhounds, Giant Rats, Spiders, Bears, Terrorbirds, Fishing Spots, and small Scorpions will swap to their retro assets. "
+			+ "Ghosts, Hellhounds, Giant Rats, Spiders, Bears, Terrorbirds, Wolves, Fishing Spots, and small Scorpions will swap to their retro assets. "
             + "Hill Giants will wear a Jogre head.</body></html>",
 		position = 1
 	)
@@ -475,6 +475,19 @@ public interface RetroNpcConfig extends Config
 	}
 
 	@ConfigItem(
+		keyName = "swapWolves",
+		name = "Wolves",
+		description = "<html><body style='width:170px'>Swap wolves, dogs, jackals and foxes "
+			+ "to their 2004/2005 retro models and animations</body></html>",
+		section = npcTogglesSection,
+		position = 27
+	)
+	default boolean swapWolves()
+	{
+		return true;
+	}
+
+	@ConfigItem(
 		keyName = "swapChatheads",
 		name = "Chatheads",
 		description = "<html><body style='width:170px'>Show a swapped NPC's 2004/2005 dialogue head in "
@@ -483,7 +496,7 @@ public interface RetroNpcConfig extends Config
 			+ "others.<br><br>Follows each NPC's own toggle, and needs <b>Use Converted 2005 Assets</b>, "
 			+ "which is on by default.</body></html>",
 		section = npcTogglesSection,
-		position = 27
+		position = 28
 	)
 	default boolean swapChatheads()
 	{

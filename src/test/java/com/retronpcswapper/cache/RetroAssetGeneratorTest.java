@@ -48,6 +48,8 @@ public class RetroAssetGeneratorTest
 
 	/** CROW_WALK and the three crow idles, Nov-2005 only. */
 	private static final int[] CROW_SEQUENCES = {1722, 1723, 1724, 1725};
+	/** DOG_WALK through DOG_DEATH. */
+	private static final int[] DOG_SEQUENCES = {74, 75, 76, 77, 78};
 
 	/** TERRORBIRD_WALK through TERRORBIRD_DEATH. */
 	private static final int[] TERRORBIRD_SEQUENCES = {321, 322, 323, 324, 325};
@@ -511,6 +513,13 @@ public class RetroAssetGeneratorTest
 	{
 		assertClipPathsAgree(TERRORBIRD_SEQUENCES, true);
 		assertClipPathsAgree(MOUNTED_TERRORBIRD_SEQUENCES, false);
+	}
+
+	/** What the Wolves category rests on: nothing live plays 74-78 any more, but they hold the 2005 frames. */
+	@Test
+	public void testRetroAndLiveClipPathsAgreeOnTheWolves() throws Exception
+	{
+		assertClipPathsAgree(DOG_SEQUENCES);
 	}
 
 	private static void assertClipPathsAgree(int[] sequenceIds) throws Exception

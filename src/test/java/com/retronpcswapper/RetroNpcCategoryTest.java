@@ -1499,6 +1499,152 @@ public class RetroNpcCategoryTest
 	}
 
 	@Test
+	public void testWolves()
+	{
+		short[] none = {};
+		short[] fur = {61};
+		short[] coat = {61, 90};
+		// archetype, parts, find, replace, scaleXZ, scaleY, live ids, live name
+		Object[][] rows = {
+			{RetroNpcMapping.WOLF, new int[]{2937}, none, none, 128, 128,
+				new int[]{NpcID.WOLF, NpcID.SOS_WAR_WOLF, NpcID.SOS_WAR_WOLF2}, "Wolf"},
+			{RetroNpcMapping.WOLF_WHITE, new int[]{2937}, fur, new short[]{127}, 128, 128,
+				new int[]{NpcID.PACK_WOLF_WHITER, NpcID.PACK_WOLF, NpcID.PACK_WOLF2, NpcID.PACK_WOLF3}, "Wolf"},
+			{RetroNpcMapping.WOLF_WHITE, new int[]{2937}, fur, new short[]{127}, 128, 128,
+				new int[]{NpcID.WHITEWOLF_SENTRY, NpcID.WHITEWOLF}, "White wolf"},
+			{RetroNpcMapping.WOLF_FREMENNIK, new int[]{2937}, coat, new short[]{3239, 3247}, 128, 128,
+				new int[]{NpcID.VIKING_WOLF}, "Wolf"},
+			{RetroNpcMapping.BIG_WOLF, new int[]{2937}, fur, new short[]{127}, 170, 170,
+				new int[]{NpcID.WOLFPACK_LEADER_WHITER, NpcID.WOLFPACK_LEADER}, "Big Wolf"},
+			{RetroNpcMapping.BIG_WOLF, new int[]{2937}, fur, new short[]{127}, 170, 170,
+				new int[]{NpcID.GWENITH_WHITE_WOLF}, "Dire Wolf"},
+			{RetroNpcMapping.JUNGLE_WOLF, new int[]{2937}, coat, new short[]{10145, 8751}, 128, 128,
+				new int[]{NpcID.JUNGLE_WOLF}, "Jungle Wolf"},
+			{RetroNpcMapping.DESERT_WOLF, new int[]{2937}, coat, new short[]{8633, 8633}, 128, 128,
+				new int[]{NpcID.DESERT_WOLF, NpcID.DESERT_WOLF2, NpcID.DESERT_WOLF3}, "Desert Wolf"},
+			{RetroNpcMapping.DIRE_WOLF, new int[]{2937}, coat, new short[]{16, 28}, 170, 130,
+				new int[]{NpcID.DIREWOLF}, "Dire Wolf"},
+			{RetroNpcMapping.DIRE_WOLF_MINION, new int[]{2937}, coat, new short[]{16, 28}, 150, 110,
+				new int[]{NpcID.MAG_DIREWOLF_MINION}, "Dire Wolf"},
+			{RetroNpcMapping.DIRE_WOLF_ALPHA, new int[]{2937}, coat, new short[]{16, 28}, 200, 152,
+				new int[]{NpcID.MAG_DIREWOLF}, "Dire Wolf Alpha"},
+			{RetroNpcMapping.ICE_WOLF, new int[]{2937}, coat, new short[]{90, 111}, 128, 128,
+				new int[]{NpcID.TROLLROMANCE_ICE_WOLF_1, NpcID.TROLLROMANCE_ICE_WOLF_1B}, "Ice wolf"},
+			{RetroNpcMapping.ICE_WOLF_SMALL, new int[]{2937}, coat, new short[]{90, 111}, 110, 110,
+				new int[]{NpcID.TROLLROMANCE_ICE_WOLF_2, NpcID.ICE_WOLF_2}, "Ice wolf"},
+			{RetroNpcMapping.ICE_WOLF_PALE, new int[]{2937}, coat, new short[]{90, 82}, 128, 128,
+				new int[]{NpcID.ICE_WOLF_1}, "Ice wolf"},
+			{RetroNpcMapping.ICE_WOLF_PALE_LARGE, new int[]{2937}, coat, new short[]{90, 82}, 150, 150,
+				new int[]{NpcID.ICE_WOLF_3}, "Ice wolf"},
+			{RetroNpcMapping.ICE_WOLF_LARGE, new int[]{2937}, coat, new short[]{90, 111}, 160, 160,
+				new int[]{NpcID.ICE_WOLF_4}, "Ice wolf"},
+			{RetroNpcMapping.ICE_WOLF_LONG, new int[]{2937}, coat, new short[]{90, 111}, 145, 140,
+				new int[]{NpcID.ICE_WOLF_5, NpcID.ICE_WOLF_6}, "Ice wolf"},
+			{RetroNpcMapping.DOG, new int[]{2935}, none, none, 128, 128,
+				new int[]{NpcID.DOG}, "Dog"},
+			{RetroNpcMapping.GUARD_DOG, new int[]{2936}, none, none, 128, 128,
+				new int[]{NpcID.GUARDDOG, NpcID.HOSIDIUS_GUARDDOG, NpcID.VMQ4_JANUS_GUARD_DOG_VISIBLE,
+					NpcID.VMQ4_JANUS_GUARD_DOG_CS}, "Guard dog"},
+			{RetroNpcMapping.GUARD_DOG, new int[]{2936}, none, none, 128, 128,
+				new int[]{NpcID.MURDER_MYSTERY_GUARDDOG}, "Sinclair Guard dog"},
+			// Dec-2006 def 3582
+			{RetroNpcMapping.GUARD_DOG_POH, new int[]{2936, 14106}, new short[]{45, 16, 8, 9137},
+				new short[]{5272, 5392, 3594, 5272}, 128, 128, new int[]{NpcID.POH_GUARDDOG}, "Guard dog"},
+			{RetroNpcMapping.WILD_DOG, new int[]{4983}, new short[]{5547, 6461}, new short[]{28, 28}, 128, 128,
+				new int[]{NpcID.DOG_WILD}, "Wild dog"},
+			{RetroNpcMapping.WILD_DOG_SPIKED, new int[]{4984}, new short[]{5547, 6461}, new short[]{7704, 7465},
+				128, 128, new int[]{NpcID.DOG_WILD_2}, "Wild dog"},
+			{RetroNpcMapping.SHADOW_HOUND, new int[]{4983}, new short[]{5547, 6461, 127},
+				new short[]{8070, 268, 9408}, 128, 128, new int[]{NpcID.SHADOW_DOG_WILD}, "Shadow Hound"},
+			{RetroNpcMapping.JACKAL, new int[]{6503}, none, none, 128, 128,
+				new int[]{NpcID.ICS_LITTLE_JACKAL, NpcID.ICS_LITTLE_JACKAL_ALT}, "Jackal"},
+			{RetroNpcMapping.FOX, new int[]{4397}, none, none, 100, 100,
+				new int[]{NpcID.VIKING_FOX}, "Fox"}};
+
+		// Every live sequence on framemap 1491, the modern dog rig
+		int[] modern = {6556, 6557, 6558, 6559, 6560, 6561, 6562, 6563, 6564, 6565, 6566, 6567, 6568, 6569,
+			6570, 6571, 6572, 6573, 6574, 6576, 6577, 6578, 6579, 6580, 6581, 6582, 6583, 7269, 7270, 7280,
+			7858, 8335, 10109, 10783, 10784, 10785, 10935, 11753, 11754, 11755, 11756, 12515, 12516, 14498,
+			14499};
+		assertEquals(45, modern.length);
+
+		int registered = 0;
+		for (Object[] row : rows)
+		{
+			RetroNpcData data = (RetroNpcData) row[0];
+			// The dog meshes go through the bundle, which binds their stray vertex
+			assertEquals(((int[]) row[1])[0] == 2937 ? RetroNpcCategory.WOLVES : RetroNpcCategory.DOGS,
+				data.getCategory());
+			assertArrayEquals((int[]) row[1], data.getRetroModelIds());
+			assertArrayEquals((short[]) row[2], data.getOriginalColors());
+			assertArrayEquals((short[]) row[3], data.getReplacementColors());
+			assertEquals((int) row[4], data.getScaleXZ());
+			assertEquals((int) row[5], data.getScaleY());
+			assertFalse(data.hasChathead());
+
+			assertEquals(AnimationID.DOG_READY, data.getIdleAnimationId());
+			assertEquals(AnimationID.DOG_READY, data.getMiscAnimationId());
+			assertEquals(AnimationID.DOG_WALK, data.getWalkAnimationId());
+			assertEquals(AnimationID.DOG_ATTACK, data.getAttackAnimationId());
+			assertEquals(AnimationID.DOG_BLOCK, data.getDefendAnimationId());
+			assertEquals(AnimationID.DOG_DEATH, data.getDeathAnimationId());
+
+			for (int clip : modern)
+			{
+				int claims = (data.isAttackAnimation(clip) ? 1 : 0) + (data.isDefendAnimation(clip) ? 1 : 0)
+					+ (data.isDeathAnimation(clip) ? 1 : 0) + (data.isMiscAnimation(clip) ? 1 : 0);
+				assertEquals("modern " + clip, 1, claims);
+			}
+
+			// The retro clips themselves are left to play
+			for (int retro = AnimationID.DOG_WALK; retro <= AnimationID.DOG_DEATH; retro++)
+			{
+				assertFalse(data.isAttackAnimation(retro));
+				assertFalse(data.isDefendAnimation(retro));
+				assertFalse(data.isDeathAnimation(retro));
+				assertFalse(data.isMiscAnimation(retro));
+			}
+
+			for (int id : (int[]) row[6])
+			{
+				assertSame("npc " + id, data, RetroNpcMapping.get(id, (String) row[7]));
+				registered++;
+			}
+		}
+		assertEquals(42, registered);
+
+		RetroNpcData wolf = RetroNpcMapping.WOLF;
+		assertEquals(AnimationID.DOG_ATTACK, wolf.getAttackAnimationFor(AnimationID.DOG_UPDATE_WOLF_ATTACK));
+		assertTrue(wolf.isDefendAnimation(AnimationID.DOG_UPDATE_FOX_DEFEND));
+		assertTrue(wolf.isDeathAnimation(AnimationID.DOG_UPDATE_WOLF_DEATH_QUICK));
+		assertTrue(wolf.isMiscAnimation(AnimationID.DOG_UPDATE_WOLF_WALK_SLOW));
+		assertEquals(74, AnimationID.DOG_WALK);
+		assertEquals(78, AnimationID.DOG_DEATH);
+
+		// Cache path: meshes and clips both survive
+		assertFalse(RetroNpcMapping.requiresInjectedGeometry(RetroNpcCategory.WOLVES));
+		assertFalse(RetroNpcMapping.usesInjectedGeometry(RetroNpcCategory.WOLVES));
+		// Bundle when the pipeline is on, cache otherwise
+		assertFalse(RetroNpcMapping.requiresInjectedGeometry(RetroNpcCategory.DOGS));
+		assertTrue(RetroNpcMapping.usesInjectedGeometry(RetroNpcCategory.DOGS));
+
+		// By registered id only
+		for (String name : new String[]{"Wolf", "Big Wolf", "Dire Wolf", "Ice wolf", "Dog", "Guard dog",
+			"Wild dog", "Jackal", "Fox", "Shadow Hound"})
+		{
+			assertNull(name, RetroNpcMapping.get(0, name));
+		}
+
+		// Unlisted lookalikes keep their modern look
+		assertNull(RetroNpcMapping.get(3238, "Vampyric hound"));
+		assertNull(RetroNpcMapping.get(16495, "Guard dog"));
+		assertNull(RetroNpcMapping.get(12548, "Fox"));
+
+		// Hellhounds stay on their own rows
+		assertEquals(RetroNpcCategory.HELLHOUNDS, RetroNpcMapping.get(0, "Hellhound").getCategory());
+	}
+
+	@Test
 	public void testTerrorbirds()
 	{
 		// archetype, parts, walk, attack, defend, death, live ids, live name
@@ -3545,6 +3691,7 @@ public class RetroNpcCategoryTest
 		assertTrue("swapSheep must default to true", config.swapSheep());
 		assertTrue("swapUnicorns must default to true", config.swapUnicorns());
 		assertTrue("swapTerrorbirds must default to true", config.swapTerrorbirds());
+		assertTrue("swapWolves must default to true", config.swapWolves());
 
 		assertFalse("overrideInteractHighlight must default to false",
 			config.overrideInteractHighlight());
