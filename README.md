@@ -23,6 +23,7 @@ Each category can be toggled individually under **NPC Toggles** in the plugin co
 - **Bears**
 - **Misc Birds** — Entrana firebird, Desert Phoenix, gulls, seagulls, crows, jungle birds and the Hunter birds
 - **Terrorbirds**
+- **Wolves**
 
 Also in **NPC Toggles**, gated behind *Use Converted 2005 Assets*:
 

@@ -428,10 +428,44 @@ public class RetroNpcMapping
 		AnimationID.TERRORCHICK_FOOD_DELIVERY
 	);
 
+	// DOG_* (74-78) are the surviving 2005 seqs. Every live clip on the modern dog rig is listed
+	public static final Set<Integer> WOLF_MODERN_ATTACKS = Set.of(
+		AnimationID.DOG_UPDATE_WOLF_ATTACK, AnimationID.DOG_UPDATE_SMALL_DOG_ATTACK,
+		AnimationID.DOG_UPDATE_MEDIUM_DOG_ATTACK, AnimationID.DOG_UPDATE_JACKAL_ATTACK,
+		AnimationID.DOG_UPDATE_FIGHT_ARENA_ATTACK, AnimationID.DOG_UPDATE_HELLHOUND_GODWARS_ATTACK,
+		AnimationID.DOG_UPDATE_SKELETON_HELLHOUND_ATTACK, AnimationID.WBR_VENTION_HELLHOUND_ATTACK
+	);
+	public static final Set<Integer> WOLF_MODERN_DEFENDS = Set.of(
+		AnimationID.DOG_UPDATE_WOLF_DEFEND, AnimationID.DOG_UPDATE_MEDIUM_DOG_DEFEND,
+		AnimationID.DOG_UPDATE_JACKAL_DEFEND, AnimationID.DOG_UPDATE_FOX_DEFEND,
+		AnimationID.DOG_UPDATE_FIGHT_ARENA_DEFEND, AnimationID.DOG_UPDATE_GODWARS_DEFEND,
+		AnimationID.DOG_UPDATE_SKELETON_HELLHOUND_DEFEND, AnimationID.WBR_VENTION_HELLHOUND_DEFEND
+	);
+	public static final Set<Integer> WOLF_MODERN_DEATHS = Set.of(
+		AnimationID.DOG_UPDATE_WOLF_DEATH, AnimationID.DOG_UPDATE_WOLF_DEATH_QUICK,
+		AnimationID.DOG_UPDATE_MEDIUM_DOG_DEATH, AnimationID.DOG_UPDATE_JACKAL_DEATH,
+		AnimationID.DOG_UPDATE_FOX_DEATH, AnimationID.DOG_UPDATE_HELLHOUND_GODWARS_DEATH,
+		AnimationID.WBR_VENTION_HELLHOUND_DEATH
+	);
+	public static final Set<Integer> WOLF_MODERN_MISC = Set.of(
+		AnimationID.DOG_UPDATE_WOLF_READY, AnimationID.DOG_UPDATE_WOLF_WALK,
+		AnimationID.DOG_UPDATE_WOLF_WALK_SLOW, AnimationID.DOG_UPDATE_SMALL_DOG_READY,
+		AnimationID.DOG_UPDATE_SMALL_DOG_READY_SIMPLE, AnimationID.DOG_UPDATE_WALK,
+		AnimationID.DOG_UPDATE_MEDIUM_DOG_WALK, AnimationID.DOG_UPDATE_FENNECFOX_WALK,
+		AnimationID.DOG_UPDATE_SKELETON_HELLHOUND_WALK, AnimationID.DOG_UPDATE_HELLHOUND_WALK,
+		AnimationID.DOG_UPDATE_HELLHOUND_GODWARS_WALK, AnimationID.DOG_UPDATE_HELLHOUND_GODWARS_DEATH_REVERSE,
+		AnimationID.DOG_UPDATE_DIG, AnimationID.DOG_UPDATE_DIG_SMALL,
+		AnimationID.LORE_DOG_READY, AnimationID.LORE_WOLF_READYEXTRA, AnimationID.BLOODHOUND_WALK,
+		AnimationID.HUNTINGFOX_APPROACH, AnimationID.HUNTINGFOX_BACKOFF, AnimationID.HUNTINGFOX_MISSINGLOC,
+		AnimationID.NPC_NATURE_SPIRIT_WOLF_SPAWN, AnimationID.NPC_NATURE_SPIRIT_WOLF_DESPAWN
+	);
+
 	// Kalphites play their modern ids, which the bundle fills with 2005 frames. The ground family
 	// (workers, soldiers, guardians, larvae, crawling queen) and the airborne queen ride different
 	// 2005 rigs, so each set only names ids whose clips fit that family's meshes. That includes the
 	// old ids live re-rigged onto each family's modern framemap rather than retiring
+	// TODO: Killing KQ causes the player to see the old carapace split open during phase transition, likely will
+	// 	need to find a way to hide that when we've swapped the model/animations
 	public static final Set<Integer> KALPHITE_MODERN_ATTACKS = Set.of(
 		AnimationID.KALPHITE_UPDATE_JAWS_ATTACK, AnimationID.KALPHITE_UPDATE_LARVAE_JAWS_ATTACK,
 		AnimationID.KALPHITE_UPDATE_CLAW_ATTACK, AnimationID.KALPHITE_UPDATE_CLAW_LORD_ATTACK,
@@ -2513,6 +2547,112 @@ public class RetroNpcMapping
 	public static final RetroNpcData TERRORCHICK_MOUNTED =
 		mountedTerrorbird(AnimationID.TERRORBIRD_MOUNTED_ATTACK, 17161, 17160).build();
 
+	// Every 2005 wolf is mesh 2937, and the dogs, fox and jackal share its rig. The meshes and
+	// clips 74-78 survive in the live cache unchanged. Recolours and scales are the old defs
+	private static final int WOLF_BODY = 2937;
+	private static final int GUARD_DOG_BODY = 2936;
+	private static final int WILD_DOG_BODY = 4983;
+	private static final short WOLF_FUR = 61;
+	private static final short WOLF_SHADE = 90;
+
+	private static RetroNpcData.Builder canine(RetroNpcCategory category, int... parts)
+	{
+		return RetroNpcData.builder()
+			.category(category)
+			.retroModelIds(parts)
+			.idleAnimationId(AnimationID.DOG_READY)
+			.walkAnimationId(AnimationID.DOG_WALK)
+			.attackAnimationId(AnimationID.DOG_ATTACK)
+			.defendAnimationId(AnimationID.DOG_BLOCK)
+			.deathAnimationId(AnimationID.DOG_DEATH)
+			.miscAnimationId(AnimationID.DOG_READY)
+			.modernAttackAnims(WOLF_MODERN_ATTACKS)
+			.modernDefendAnims(WOLF_MODERN_DEFENDS)
+			.modernDeathAnims(WOLF_MODERN_DEATHS)
+			.modernMiscAnims(WOLF_MODERN_MISC);
+	}
+
+	private static RetroNpcData.Builder wolf(int fur, int shade)
+	{
+		return canine(RetroNpcCategory.WOLVES, WOLF_BODY)
+			.recolors(new short[]{WOLF_FUR, WOLF_SHADE}, new short[]{(short) fur, (short) shade});
+	}
+
+	// The 2005 defs list 61 to 127 twice and leave 90 alone
+	private static RetroNpcData.Builder whiteWolf()
+	{
+		return canine(RetroNpcCategory.WOLVES, WOLF_BODY).recolors(new short[]{WOLF_FUR}, new short[]{127});
+	}
+
+	// Def 95. Dec-2006 defs 4413 and 4414, the Stronghold wolves, are the same look
+	public static final RetroNpcData WOLF = canine(RetroNpcCategory.WOLVES, WOLF_BODY).build();
+
+	// Def 142, the level 25 pack wolf; the White wolves, defs 96 and 97, are the same look
+	public static final RetroNpcData WOLF_WHITE = whiteWolf().build();
+
+	// Def 1330
+	public static final RetroNpcData WOLF_FREMENNIK = wolf(3239, 3247).build();
+
+	// Def 141. Live draws the white Dire Wolf of Gwenith as the Big Wolf too
+	public static final RetroNpcData BIG_WOLF = whiteWolf().scaleXZ(170).scaleY(170).build();
+
+	// Def 143
+	public static final RetroNpcData JUNGLE_WOLF = wolf(10145, 8751).build();
+
+	// Def 839
+	public static final RetroNpcData DESERT_WOLF = wolf(8633, 8633).build();
+
+	// Def 1198
+	public static final RetroNpcData DIRE_WOLF = wolf(16, 28).scaleXZ(170).scaleY(130).build();
+
+	// No 2005 defs: def 1198 at the live sizes
+	public static final RetroNpcData DIRE_WOLF_MINION = wolf(16, 28).scaleXZ(150).scaleY(110).build();
+	public static final RetroNpcData DIRE_WOLF_ALPHA = wolf(16, 28).scaleXZ(200).scaleY(152).build();
+
+	// Def 1558
+	public static final RetroNpcData ICE_WOLF = wolf(90, 111).build();
+
+	// Def 1559, and Nov-2005 def 1952
+	public static final RetroNpcData ICE_WOLF_SMALL = wolf(90, 111).scaleXZ(110).scaleY(110).build();
+
+	// Nov-2005 defs 1951 and 1953-1956, paired with the live pack by id order
+	public static final RetroNpcData ICE_WOLF_PALE = wolf(90, 82).build();
+	public static final RetroNpcData ICE_WOLF_PALE_LARGE = wolf(90, 82).scaleXZ(150).scaleY(150).build();
+	public static final RetroNpcData ICE_WOLF_LARGE = wolf(90, 111).scaleXZ(160).scaleY(160).build();
+	public static final RetroNpcData ICE_WOLF_LONG = wolf(90, 111).scaleXZ(145).scaleY(140).build();
+
+	// Def 98
+	public static final RetroNpcData DOG = canine(RetroNpcCategory.DOGS, 2935).build();
+
+	// Defs 99 and 821
+	public static final RetroNpcData GUARD_DOG = canine(RetroNpcCategory.DOGS, GUARD_DOG_BODY).build();
+
+	// Dec-2006 def 3582: the guard dog repainted, with collar 14106
+	public static final RetroNpcData GUARD_DOG_POH = canine(RetroNpcCategory.DOGS, GUARD_DOG_BODY, 14106)
+		.recolors(new short[]{45, 16, 8, 9137}, new short[]{5272, 5392, 3594, 5272})
+		.build();
+
+	// Def 1593
+	public static final RetroNpcData WILD_DOG = canine(RetroNpcCategory.DOGS, WILD_DOG_BODY)
+		.recolors(new short[]{5547, 6461}, new short[]{28, 28})
+		.build();
+
+	// Def 1594
+	public static final RetroNpcData WILD_DOG_SPIKED = canine(RetroNpcCategory.DOGS, 4984)
+		.recolors(new short[]{5547, 6461}, new short[]{7704, 7465})
+		.build();
+
+	// Nov-2005 def 1976
+	public static final RetroNpcData SHADOW_HOUND = canine(RetroNpcCategory.DOGS, WILD_DOG_BODY)
+		.recolors(new short[]{5547, 6461, 127}, new short[]{8070, 268, 9408})
+		.build();
+
+	// Nov-2005 def 1994
+	public static final RetroNpcData JACKAL = canine(RetroNpcCategory.DOGS, 6503).build();
+
+	// Def 1319
+	public static final RetroNpcData FOX = canine(RetroNpcCategory.DOGS, 4397).scaleXZ(100).scaleY(100).build();
+
 	// Every 2005 Kalphite mesh is gone from the live cache, so the whole family is bundle-only. The
 	// opcode 40 pairs and the scales are the 2005 definitions; npc-mappings.json has no Kalphite
 	// row to graft from
@@ -3612,6 +3752,35 @@ public class RetroNpcMapping
 			NpcID.BATTLEFIELD_TERRORBIRD_MOUNTEDSPEAR2, NpcID.BATTLEFIELD_TERRORBIRD_MOUNTEDSPEAR3
 		);
 		registerMapping(TERRORCHICK_MOUNTED, NpcID.ALUFT_DELIVERY_MOUNTED_TERRORCHIC);
+
+		// Wolves and dogs, by id only. The names are shared by pets, cutscene copies and later NPCs
+		registerMapping(WOLF, NpcID.WOLF, NpcID.SOS_WAR_WOLF, NpcID.SOS_WAR_WOLF2);
+		registerMapping(WOLF_WHITE, NpcID.PACK_WOLF_WHITER, NpcID.WHITEWOLF_SENTRY, NpcID.WHITEWOLF,
+			NpcID.PACK_WOLF, NpcID.PACK_WOLF2, NpcID.PACK_WOLF3);
+		registerMapping(WOLF_FREMENNIK, NpcID.VIKING_WOLF);
+		registerMapping(BIG_WOLF, NpcID.WOLFPACK_LEADER_WHITER, NpcID.WOLFPACK_LEADER, NpcID.GWENITH_WHITE_WOLF);
+		registerMapping(JUNGLE_WOLF, NpcID.JUNGLE_WOLF);
+		registerMapping(DESERT_WOLF, NpcID.DESERT_WOLF, NpcID.DESERT_WOLF2, NpcID.DESERT_WOLF3);
+		registerMapping(DIRE_WOLF, NpcID.DIREWOLF);
+		registerMapping(DIRE_WOLF_MINION, NpcID.MAG_DIREWOLF_MINION);
+		registerMapping(DIRE_WOLF_ALPHA, NpcID.MAG_DIREWOLF);
+		registerMapping(ICE_WOLF, NpcID.TROLLROMANCE_ICE_WOLF_1, NpcID.TROLLROMANCE_ICE_WOLF_1B);
+		registerMapping(ICE_WOLF_SMALL, NpcID.TROLLROMANCE_ICE_WOLF_2, NpcID.ICE_WOLF_2);
+		registerMapping(ICE_WOLF_PALE, NpcID.ICE_WOLF_1);
+		registerMapping(ICE_WOLF_PALE_LARGE, NpcID.ICE_WOLF_3);
+		registerMapping(ICE_WOLF_LARGE, NpcID.ICE_WOLF_4);
+		registerMapping(ICE_WOLF_LONG, NpcID.ICE_WOLF_5, NpcID.ICE_WOLF_6);
+		registerMapping(DOG, NpcID.DOG);
+		registerMapping(GUARD_DOG,
+			NpcID.GUARDDOG, NpcID.HOSIDIUS_GUARDDOG, NpcID.MURDER_MYSTERY_GUARDDOG,
+			NpcID.VMQ4_JANUS_GUARD_DOG_VISIBLE, NpcID.VMQ4_JANUS_GUARD_DOG_CS
+		);
+		registerMapping(GUARD_DOG_POH, NpcID.POH_GUARDDOG);
+		registerMapping(WILD_DOG, NpcID.DOG_WILD);
+		registerMapping(WILD_DOG_SPIKED, NpcID.DOG_WILD_2);
+		registerMapping(SHADOW_HOUND, NpcID.SHADOW_DOG_WILD);
+		registerMapping(JACKAL, NpcID.ICS_LITTLE_JACKAL, NpcID.ICS_LITTLE_JACKAL_ALT);
+		registerMapping(FOX, NpcID.VIKING_FOX);
 
 		// Fishing spots. Since Sailing every shoreline spot draws 41238 on the minnow clip; the 2005
 		// ripple 1491 and clips 447/448 all survive, so the cache path draws it. 2005 only knew

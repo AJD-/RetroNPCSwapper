@@ -78,7 +78,10 @@ public enum RetroNpcCategory
 	// Shares the Misc Birds toggle
 	MISC_BIRD_DUCKS(RetroNpcConfig::swapMiscBirds, Geometry.BUNDLE_ONLY, Trait.ID_ONLY),
 	FISHING_SPOTS(RetroNpcConfig::swapFishingSpots, Geometry.CACHE),
-	TERRORBIRDS(RetroNpcConfig::swapTerrorbirds, Geometry.CACHE, Trait.ID_ONLY);
+	TERRORBIRDS(RetroNpcConfig::swapTerrorbirds, Geometry.CACHE, Trait.ID_ONLY),
+	WOLVES(RetroNpcConfig::swapWolves, Geometry.CACHE, Trait.ID_ONLY),
+	// Shares the Wolves toggle; the bundle binds the dog mesh as the death animation was off by one vertex
+	DOGS(RetroNpcConfig::swapWolves, Geometry.BUNDLE_PREFERRED, Trait.ID_ONLY);
 
 	/** Where a category's 2005 geometry and clips come from. */
 	enum Geometry

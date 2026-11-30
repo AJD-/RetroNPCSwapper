@@ -294,6 +294,43 @@ public class Retro2006CacheTest
 		}
 	}
 
+	/** The house guard dog first appears here; the wolf and dog meshes are pinned alongside. */
+	@Test
+	public void testHouseGuardDogDefinitionAndWolfMeshes() throws Exception
+	{
+		Map<Integer, RetroNpcDefinition> defs = reader.npcDefinitions();
+		RetroNpcDefinition def = defs.get(3582);
+		RetroNpcData data = RetroNpcMapping.GUARD_DOG_POH;
+		assertEquals("Guard dog", def.getName());
+		assertArrayEquals(data.getRetroModelIds(), def.getModels());
+		assertArrayEquals(data.getOriginalColors(), def.getOriginalColors());
+		assertArrayEquals(data.getReplacementColors(), def.getReplacementColors());
+		assertEquals(data.getIdleAnimationId(), def.getStanceAnimation());
+		assertEquals(data.getWalkAnimationId(), def.getWalkAnimation());
+		assertEquals(data.getScaleXZ(), def.getScaleXZ());
+		assertEquals(data.getScaleY(), def.getScaleY());
+
+		// The Stronghold wolves are the plain 2005 wolf
+		for (int id : new int[]{4413, 4414})
+		{
+			RetroNpcDefinition wolf = defs.get(id);
+			assertEquals("Wolf", wolf.getName());
+			assertArrayEquals(RetroNpcMapping.WOLF.getRetroModelIds(), wolf.getModels());
+			assertNull(wolf.getOriginalColors());
+		}
+
+		File liveDir = RetroAssetGenerator.resolveLiveCacheDir();
+		assumeTrue("live cache not found", liveDir != null);
+		try (Store store = new Store(liveDir))
+		{
+			store.load();
+			for (int id : new int[]{2935, 2936, 2937, 4397, 4983, 6503, 14106})
+			{
+				assertIdenticalInLive(store, id);
+			}
+		}
+	}
+
 	/** The generals and Grubfoot, by the live id each def is paired with. */
 	@Test
 	public void testGeneralAndGrubfootDefinitions()

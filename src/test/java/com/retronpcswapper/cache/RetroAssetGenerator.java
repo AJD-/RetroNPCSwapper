@@ -197,6 +197,11 @@ public class RetroAssetGenerator
 			new int[]{AnimationID.DUCK_REWORK_WALK, AnimationID.SEAGULL_ATTACK, AnimationID.SEAGULL_DEFEND,
 				AnimationID.DUCK_REWORK_DEATH},
 			new int[]{7, 8, 8, 9}),
+		// The dog family. Live keeps every mesh and clip as 2005 had them; bundled only so the one
+		// no-bone vertex each dog mesh carries is bound, which the death otherwise tears. 6503 is the
+		// Nov-2005 jackal and 14106 the Dec-2006 house-dog collar, both unchanged in live
+		new Spec("Dogs", Source.LIVE, Source.LIVE, new int[]{2935, 2936, 4397, 4983, 4984, 6503, 14106},
+			new int[]{74, 75, 76, 77, 78}),
 		// The Lost Tribe cave goblins. Live keeps every mesh but re-bound two neck vertices that
 		// live framemap 33 no longer moves with the body, so meshes and clips are both Nov-2005
 		Spec.keyed("Cave goblins", RetroAssetBundle.NOV_HUMAN_KEY_BASE, Source.RETRO_NOV, Source.RETRO_NOV,

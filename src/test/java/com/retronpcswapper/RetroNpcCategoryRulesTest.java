@@ -51,7 +51,8 @@ public class RetroNpcCategoryRulesTest
 		RetroNpcConfig::swapSmallSpiders, RetroNpcConfig::swapElves, RetroNpcConfig::swapBears,
 		RetroNpcConfig::swapKalphites, RetroNpcConfig::swapRoundTable, RetroNpcConfig::swapVarrockNpcs,
 		RetroNpcConfig::swapFishingSpots, RetroNpcConfig::swapBarbarians, RetroNpcConfig::swapSheep,
-		RetroNpcConfig::swapUnicorns, RetroNpcConfig::swapMiscBirds, RetroNpcConfig::swapTerrorbirds);
+		RetroNpcConfig::swapUnicorns, RetroNpcConfig::swapMiscBirds, RetroNpcConfig::swapTerrorbirds,
+		RetroNpcConfig::swapWolves);
 
 	/** Every toggle stubbed on: a bare mock answers false, and a null era reads as not Modern. */
 	private static RetroNpcConfig allOn()
@@ -130,6 +131,7 @@ public class RetroNpcCategoryRulesTest
 		assertOwns(RetroNpcConfig::swapMiscBirds, MISC_BIRDS, MISC_BIRD_DUCKS);
 		assertOwns(RetroNpcConfig::swapFishingSpots, FISHING_SPOTS);
 		assertOwns(RetroNpcConfig::swapTerrorbirds, TERRORBIRDS);
+		assertOwns(RetroNpcConfig::swapWolves, WOLVES, DOGS);
 	}
 
 	@Test
@@ -163,6 +165,7 @@ public class RetroNpcCategoryRulesTest
 	{
 		Set<RetroNpcCategory> bundlePreferred = EnumSet.copyOf(BUNDLE_ONLY);
 		bundlePreferred.add(HILL_GIANTS);
+		bundlePreferred.add(DOGS);
 
 		for (RetroNpcCategory category : RetroNpcCategory.values())
 		{
@@ -188,7 +191,7 @@ public class RetroNpcCategoryRulesTest
 	public void testTheCategoriesMatchedByIdAlone()
 	{
 		Set<RetroNpcCategory> idOnly = EnumSet.of(GUARDS, ELVES, ROUND_TABLE, VARROCK, BARBARIANS, SHEEP,
-			UNICORNS, ANGRY_UNICORNS, CAVE_GOBLINS, MISC_BIRDS, MISC_BIRD_DUCKS, TERRORBIRDS);
+			UNICORNS, ANGRY_UNICORNS, CAVE_GOBLINS, MISC_BIRDS, MISC_BIRD_DUCKS, TERRORBIRDS, WOLVES, DOGS);
 
 		for (RetroNpcCategory category : RetroNpcCategory.values())
 		{

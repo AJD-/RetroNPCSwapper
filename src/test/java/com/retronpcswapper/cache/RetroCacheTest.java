@@ -379,6 +379,59 @@ public class RetroCacheTest
 		}
 	}
 
+	private static final Object[][] WOLF_FEB_DEFINITIONS = {
+		{95, RetroNpcMapping.WOLF}, {98, RetroNpcMapping.DOG}, {99, RetroNpcMapping.GUARD_DOG},
+		{821, RetroNpcMapping.GUARD_DOG}, {143, RetroNpcMapping.JUNGLE_WOLF},
+		{839, RetroNpcMapping.DESERT_WOLF}, {1198, RetroNpcMapping.DIRE_WOLF}, {1319, RetroNpcMapping.FOX},
+		{1330, RetroNpcMapping.WOLF_FREMENNIK}, {1558, RetroNpcMapping.ICE_WOLF},
+		{1559, RetroNpcMapping.ICE_WOLF_SMALL}, {1593, RetroNpcMapping.WILD_DOG},
+		{1594, RetroNpcMapping.WILD_DOG_SPIKED}};
+
+	private static final Object[][] WOLF_NOV_DEFINITIONS = {
+		{1951, RetroNpcMapping.ICE_WOLF_PALE}, {1952, RetroNpcMapping.ICE_WOLF_SMALL},
+		{1953, RetroNpcMapping.ICE_WOLF_PALE_LARGE}, {1954, RetroNpcMapping.ICE_WOLF_LARGE},
+		{1955, RetroNpcMapping.ICE_WOLF_LONG}, {1956, RetroNpcMapping.ICE_WOLF_LONG},
+		{1976, RetroNpcMapping.SHADOW_HOUND}, {1994, RetroNpcMapping.JACKAL}};
+
+	/** The Shadow Hound, the jackal and the ice wolf pack are Nov's; the white wolves list 61 twice. */
+	@Test
+	public void testWolfArchetypesAreTheir2005Definitions() throws Exception
+	{
+		assumeTrue("2005 cache not present at " + CACHE_DIR, CACHE_DIR.exists());
+		assumeTrue("Nov-2005 cache not present at " + NOV_CACHE_DIR, NOV_CACHE_DIR.exists());
+
+		Map<Integer, RetroNpcDefinition> feb = NpcMappingGenerator.decodeDefinitions(CACHE_DIR);
+		for (Object[] row : WOLF_FEB_DEFINITIONS)
+		{
+			assertSheepDefinition(feb.get((int) row[0]), (RetroNpcData) row[1]);
+		}
+
+		Object[][] white = {{142, RetroNpcMapping.WOLF_WHITE}, {96, RetroNpcMapping.WOLF_WHITE},
+			{97, RetroNpcMapping.WOLF_WHITE}, {141, RetroNpcMapping.BIG_WOLF}};
+		for (Object[] row : white)
+		{
+			RetroNpcDefinition def = feb.get((int) row[0]);
+			RetroNpcData data = (RetroNpcData) row[1];
+			assertArrayEquals(def.getModels(), data.getRetroModelIds());
+			assertArrayEquals(new short[]{61, 61}, def.getOriginalColors());
+			assertArrayEquals(new short[]{127, 127}, def.getReplacementColors());
+			assertArrayEquals(new short[]{61}, data.getOriginalColors());
+			assertArrayEquals(new short[]{127}, data.getReplacementColors());
+			assertEquals(def.getStanceAnimation(), data.getIdleAnimationId());
+			assertEquals(def.getWalkAnimation(), data.getWalkAnimationId());
+			assertEquals(def.getScaleXZ(), data.getScaleXZ());
+			assertEquals(def.getScaleY(), data.getScaleY());
+		}
+
+		Map<Integer, RetroNpcDefinition> nov = NpcMappingGenerator.decodeDefinitions(NOV_CACHE_DIR);
+		for (Object[] row : WOLF_NOV_DEFINITIONS)
+		{
+			assertSheepDefinition(nov.get((int) row[0]), (RetroNpcData) row[1]);
+		}
+		assertNull(feb.get(1976));
+		assertNull(feb.get(1994));
+	}
+
 	private static final Object[][] CAVE_GOBLIN_NOV_DEFINITIONS = {
 		{1822, RetroNpcMapping.CAVE_GOBLINS.get(0)}, {1823, RetroNpcMapping.CAVE_GOBLINS.get(1)},
 		{1824, RetroNpcMapping.CAVE_GOBLINS.get(2)}, {1825, RetroNpcMapping.CAVE_GOBLINS.get(3)},
