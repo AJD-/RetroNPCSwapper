@@ -29,6 +29,8 @@ Also in **NPC Toggles**, gated behind *Use Converted 2005 Assets*:
 
 - **Giants** — Fire, Ice and Moss Giants
 - **Dragons** — chromatic/metallic/brutal, KBD
+- **Frost Dragons** — a 2005 metal dragon with the Ice Warrior's texture
+- **Lava Dragons** — a 2005 black dragon with lava accents
 - **Demons**
 - **Imps**
 - **Cyclopes**

@@ -81,7 +81,9 @@ public enum RetroNpcCategory
 	TERRORBIRDS(RetroNpcConfig::swapTerrorbirds, Geometry.CACHE, Trait.ID_ONLY),
 	WOLVES(RetroNpcConfig::swapWolves, Geometry.CACHE, Trait.ID_ONLY),
 	// Shares the Wolves toggle; the bundle binds the dog mesh as the death animation was off by one vertex
-	DOGS(RetroNpcConfig::swapWolves, Geometry.BUNDLE_PREFERRED, Trait.ID_ONLY);
+	DOGS(RetroNpcConfig::swapWolves, Geometry.BUNDLE_PREFERRED, Trait.ID_ONLY),
+	FROST_DRAGONS(config -> config.frostDragons() != FrostDragonLook.MODERN, Geometry.BUNDLE_ONLY, Trait.ID_ONLY),
+	LAVA_DRAGONS(RetroNpcConfig::swapLavaDragons, Geometry.BUNDLE_ONLY, Trait.ID_ONLY);
 
 	/** Where a category's 2005 geometry and clips come from. */
 	enum Geometry

@@ -233,6 +233,9 @@ public class RetroNpcData
 	/** 2005 palette colours whose faces the injected model hides, matched before any recolour. */
 	private final short[] hiddenColors;
 
+	/** Textures and transparency the injected model takes on some of its faces. */
+	private final RetroFaceMaterial[] faceMaterials;
+
 	public RetroNpcData(
 		RetroNpcCategory category,
 		int[] retroModelIds,
@@ -255,7 +258,7 @@ public class RetroNpcData
 		this(category, retroModelIds, null, idleAnimationId, walkAnimationId, attackAnimationId,
 			defendAnimationId, deathAnimationId, miscAnimationId, scaleXZ, scaleY, originalColors,
 			replacementColors, modernAttackAnims, modernDefendAnims, modernDeathAnims, modernMiscAnims,
-			null, false, 0, 0, null, 0, null, null);
+			null, false, 0, 0, null, 0, null, null, null);
 	}
 
 	public RetroNpcData(
@@ -283,7 +286,8 @@ public class RetroNpcData
 		int[] chatheadModelIds,
 		int chatheadKeyBase,
 		int[] paintedOver,
-		short[] hiddenColors
+		short[] hiddenColors,
+		RetroFaceMaterial[] faceMaterials
 	)
 	{
 		this.category = category;
@@ -326,6 +330,7 @@ public class RetroNpcData
 		this.chatheadKeyBase = chatheadKeyBase;
 		this.paintedOver = paintedOver != null ? paintedOver.clone() : new int[0];
 		this.hiddenColors = hiddenColors != null ? hiddenColors.clone() : new short[0];
+		this.faceMaterials = faceMaterials != null ? faceMaterials.clone() : new RetroFaceMaterial[0];
 	}
 
 	public boolean hasStaticIdle()
@@ -447,7 +452,8 @@ public class RetroNpcData
 			chatheadModelIds,
 			chatheadKeyBase,
 			paintedOver,
-			hiddenColors);
+			hiddenColors,
+			faceMaterials);
 	}
 
 	/**
@@ -484,7 +490,8 @@ public class RetroNpcData
 			chatheadModelIds,
 			chatheadKeyBase,
 			paintedOver,
-			hiddenColors);
+			hiddenColors,
+			faceMaterials);
 	}
 
 	/**
@@ -528,7 +535,8 @@ public class RetroNpcData
 			chatheadModelIds,
 			chatheadKeyBase,
 			paintedOver,
-			hiddenColors);
+			hiddenColors,
+			faceMaterials);
 	}
 
 	/** Lower and upper part ids, flattened in pairs. See {@link #paintedOver}. */
@@ -541,6 +549,12 @@ public class RetroNpcData
 	public short[] getHiddenColors()
 	{
 		return hiddenColors.clone();
+	}
+
+	/** See {@link #faceMaterials}. */
+	public RetroFaceMaterial[] getFaceMaterials()
+	{
+		return faceMaterials.clone();
 	}
 
 	/** Whether the 2005 definition had a dialogue head of its own. */
@@ -589,7 +603,8 @@ public class RetroNpcData
 			chatheadModelIds,
 			chatheadKeyBase,
 			paintedOver,
-			hiddenColors);
+			hiddenColors,
+			faceMaterials);
 	}
 
 	@Override
@@ -618,6 +633,7 @@ public class RetroNpcData
 			Arrays.equals(chatheadModelIds, that.chatheadModelIds) &&
 			Arrays.equals(paintedOver, that.paintedOver) &&
 			Arrays.equals(hiddenColors, that.hiddenColors) &&
+			Arrays.equals(faceMaterials, that.faceMaterials) &&
 			Objects.equals(modernAttackAnims, that.modernAttackAnims) &&
 			Objects.equals(modernDefendAnims, that.modernDefendAnims) &&
 			Objects.equals(modernDeathAnims, that.modernDeathAnims) &&
@@ -646,6 +662,7 @@ public class RetroNpcData
 		result = 31 * result + chatheadKeyBase;
 		result = 31 * result + Arrays.hashCode(paintedOver);
 		result = 31 * result + Arrays.hashCode(hiddenColors);
+		result = 31 * result + Arrays.hashCode(faceMaterials);
 		result = 31 * result + Arrays.hashCode(originalColors);
 		result = 31 * result + Arrays.hashCode(replacementColors);
 		result = 31 * result + (modernAttackAnims != null ? modernAttackAnims.hashCode() : 0);
@@ -683,6 +700,7 @@ public class RetroNpcData
 		private Integer chatheadKeyBase;
 		private int[] paintedOver = new int[0];
 		private short[] hiddenColors = new short[0];
+		private RetroFaceMaterial[] faceMaterials = new RetroFaceMaterial[0];
 
 		public Builder category(RetroNpcCategory category)
 		{
@@ -930,6 +948,14 @@ public class RetroNpcData
 			return this;
 		}
 
+		/** See {@link RetroNpcData#faceMaterials}. */
+		public Builder faceMaterial(RetroFaceMaterial material)
+		{
+			faceMaterials = Arrays.copyOf(faceMaterials, faceMaterials.length + 1);
+			faceMaterials[faceMaterials.length - 1] = material;
+			return this;
+		}
+
 		public RetroNpcData build()
 		{
 			return new RetroNpcData(
@@ -957,7 +983,8 @@ public class RetroNpcData
 				chatheadModelIds,
 				chatheadKeyBase != null ? chatheadKeyBase : assetKeyBase,
 				paintedOver,
-				hiddenColors
+				hiddenColors,
+				faceMaterials
 			);
 		}
 	}

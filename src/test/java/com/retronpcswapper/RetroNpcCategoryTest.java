@@ -3692,6 +3692,8 @@ public class RetroNpcCategoryTest
 		assertTrue("swapUnicorns must default to true", config.swapUnicorns());
 		assertTrue("swapTerrorbirds must default to true", config.swapTerrorbirds());
 		assertTrue("swapWolves must default to true", config.swapWolves());
+		assertEquals("frostDragons must default to Variant 1", FrostDragonLook.VARIANT_1, config.frostDragons());
+		assertTrue("swapLavaDragons must default to true", config.swapLavaDragons());
 
 		assertFalse("overrideInteractHighlight must default to false",
 			config.overrideInteractHighlight());

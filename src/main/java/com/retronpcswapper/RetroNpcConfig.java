@@ -503,6 +503,36 @@ public interface RetroNpcConfig extends Config
 		return true;
 	}
 
+	@ConfigItem(
+		keyName = "frostDragons",
+		name = "Frost Dragons",
+		description = "<html><body style='width:170px'>Draw Frost dragons as a 2005 metal dragon made of "
+			+ "ice.<br><br>Variant 1: the blue ice of the Ice Queen's guard. Variant 2: the pale ice of "
+			+ "the Ice warrior. Modern: leave them alone.<br><br>Needs <b>Use Converted 2005 Assets</b>, "
+			+ "which is on by default.</body></html>",
+		section = npcTogglesSection,
+		position = 29
+	)
+	default FrostDragonLook frostDragons()
+	{
+		return FrostDragonLook.VARIANT_1;
+	}
+
+	@ConfigItem(
+		keyName = "swapLavaDragons",
+		name = "Lava Dragons",
+		description = "<html><body style='width:170px'>Draw Lava dragons as a 2005 black dragon with lava "
+			+ "under its wings and on its claws and horns.<br><br>They live in the Wilderness, so this only shows with <b>Disable "
+			+ "in Wilderness</b> unticked. Needs <b>Use Converted 2005 Assets</b>, which is on by "
+			+ "default.</body></html>",
+		section = npcTogglesSection,
+		position = 30
+	)
+	default boolean swapLavaDragons()
+	{
+		return true;
+	}
+
 	@ConfigSection(
 		name = "Safety",
 		description = "Safety settings to disable NPC swapping in dangerous areas or worlds",
