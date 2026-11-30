@@ -75,6 +75,10 @@ public class OriginalNpcStateTest
 		assertFalse(RetroNpcSwapperPlugin.isWerewolfTransform(1078));
 		assertFalse(RetroNpcSwapperPlugin.isWerewolfTransform(1099));
 		assertFalse(RetroNpcSwapperPlugin.isWerewolfTransform(-1));
+
+		assertTrue(RetroNpcSwapperPlugin.isKalphiteQueenTransform(1055));
+		assertFalse(RetroNpcSwapperPlugin.isKalphiteQueenTransform(1054));
+		assertFalse(RetroNpcSwapperPlugin.isWerewolfTransform(1055));
 	}
 
 	@Test

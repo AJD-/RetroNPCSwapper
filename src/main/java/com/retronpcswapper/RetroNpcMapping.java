@@ -464,8 +464,6 @@ public class RetroNpcMapping
 	// (workers, soldiers, guardians, larvae, crawling queen) and the airborne queen ride different
 	// 2005 rigs, so each set only names ids whose clips fit that family's meshes. That includes the
 	// old ids live re-rigged onto each family's modern framemap rather than retiring
-	// TODO: Killing KQ causes the player to see the old carapace split open during phase transition, likely will
-	// 	need to find a way to hide that when we've swapped the model/animations
 	public static final Set<Integer> KALPHITE_MODERN_ATTACKS = Set.of(
 		AnimationID.KALPHITE_UPDATE_JAWS_ATTACK, AnimationID.KALPHITE_UPDATE_LARVAE_JAWS_ATTACK,
 		AnimationID.KALPHITE_UPDATE_CLAW_ATTACK, AnimationID.KALPHITE_UPDATE_CLAW_LORD_ATTACK,

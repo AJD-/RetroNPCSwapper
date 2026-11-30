@@ -737,14 +737,23 @@ public class RetroNpcSwapperPlugin extends Plugin
 	}
 
 	/**
-	 * The live transform draws the modern werewolf over a citizen as a spotanim. 2005 had none: the
-	 * human played its transform and became the wolf.
+	 * A live transform draws the modern form over the NPC as a spotanim: the werewolf over a
+	 * citizen and the phase transition for KQ.
 	 */
 	@Subscribe
 	public void onGraphicChanged(GraphicChanged event)
 	{
 		Actor actor = event.getActor();
-		if (!(actor instanceof NPC) || !werewolvesSwapped())
+		if (!(actor instanceof NPC))
+		{
+			return;
+		}
+
+		NPC npc = (NPC) actor;
+		boolean werewolves = werewolvesSwapped();
+		RetroNpcData data = mappingFor(npc.getId(), npc.getName());
+		boolean queen = data != null && data.getCategory() == RetroNpcCategory.KALPHITES && isSwapLive(data);
+		if (!werewolves && !queen)
 		{
 			return;
 		}
@@ -752,7 +761,8 @@ public class RetroNpcSwapperPlugin extends Plugin
 		List<Integer> keys = new ArrayList<>();
 		for (ActorSpotAnim spotAnim : actor.getSpotAnims())
 		{
-			if (isWerewolfTransform(spotAnim.getId()))
+			if (werewolves && isWerewolfTransform(spotAnim.getId())
+				|| queen && isKalphiteQueenTransform(spotAnim.getId()))
 			{
 				keys.add((int) spotAnim.getHash());
 			}
@@ -767,7 +777,9 @@ public class RetroNpcSwapperPlugin extends Plugin
 	@Subscribe
 	public void onGraphicsObjectCreated(GraphicsObjectCreated event)
 	{
-		if (isWerewolfTransform(event.getGraphicsObject().getId()) && werewolvesSwapped())
+		int id = event.getGraphicsObject().getId();
+		if (isWerewolfTransform(id) && werewolvesSwapped()
+			|| isKalphiteQueenTransform(id) && categorySwapped(RetroNpcCategory.KALPHITES))
 		{
 			event.getGraphicsObject().setFinished(true);
 		}
@@ -779,10 +791,19 @@ public class RetroNpcSwapperPlugin extends Plugin
 			&& spotanimId <= SpotanimID.WEREWOLF_TRANSFORM_SPOTANIM_WEREWOLF_WOMAN12;
 	}
 
+	static boolean isKalphiteQueenTransform(int spotanimId)
+	{
+		return spotanimId == SpotanimID.KALPHITE_UPDATE_FLYING_QUEEN_EMERGE_SPOTANIM;
+	}
+
 	private boolean werewolvesSwapped()
 	{
-		return wrapper != null && !isSafetyDisabled()
-			&& isCategoryEnabled(RetroNpcCategory.WEREWOLVES, config);
+		return categorySwapped(RetroNpcCategory.WEREWOLVES);
+	}
+
+	private boolean categorySwapped(RetroNpcCategory category)
+	{
+		return wrapper != null && !isSafetyDisabled() && isCategoryEnabled(category, config);
 	}
 
 	@Subscribe
@@ -1286,6 +1307,11 @@ public class RetroNpcSwapperPlugin extends Plugin
 			wanted.add(RetroScenery.STONE_CIRCLE_CORNER_HENGE);
 			wanted.add(RetroScenery.STONE_CIRCLE_DOLMEN);
 			wanted.add(RetroScenery.STONE_CIRCLE_UPPER);
+		}
+		// Disables the modern KQ legs from appearing when Kalphites are enabled
+		if (isCategoryEnabled(RetroNpcCategory.KALPHITES, config))
+		{
+			wanted.add(RetroScenery.KALPHITE_QUEEN_LEGS);
 		}
 		return wanted;
 	}
