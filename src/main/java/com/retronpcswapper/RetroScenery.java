@@ -136,7 +136,11 @@ enum RetroScenery
 	STONE_CIRCLE_UPPER(Source.NONE, Placement.GAME_OBJECT, -1, 0, 0,
 		ObjectID.QIP_DS_STONE_WALL_LARGE_TOP, ObjectID.QIP_DS_STONE_WALL_TOP_DOME,
 		ObjectID.QIP_DS_STONE_WALL_LARGE_TOP_DOME2, ObjectID.QIP_DS_STONE_WALL_SMALL_TOP,
-		ObjectID.QIP_DS_STONE_WALL_SMALL_TOP_DOME);
+		ObjectID.QIP_DS_STONE_WALL_SMALL_TOP_DOME),
+
+	/** The husk the live Kalphite Queen leaves as she emerges. 2005 had none; follows Kalphites. */
+	KALPHITE_QUEEN_LEGS(Source.NONE, Placement.GAME_OBJECT, -1, 0, 0,
+		ObjectID.KALPHITE_UPDATE_QUEEN_EMERGING_LEGS);
 
 	/** Where the 2005 mesh comes from. */
 	enum Source
