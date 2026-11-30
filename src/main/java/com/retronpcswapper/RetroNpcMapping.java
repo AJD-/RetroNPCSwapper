@@ -2547,6 +2547,114 @@ public class RetroNpcMapping
 	public static final RetroNpcData TERRORCHICK_MOUNTED =
 		mountedTerrorbird(AnimationID.TERRORBIRD_MOUNTED_ATTACK, 17161, 17160).build();
 
+	// Every 2005 werewolf is mesh 3557 on clips 1079-1083, and the live cache still poses it the
+	// same; nothing live wears it. The live werewolves play the WEREWOLF_UPDATE_* set
+	private static final int WEREWOLF_BODY = 3557;
+	public static final Set<Integer> WEREWOLF_MODERN_ATTACKS = Set.of(AnimationID.WEREWOLF_UPDATE_ATTACK);
+	public static final Set<Integer> WEREWOLF_MODERN_DEFENDS = Set.of(AnimationID.WEREWOLF_UPDATE_DEFEND);
+	public static final Set<Integer> WEREWOLF_MODERN_DEATHS = Set.of(AnimationID.WEREWOLF_UPDATE_DEATH);
+	public static final Set<Integer> WEREWOLF_MODERN_MISC = Set.of(
+		AnimationID.WEREWOLF_UPDATE_READY, AnimationID.WEREWOLF_UPDATE_READY_EXTRA,
+		AnimationID.WEREWOLF_UPDATE_WALK, AnimationID.WEREWOLF_UPDATE_ON_THRONE,
+		AnimationID.WEREWOLF_UPDATE_TRANSFORM_WEREWOLF, AnimationID.WEREWOLF_UPDATE_WALK_WITH_HUMAN,
+		AnimationID.WEREWOLF_UPDATE_READY_WITH_HUMAN, AnimationID.WEREWOLF_UPDATE_READY_WITH_STICK,
+		AnimationID.WEREWOLF_UPDATE_THROW_STICK, AnimationID.WEREWOLF_UPDATE_WALK_WITH_STICK,
+		AnimationID.WEREWOLF_UPDATE_READY_TRAINER_EXTRA, AnimationID.WEREWOLF_UPDATE_TRANSFORM_HUMAN
+	);
+
+	private static RetroNpcData.Builder werewolf(short[] find, short[] replace)
+	{
+		return RetroNpcData.builder()
+			.category(RetroNpcCategory.WEREWOLVES)
+			.retroModelIds(new int[]{WEREWOLF_BODY})
+			.idleAnimationId(AnimationID.WEREWOLF_READY)
+			.walkAnimationId(AnimationID.WEREWOLF_WALK)
+			.attackAnimationId(AnimationID.WEREWOLF_ATTACK)
+			.defendAnimationId(AnimationID.WEREWOLF_BLOCK)
+			.deathAnimationId(AnimationID.WEREWOLF_DEATH)
+			.miscAnimationId(AnimationID.WEREWOLF_READY)
+			.modernAttackAnims(WEREWOLF_MODERN_ATTACKS)
+			.modernDefendAnims(WEREWOLF_MODERN_DEFENDS)
+			.modernDeathAnims(WEREWOLF_MODERN_DEATHS)
+			.modernMiscAnims(WEREWOLF_MODERN_MISC)
+			.recolors(find, replace);
+	}
+
+	// Defs 1030-1035, named by the shirt (8741): three Wolfmen, then three Wolfwomen
+	public static final RetroNpcData WOLFMAN_RED = werewolf(
+		new short[]{25238, 8741, 6798, 4634},
+		new short[]{41, 916, 280, 280}).build();
+	public static final RetroNpcData WOLFMAN_BLUE = werewolf(
+		new short[]{25238, 8741, 6798, 4634},
+		new short[]{-22328, -31858, 10153, 10153}).build();
+	public static final RetroNpcData WOLFMAN_GREEN = werewolf(
+		new short[]{25238, 8741, -22464, 4634},
+		new short[]{5921, 16704, 4550, 6798}).build();
+	public static final RetroNpcData WOLFWOMAN_PURPLE = werewolf(
+		new short[]{25238, 8741, -22464, 6798, 4634},
+		new short[]{10508, -10342, 4550, -5354, 20}).build();
+	public static final RetroNpcData WOLFWOMAN_YELLOW = werewolf(
+		new short[]{25238, 8741, -22464, 6798, 4634},
+		new short[]{553, 8125, 4550, 5921, 5921}).build();
+	public static final RetroNpcData WOLFWOMAN_RED = werewolf(
+		new short[]{8741, 6024, 10138, 5532, -22464, 4634},
+		new short[]{920, 8, 8, 8, 8, 6852}).build();
+
+	// The God Wars Dungeon pair post-date 2005, so they keep their live size
+	public static final RetroNpcData WOLFMAN_GREEN_GODWARS = WOLFMAN_GREEN.withScale(150, 150);
+	public static final RetroNpcData WOLFMAN_BLUE_GODWARS = WOLFMAN_BLUE.withScale(150, 150);
+
+	// Def 1665, the guard on the agility course trapdoor
+	public static final RetroNpcData WEREWOLF_GUARD = werewolf(
+		new short[]{4634, 25238, 8741, 4550, 908},
+		new short[]{7704, 12818, 12574, 7469, 13194}).chathead(5188).build();
+
+	// In case a citizen plays the live transform before it changes id
+	public static final Set<Integer> CANIFIS_MODERN_MISC = Set.of(
+		AnimationID.WEREWOLF_UPDATE_TRANSFORM_WEREWOLF, AnimationID.WEREWOLF_UPDATE_TRANSFORM_HUMAN);
+
+	/** The human forms in Canifis: Feb-2005 kit, the Man and Woman six ids below each wolf. */
+	private static RetroNpcData.Builder canifisCitizen(int[] parts, short[] find, short[] replace)
+	{
+		return RetroNpcData.builder()
+			.category(RetroNpcCategory.CANIFIS_CITIZENS)
+			.retroModelIds(parts)
+			.idleAnimationId(AnimationID.HUMAN_READY)
+			.walkAnimationId(AnimationID.HUMAN_WALK_F)
+			.attackAnimationId(AnimationID.HUMAN_UNARMEDPUNCH)
+			.defendAnimationId(AnimationID.HUMAN_UNARMEDBLOCK)
+			.deathAnimationId(AnimationID.HUMAN_DEATH)
+			.miscAnimationId(AnimationID.HUMAN_TRANSFORM)
+			.modernMiscAnims(CANIFIS_MODERN_MISC)
+			.recolors(find, replace);
+	}
+
+	// Defs 1024-1029
+	public static final RetroNpcData CANIFIS_MAN_RED = canifisCitizen(
+		new int[]{217, 246, 292, 151, 176, 254, 181},
+		new short[]{25238, 8741, 6798},
+		new short[]{41, 916, 280}).chathead(55, 3483).build();
+	public static final RetroNpcData CANIFIS_MAN_BLUE = canifisCitizen(
+		new int[]{217, 246, 292, 170, 176, 267, 181},
+		new short[]{25238, 8741, 6798},
+		new short[]{-22328, -31858, 10153}).chathead(55, 3483).build();
+	public static final RetroNpcData CANIFIS_MAN_GREEN = canifisCitizen(
+		new int[]{235, 248, 292, 151, 176, 254, 181},
+		new short[]{25238, 8741, -22464, 6798},
+		new short[]{5921, 16704, 4550, 6798}).chathead(67, 3483).build();
+	public static final RetroNpcData CANIFIS_WOMAN_PURPLE = canifisCitizen(
+		new int[]{390, 456, 332, 353, 421, 358},
+		new short[]{25238, 8741, -22464, 6798},
+		new short[]{10508, -10342, 4550, 20}).chathead(113, 3484).build();
+	public static final RetroNpcData CANIFIS_WOMAN_YELLOW = canifisCitizen(
+		new int[]{378, 471, 332, 353, 431, 358},
+		new short[]{25238, 8741, -22464, 6798},
+		new short[]{553, 8125, 4550, 5921}).chathead(103, 3484).build();
+	public static final RetroNpcData CANIFIS_WOMAN_RED = canifisCitizen(
+		new int[]{393, 456, 351, 356, 435, 414},
+		new short[]{8741, 6024, 10138, 5532, -22464, 6798},
+		new short[]{920, 8, 8, 8, 8, 6852}).chathead(115, 131, 3484).build();
+
 	// Every 2005 wolf is mesh 2937, and the dogs, fox and jackal share its rig. The meshes and
 	// clips 74-78 survive in the live cache unchanged. Recolours and scales are the old defs
 	private static final int WOLF_BODY = 2937;
@@ -3781,6 +3889,30 @@ public class RetroNpcMapping
 		registerMapping(SHADOW_HOUND, NpcID.SHADOW_DOG_WILD);
 		registerMapping(JACKAL, NpcID.ICS_LITTLE_JACKAL, NpcID.ICS_LITTLE_JACKAL_ALT);
 		registerMapping(FOX, NpcID.VIKING_FOX);
+
+		// Canifis, by id only: each werewolf and its human form in the same shirt
+		registerMapping(WOLFMAN_RED, NpcID.CANAFIS_WEREWOLF_MAN1, NpcID.CANAFIS_WEREWOLF_MAN4,
+			NpcID.CANAFIS_WEREWOLF_MAN5, NpcID.CANAFIS_WEREWOLF_MAN8);
+		registerMapping(WOLFMAN_BLUE, NpcID.CANAFIS_WEREWOLF_MAN2, NpcID.CANAFIS_WEREWOLF_MAN7);
+		registerMapping(WOLFMAN_GREEN, NpcID.CANAFIS_WEREWOLF_MAN3, NpcID.CANAFIS_WEREWOLF_MAN6);
+		registerMapping(WOLFWOMAN_PURPLE, NpcID.CANAFIS_WEREWOLF_WOMAN3, NpcID.CANAFIS_WEREWOLF_WOMAN4,
+			NpcID.CANAFIS_WEREWOLF_WOMAN12);
+		registerMapping(WOLFWOMAN_YELLOW, NpcID.CANAFIS_WEREWOLF_WOMAN2, NpcID.CANAFIS_WEREWOLF_WOMAN5,
+			NpcID.CANAFIS_WEREWOLF_WOMAN8, NpcID.CANAFIS_WEREWOLF_WOMAN9);
+		registerMapping(WOLFWOMAN_RED, NpcID.CANAFIS_WEREWOLF_WOMAN1, NpcID.CANAFIS_WEREWOLF_WOMAN6,
+			NpcID.CANAFIS_WEREWOLF_WOMAN7, NpcID.CANAFIS_WEREWOLF_WOMAN10, NpcID.CANAFIS_WEREWOLF_WOMAN11);
+		registerMapping(WOLFMAN_GREEN_GODWARS, NpcID.GODWARS_ANCIENT_WEREWOLF1);
+		registerMapping(WOLFMAN_BLUE_GODWARS, NpcID.GODWARS_ANCIENT_WEREWOLF2);
+		registerMapping(WEREWOLF_GUARD, NpcID.WAA_WEREWOLF_GUARD);
+		registerMapping(CANIFIS_MAN_RED, NpcID.CANAFIS_MAN1, NpcID.CANAFIS_MAN4, NpcID.CANAFIS_MAN5,
+			NpcID.CANAFIS_MAN8);
+		registerMapping(CANIFIS_MAN_BLUE, NpcID.CANAFIS_MAN2, NpcID.CANAFIS_MAN7);
+		registerMapping(CANIFIS_MAN_GREEN, NpcID.CANAFIS_MAN3, NpcID.CANAFIS_MAN6);
+		registerMapping(CANIFIS_WOMAN_PURPLE, NpcID.CANAFIS_WOMAN3, NpcID.CANAFIS_WOMAN4, NpcID.CANAFIS_WOMAN12);
+		registerMapping(CANIFIS_WOMAN_YELLOW, NpcID.CANAFIS_WOMAN2, NpcID.CANAFIS_WOMAN5, NpcID.CANAFIS_WOMAN8,
+			NpcID.CANAFIS_WOMAN9);
+		registerMapping(CANIFIS_WOMAN_RED, NpcID.CANAFIS_WOMAN1, NpcID.CANAFIS_WOMAN6, NpcID.CANAFIS_WOMAN7,
+			NpcID.CANAFIS_WOMAN10, NpcID.CANAFIS_WOMAN11);
 
 		// Fishing spots. Since Sailing every shoreline spot draws 41238 on the minnow clip; the 2005
 		// ripple 1491 and clips 447/448 all survive, so the cache path draws it. 2005 only knew

@@ -31,6 +31,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.EnumSet;
 import java.util.HashMap;
@@ -59,8 +60,11 @@ import com.retronpcswapper.compatibility.RetroInteractHighlightOverlay;
 import com.retronpcswapper.compatibility.RetroNpcOutliner;
 import com.retronpcswapper.compatibility.RetroSceneryOutliner;
 import lombok.extern.slf4j.Slf4j;
+import net.runelite.api.gameval.AnimationID;
+import net.runelite.api.gameval.SpotanimID;
 import net.runelite.api.gameval.VarbitID;
 import net.runelite.api.Actor;
+import net.runelite.api.ActorSpotAnim;
 import net.runelite.api.Animation;
 import net.runelite.api.ChatMessageType;
 import net.runelite.api.Client;
@@ -83,6 +87,8 @@ import net.runelite.api.events.GameObjectDespawned;
 import net.runelite.api.events.GameObjectSpawned;
 import net.runelite.api.events.GameStateChanged;
 import net.runelite.api.events.GameTick;
+import net.runelite.api.events.GraphicChanged;
+import net.runelite.api.events.GraphicsObjectCreated;
 import net.runelite.api.events.InteractingChanged;
 import net.runelite.api.events.MenuOptionClicked;
 import net.runelite.api.events.NpcChanged;
@@ -516,8 +522,17 @@ public class RetroNpcSwapperPlugin extends Plugin
 	{
 		// A transform gives the NPC a different id, which the spawn-time build never saw.
 		// Without reprocessing here the substitution silently stops for that NPC.
-		deathHolds.remove(event.getNpc().getIndex());
-		processNpc(event.getNpc());
+		NPC npc = event.getNpc();
+		deathHolds.remove(npc.getIndex());
+
+		// The client gives a transformed NPC its new definition's pose, so what was saved for the
+		// old id would restore the wrong animations
+		NPCComposition old = event.getOld();
+		if (old != null && OriginalNpcState.poseReplaced(npc, mappingFor(old.getId(), old.getName())))
+		{
+			originalNpcState.remove(npc.getIndex());
+		}
+		processNpc(npc);
 	}
 
 	@Subscribe
@@ -721,6 +736,55 @@ public class RetroNpcSwapperPlugin extends Plugin
 		}
 	}
 
+	/**
+	 * The live transform draws the modern werewolf over a citizen as a spotanim. 2005 had none: the
+	 * human played its transform and became the wolf.
+	 */
+	@Subscribe
+	public void onGraphicChanged(GraphicChanged event)
+	{
+		Actor actor = event.getActor();
+		if (!(actor instanceof NPC) || !werewolvesSwapped())
+		{
+			return;
+		}
+
+		List<Integer> keys = new ArrayList<>();
+		for (ActorSpotAnim spotAnim : actor.getSpotAnims())
+		{
+			if (isWerewolfTransform(spotAnim.getId()))
+			{
+				keys.add((int) spotAnim.getHash());
+			}
+		}
+		for (int key : keys)
+		{
+			actor.removeSpotAnim(key);
+		}
+	}
+
+	/** The same graphic, should the game place it on the tile instead. */
+	@Subscribe
+	public void onGraphicsObjectCreated(GraphicsObjectCreated event)
+	{
+		if (isWerewolfTransform(event.getGraphicsObject().getId()) && werewolvesSwapped())
+		{
+			event.getGraphicsObject().setFinished(true);
+		}
+	}
+
+	static boolean isWerewolfTransform(int spotanimId)
+	{
+		return spotanimId >= SpotanimID.WEREWOLF_TRANSFORM_SPOTANIM_WEREWOLF_MAN1
+			&& spotanimId <= SpotanimID.WEREWOLF_TRANSFORM_SPOTANIM_WEREWOLF_WOMAN12;
+	}
+
+	private boolean werewolvesSwapped()
+	{
+		return wrapper != null && !isSafetyDisabled()
+			&& isCategoryEnabled(RetroNpcCategory.WEREWOLVES, config);
+	}
+
 	@Subscribe
 	public void onAnimationChanged(AnimationChanged event)
 	{
@@ -731,6 +795,19 @@ public class RetroNpcSwapperPlugin extends Plugin
 		}
 
 		NPC npc = (NPC) actor;
+
+		// Under Werewolf Only a citizen is modern, and its live transform hides it for the graphic
+		// that is no longer drawn. The 2005 transform, which live keeps on the human rig, shows it
+		if (npc.getAnimation() == AnimationID.WEREWOLF_UPDATE_TRANSFORM_HUMAN && werewolvesSwapped()
+			&& !modelCache.isSubstituted(npc.getId()) && !partnerClaims.isClaimed(npc.getId()))
+		{
+			RetroNpcData citizen = mappingFor(npc.getId(), npc.getName());
+			if (citizen != null && citizen.getCategory() == RetroNpcCategory.CANIFIS_CITIZENS)
+			{
+				npc.setAnimation(AnimationID.HUMAN_TRANSFORM);
+			}
+			return;
+		}
 
 		// Eligibility (wrapper attached, safety settings, category toggles) is decided in
 		// processNpc, which maintains the cache's memo. Gating on the same memo keeps animation

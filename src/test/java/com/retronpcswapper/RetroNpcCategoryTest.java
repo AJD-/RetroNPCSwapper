@@ -1498,6 +1498,124 @@ public class RetroNpcCategoryTest
 		assertNull(RetroNpcMapping.get(NpcID.SAILING_FRIGATEBIRD, "Frigatebird"));
 	}
 
+	/** Canifis: each live id on the shirt chosen for it, the wolf from the cache and the human from the bundle. */
+	@Test
+	public void testWerewolves()
+	{
+		// werewolf, its ids, human form, its ids
+		Object[][] rows = {
+			{RetroNpcMapping.WOLFMAN_RED, new int[]{2593, 2596, 2597, 2600},
+				RetroNpcMapping.CANIFIS_MAN_RED, new int[]{2613, 2616, 2617, 2620}},
+			{RetroNpcMapping.WOLFMAN_BLUE, new int[]{2594, 2599},
+				RetroNpcMapping.CANIFIS_MAN_BLUE, new int[]{2614, 2619}},
+			{RetroNpcMapping.WOLFMAN_GREEN, new int[]{2595, 2598},
+				RetroNpcMapping.CANIFIS_MAN_GREEN, new int[]{2615, 2618}},
+			{RetroNpcMapping.WOLFWOMAN_PURPLE, new int[]{2603, 2604, 2612},
+				RetroNpcMapping.CANIFIS_WOMAN_PURPLE, new int[]{2623, 2624, 2632}},
+			{RetroNpcMapping.WOLFWOMAN_YELLOW, new int[]{2602, 2605, 2608, 2609},
+				RetroNpcMapping.CANIFIS_WOMAN_YELLOW, new int[]{2622, 2625, 2628, 2629}},
+			{RetroNpcMapping.WOLFWOMAN_RED, new int[]{2601, 2606, 2607, 2610, 2611},
+				RetroNpcMapping.CANIFIS_WOMAN_RED, new int[]{2621, 2626, 2627, 2630, 2631}},
+			{RetroNpcMapping.WOLFMAN_GREEN_GODWARS, new int[]{NpcID.GODWARS_ANCIENT_WEREWOLF1}, null, new int[]{}},
+			{RetroNpcMapping.WOLFMAN_BLUE_GODWARS, new int[]{NpcID.GODWARS_ANCIENT_WEREWOLF2}, null, new int[]{}},
+			{RetroNpcMapping.WEREWOLF_GUARD, new int[]{NpcID.WAA_WEREWOLF_GUARD}, null, new int[]{}}};
+
+		// Every live sequence named for the modern werewolf, bar its chathead
+		int[] modern = {6536, 6537, 6538, 6539, 6540, 6541, 6542, 6543, 6544, 6545, 6546, 6547, 6548, 6549, 6554};
+
+		int wolves = 0;
+		int citizens = 0;
+		for (Object[] row : rows)
+		{
+			RetroNpcData wolf = (RetroNpcData) row[0];
+			assertEquals(RetroNpcCategory.WEREWOLVES, wolf.getCategory());
+			assertArrayEquals(new int[]{3557}, wolf.getRetroModelIds());
+			assertEquals(AnimationID.WEREWOLF_READY, wolf.getIdleAnimationId());
+			assertEquals(AnimationID.WEREWOLF_WALK, wolf.getWalkAnimationId());
+			assertEquals(AnimationID.WEREWOLF_ATTACK, wolf.getAttackAnimationFor(AnimationID.WEREWOLF_UPDATE_ATTACK));
+			assertEquals(AnimationID.WEREWOLF_BLOCK, wolf.getDefendAnimationId());
+			assertEquals(AnimationID.WEREWOLF_DEATH, wolf.getDeathAnimationId());
+			assertEquals(AnimationID.WEREWOLF_READY, wolf.getMiscAnimationId());
+			for (int clip : modern)
+			{
+				int claims = (wolf.isAttackAnimation(clip) ? 1 : 0) + (wolf.isDefendAnimation(clip) ? 1 : 0)
+					+ (wolf.isDeathAnimation(clip) ? 1 : 0) + (wolf.isMiscAnimation(clip) ? 1 : 0);
+				assertEquals("modern " + clip, 1, claims);
+			}
+			for (int retro = AnimationID.WEREWOLF_WALK; retro <= AnimationID.WEREWOLF_READY; retro++)
+			{
+				assertFalse(wolf.isAttackAnimation(retro));
+				assertFalse(wolf.isDefendAnimation(retro));
+				assertFalse(wolf.isDeathAnimation(retro));
+				assertFalse(wolf.isMiscAnimation(retro));
+			}
+			for (int id : (int[]) row[1])
+			{
+				assertSame("npc " + id, wolf, RetroNpcMapping.get(id, "Werewolf"));
+				wolves++;
+			}
+
+			RetroNpcData human = (RetroNpcData) row[2];
+			for (int id : (int[]) row[3])
+			{
+				assertSame("npc " + id, human, RetroNpcMapping.get(id, "Boris"));
+				citizens++;
+			}
+			if (human == null)
+			{
+				continue;
+			}
+			assertEquals(RetroNpcCategory.CANIFIS_CITIZENS, human.getCategory());
+			assertEquals(0, human.getAssetKeyBase());
+			assertTrue(human.hasChathead());
+			assertFalse(wolf.hasChathead());
+			assertEquals(AnimationID.HUMAN_READY, human.getIdleAnimationId());
+			assertEquals(AnimationID.HUMAN_WALK_F, human.getWalkAnimationId());
+			assertEquals(AnimationID.HUMAN_UNARMEDPUNCH, human.getAttackAnimationId());
+			assertEquals(AnimationID.HUMAN_UNARMEDBLOCK, human.getDefendAnimationId());
+			assertEquals(AnimationID.HUMAN_DEATH, human.getDeathAnimationId());
+			assertEquals(AnimationID.HUMAN_TRANSFORM, human.getMiscAnimationId());
+			assertTrue(human.isMiscAnimation(AnimationID.WEREWOLF_UPDATE_TRANSFORM_WEREWOLF));
+
+			// A werewolf keeps its human form's shirt, and its fur is that human's hair
+			short shirt = replacement(human, (short) 8741);
+			assertEquals(shirt, replacement(wolf, (short) 8741));
+			assertEquals(replacement(human, (short) 6798), replacement(wolf, (short) 4634));
+		}
+		assertEquals(23, wolves);
+		assertEquals(20, citizens);
+
+		// The gameval names pair a werewolf with the citizen twenty ids above it
+		assertEquals(NpcID.CANAFIS_MAN1, NpcID.CANAFIS_WEREWOLF_MAN1 + 20);
+		assertEquals(NpcID.CANAFIS_WOMAN12, NpcID.CANAFIS_WEREWOLF_WOMAN12 + 20);
+
+		assertEquals(150, RetroNpcMapping.WOLFMAN_GREEN_GODWARS.getScaleXZ());
+		assertEquals(150, RetroNpcMapping.WOLFMAN_BLUE_GODWARS.getScaleY());
+		assertEquals(128, RetroNpcMapping.WOLFMAN_GREEN.getScaleXZ());
+		assertArrayEquals(new int[]{5188}, RetroNpcMapping.WEREWOLF_GUARD.getChatheadModelIds());
+
+		// By id alone: the name is shared by the agility course's werewolves and later quests'
+		assertNull(RetroNpcMapping.get(NpcID.WEREWOLF_TRAINER_1, "Agility Trainer"));
+		assertNull(RetroNpcMapping.get(9744, "Werewolf"));
+		assertNull(RetroNpcMapping.get(-1, "Werewolf"));
+
+		assertFalse(RetroNpcMapping.requiresInjectedGeometry(RetroNpcCategory.WEREWOLVES));
+		assertTrue(RetroNpcMapping.requiresInjectedGeometry(RetroNpcCategory.CANIFIS_CITIZENS));
+	}
+
+	private static short replacement(RetroNpcData data, short find)
+	{
+		short[] finds = data.getOriginalColors();
+		for (int i = 0; i < finds.length; i++)
+		{
+			if (finds[i] == find)
+			{
+				return data.getReplacementColors()[i];
+			}
+		}
+		throw new AssertionError("no pair for " + find);
+	}
+
 	@Test
 	public void testWolves()
 	{
@@ -3692,6 +3810,7 @@ public class RetroNpcCategoryTest
 		assertTrue("swapUnicorns must default to true", config.swapUnicorns());
 		assertTrue("swapTerrorbirds must default to true", config.swapTerrorbirds());
 		assertTrue("swapWolves must default to true", config.swapWolves());
+		assertEquals("werewolfMode must default to All", WerewolfMode.ALL, config.werewolfMode());
 
 		assertFalse("overrideInteractHighlight must default to false",
 			config.overrideInteractHighlight());

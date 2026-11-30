@@ -51,6 +51,9 @@ public class RetroAssetGeneratorTest
 	/** DOG_WALK through DOG_DEATH. */
 	private static final int[] DOG_SEQUENCES = {74, 75, 76, 77, 78};
 
+	private static final int WEREWOLF_MESH = 3557;
+	private static final int[] WEREWOLF_SEQUENCES = {1079, 1080, 1081, 1082, 1083};
+
 	/** TERRORBIRD_WALK through TERRORBIRD_DEATH. */
 	private static final int[] TERRORBIRD_SEQUENCES = {321, 322, 323, 324, 325};
 
@@ -520,6 +523,71 @@ public class RetroAssetGeneratorTest
 	public void testRetroAndLiveClipPathsAgreeOnTheWolves() throws Exception
 	{
 		assertClipPathsAgree(DOG_SEQUENCES);
+	}
+
+	/**
+	 * What the Werewolves category rests on. Live renumbered mesh 3557's vertex groups and moved its
+	 * clips to a rig of their own, so the paths cannot be compared op for op; the poses can.
+	 */
+	@Test
+	public void testLiveWerewolfClipsPoseTheMeshAsIn2005() throws Exception
+	{
+		File liveDir = RetroAssetGenerator.resolveLiveCacheDir();
+		assumeTrue("live cache not present", liveDir != null);
+		assumeTrue("2005 cache not present at " + RETRO_CACHE_DIR, RETRO_CACHE_DIR.exists());
+
+		RetroCacheReader retro = new RetroCacheReader(RETRO_CACHE_DIR);
+		assertTrue("could not open the 2005 cache", retro.init());
+
+		try (Store store = new Store(liveDir))
+		{
+			store.load();
+
+			RetroMesh retroMesh = RetroAssetGenerator.toMeshForTest(WEREWOLF_MESH,
+				RetroAssetGenerator.decodeRetroModel(retro, WEREWOLF_MESH));
+			RetroMesh liveMesh = RetroAssetGenerator.toMeshForTest(WEREWOLF_MESH,
+				loadLiveModel(store, WEREWOLF_MESH));
+			int count = retroMesh.getVerticesCount();
+			assertEquals("vertex count", count, liveMesh.getVerticesCount());
+			assertArrayEquals("rest x", retroMesh.getVerticesX(), liveMesh.getVerticesX(), 0f);
+			assertArrayEquals("rest y", retroMesh.getVerticesY(), liveMesh.getVerticesY(), 0f);
+			assertArrayEquals("rest z", retroMesh.getVerticesZ(), liveMesh.getVerticesZ(), 0f);
+
+			RetroFrameIndex frames = RetroFrameDecoder.decodeAll(retro);
+			Map<Integer, RetroSeqDefinition> sequences = RetroAssetGenerator.decodeRetroSequences(retro);
+			Map<Integer, RetroRig> rigs = new LinkedHashMap<>();
+			RetroSkinner skinner = new RetroSkinner();
+			float[][] was = new float[3][count];
+			float[][] now = new float[3][count];
+
+			for (int sequenceId : WEREWOLF_SEQUENCES)
+			{
+				RetroClip live = RetroAssetGenerator.buildClip(store, sequenceId, rigs);
+				RetroClip retroClip =
+					RetroAssetGenerator.buildRetroClip(store, sequenceId, frames, sequences, rigs);
+				assertNotNull("live clip " + sequenceId, live);
+				assertNotNull("2005 clip " + sequenceId, retroClip);
+				assertEquals("sequence " + sequenceId + " frame count",
+					live.getFrameCount(), retroClip.getFrameCount());
+
+				for (int frame = 0; frame < live.getFrameCount(); frame++)
+				{
+					String where = "sequence " + sequenceId + " frame " + frame;
+					assertTrue(where + " 2005 pose", skinner.pose(retroMesh, rigs.get(retroClip.getRigId()),
+						retroClip, frame, was[0], was[1], was[2]));
+					assertTrue(where + " live pose", skinner.pose(liveMesh, rigs.get(live.getRigId()),
+						live, frame, now[0], now[1], now[2]));
+					for (int axis = 0; axis < 3; axis++)
+					{
+						assertArrayEquals(where + " axis " + axis, was[axis], now[axis], 0f);
+					}
+				}
+			}
+		}
+		finally
+		{
+			retro.close();
+		}
 	}
 
 	private static void assertClipPathsAgree(int[] sequenceIds) throws Exception

@@ -231,6 +231,33 @@ public class RetroCacheTest
 		assertDefinition(nov.get(2697), RetroNpcMapping.JAIL_MUGGER);
 	}
 
+	private static final Object[][] CANIFIS_DEFINITIONS = {
+		{1024, RetroNpcMapping.CANIFIS_MAN_RED}, {1025, RetroNpcMapping.CANIFIS_MAN_BLUE},
+		{1026, RetroNpcMapping.CANIFIS_MAN_GREEN}, {1027, RetroNpcMapping.CANIFIS_WOMAN_PURPLE},
+		{1028, RetroNpcMapping.CANIFIS_WOMAN_YELLOW}, {1029, RetroNpcMapping.CANIFIS_WOMAN_RED},
+		{1030, RetroNpcMapping.WOLFMAN_RED}, {1031, RetroNpcMapping.WOLFMAN_BLUE},
+		{1032, RetroNpcMapping.WOLFMAN_GREEN}, {1033, RetroNpcMapping.WOLFWOMAN_PURPLE},
+		{1034, RetroNpcMapping.WOLFWOMAN_YELLOW}, {1035, RetroNpcMapping.WOLFWOMAN_RED},
+		{1665, RetroNpcMapping.WEREWOLF_GUARD}};
+
+	/** Canifis: Man and Woman 1024-1029, the Wolfman and Wolfwoman six ids on, and the trapdoor guard. */
+	@Test
+	public void testCanifisArchetypesAreTheir2005Definitions() throws Exception
+	{
+		assumeTrue("2005 cache not present at " + CACHE_DIR, CACHE_DIR.exists());
+		assumeTrue("Nov-2005 cache not present at " + NOV_CACHE_DIR, NOV_CACHE_DIR.exists());
+
+		Map<Integer, RetroNpcDefinition> feb = NpcMappingGenerator.decodeDefinitions(CACHE_DIR);
+		Map<Integer, RetroNpcDefinition> nov = NpcMappingGenerator.decodeDefinitions(NOV_CACHE_DIR);
+		for (Object[] row : CANIFIS_DEFINITIONS)
+		{
+			RetroNpcData data = (RetroNpcData) row[1];
+			assertDefinition(feb.get((int) row[0]), data);
+			assertDefinition(nov.get((int) row[0]), data);
+			assertChathead(feb, (int) row[0], data);
+		}
+	}
+
 	private static final Object[][] BARBARIAN_DEFINITIONS = {
 		{12, RetroNpcMapping.BARBARIAN}, {17, RetroNpcMapping.BARBARIAN_WOMAN}, {199, RetroNpcMapping.GUNTHOR},
 		{538, RetroNpcMapping.PEKSA}};
