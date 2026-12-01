@@ -643,6 +643,64 @@ public class RetroNpcMapping
 	public static final RetroNpcData BRUTAL_RED_DRAGON = brutalDragon(DRAGON_RED);
 	public static final RetroNpcData BRUTAL_BLACK_DRAGON = brutalDragon(BRUTAL_BLACK_SLOTS, BRUTAL_BLACK_COLORS);
 
+	// Frost dragons postdate the 2005 cache: the metal mesh in an Ice warrior's colours, with the
+	// live Frost dragon's own transparency on the body and head (4987 is the ground shadow)
+	private static final short[] FROST_ICE_WARRIOR_COLORS = {-29744, -29744, -29744};
+	private static final short[] FROST_ICE_QUEEN_GUARD_COLORS = {-22052, -23327, -26150};
+	private static final int FROST_TRANSPARENCY = 60;
+
+	private static RetroNpcData frostDragon(short[] colors)
+	{
+		return RetroNpcData.builder()
+			.category(RetroNpcCategory.FROST_DRAGONS)
+			.retroModelIds(new int[]{4986, 5022, 4987})
+			.idleAnimationId(AnimationID.DRAGON_READY)
+			.walkAnimationId(AnimationID.DRAGON_WALK)
+			.attackAnimationId(AnimationID.DRAGON_ATTACK)
+			.defendAnimationId(AnimationID.DRAGON_BLOCK)
+			// The live def's scale, as with mithril
+			.scaleXZ(110)
+			.scaleY(110)
+			.recolors(METAL_DRAGON_COLOR_SLOTS, colors)
+			.faceMaterial(RetroFaceMaterial.part(4986).transparency(FROST_TRANSPARENCY))
+			.faceMaterial(RetroFaceMaterial.part(5022).transparency(FROST_TRANSPARENCY))
+			.modernAttackAnims(DRAGON_MODERN_ATTACKS)
+			.modernDefendAnims(DRAGON_MODERN_DEFENDS)
+			.modernDeathAnims(DRAGON_MODERN_DEATHS)
+			.attackAnimationOverride(AnimationID.DRAGON_FIREBREATH_ALL_ATTACK, AnimationID.BRUT_DRAGON_CASTING)
+			.build();
+	}
+
+	public static final RetroNpcData FROST_DRAGON_VARIANT_1 = frostDragon(FROST_ICE_QUEEN_GUARD_COLORS);
+	public static final RetroNpcData FROST_DRAGON_VARIANT_2 = frostDragon(FROST_ICE_WARRIOR_COLORS);
+
+	// Lava dragons postdate the 2005 cache: the 2005 Black dragon, with the live dragon's lava
+	// texture under the wings (41 within their transform groups), on the claws (127 on the body)
+	// and on the horns (115 on the head)
+	private static final int LAVA_TEXTURE = 31;
+	private static final int[] DRAGON_WING_GROUPS = {64, 66, 67, 68, 69, 70, 71, 72};
+	private static final int DRAGON_HORN_GREY = 115;
+	private static final int DRAGON_WING_UNDERSIDE_GREY = 41;
+	private static final int DRAGON_CLAW_GREY = 127;
+
+	public static final RetroNpcData LAVA_DRAGON = RetroNpcData.builder()
+		.category(RetroNpcCategory.LAVA_DRAGONS)
+		.retroModelIds(new int[]{2853, 2854})
+		.idleAnimationId(AnimationID.DRAGON_READY)
+		.walkAnimationId(AnimationID.DRAGON_WALK)
+		.attackAnimationId(AnimationID.DRAGON_ATTACK)
+		.defendAnimationId(AnimationID.DRAGON_BLOCK)
+		.recolor(DRAGON_BODY_GREY, DRAGON_BLACK)
+		.faceMaterial(RetroFaceMaterial.part(2853).groups(DRAGON_WING_GROUPS).colors(DRAGON_WING_UNDERSIDE_GREY)
+			.texture(LAVA_TEXTURE))
+		.faceMaterial(RetroFaceMaterial.part(2853).colors(DRAGON_CLAW_GREY).texture(LAVA_TEXTURE))
+		.faceMaterial(RetroFaceMaterial.part(2854).colors(DRAGON_HORN_GREY).texture(LAVA_TEXTURE))
+		.modernAttackAnims(DRAGON_MODERN_ATTACKS)
+		.modernDefendAnims(DRAGON_MODERN_DEFENDS)
+		.modernDeathAnims(DRAGON_MODERN_DEATHS)
+		.attackAnimationOverride(AnimationID.DRAGON_FIREBREATH_ALL_ATTACK, AnimationID.BRUT_DRAGON_CASTING)
+		.build();
+
 	public static final RetroNpcData IMP_DEFAULT = RetroNpcData.builder()
 		.category(RetroNpcCategory.IMPS)
 		.retroModelIds(new int[]{2887})
@@ -3121,6 +3179,10 @@ public class RetroNpcMapping
 		NAME_MAPPINGS.put("brutal red dragon", BRUTAL_RED_DRAGON);
 		NAME_MAPPINGS.put("brutal black dragon", BRUTAL_BLACK_DRAGON);
 
+		// The look is chosen in get(...)
+		registerMapping(FROST_DRAGON_VARIANT_1, NpcID.FROST_DRAGON);
+		registerMapping(LAVA_DRAGON, NpcID.LAVA_DRAGON, NpcID.LAVA_DRAGON2, NpcID.LAVA_DRAGON3);
+
 		NAME_MAPPINGS.put("skeleton", SKELETON_UNARMED);
 		registerMapping(SKELETON_UNARMED,
 			NpcID.SKELETON_UNARMED, NpcID.SKELETON_UNARMED2, NpcID.SKELETON_UNARMED3,
@@ -4168,6 +4230,18 @@ public class RetroNpcMapping
 			return null;
 		}
 		return resolved;
+	}
+
+	/** As {@link #get(int, String, GoblinEra)}, with the Frost dragon in the look asked for. */
+	public static RetroNpcData get(int npcId, String npcName, GoblinEra era, FrostDragonLook frost)
+	{
+		RetroNpcData data = get(npcId, npcName, era);
+		if (data != null && data.getCategory() == RetroNpcCategory.FROST_DRAGONS
+			&& frost == FrostDragonLook.VARIANT_2)
+		{
+			return FROST_DRAGON_VARIANT_2;
+		}
+		return data;
 	}
 
 	private static RetroNpcData resolve(int npcId, String nameLower)

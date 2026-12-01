@@ -109,6 +109,8 @@ public class RetroModelCache
 
 	private GoblinEra goblinEra = GoblinEra.RETRO_2005;
 
+	private FrostDragonLook frostDragonLook = FrostDragonLook.VARIANT_1;
+
 	/**
 	 * Whether chickens are enlarged to match modern OSRS model/hitbox. Off draws them at the size
 	 * their 2005 definitions asked for - see {@link RetroNpcMapping#at2005Size}.
@@ -457,6 +459,9 @@ public class RetroModelCache
 			mesh = paintedOver(mesh, modelIds, faceStarts, paintedOver);
 		}
 
+		// Before lighting, which shades a textured face from grey rather than its colour
+		mesh = withMaterials(mesh, baseColors, modelIds, faceStarts, data.getFaceMaterials());
+
 		int faceCount = mesh.getFaceCount();
 		int[] colors1 = new int[faceCount];
 		int[] colors2 = new int[faceCount];
@@ -498,6 +503,132 @@ public class RetroModelCache
 				}
 			}
 		}
+	}
+
+	private static final short TEXTURED_FACE_COLOR = 127;
+
+	/** A copy with each material's texture and transparency on the faces it selects. */
+	static RetroMesh withMaterials(RetroMesh mesh, short[] baseColors, int[] modelIds, int[] faceStarts,
+		RetroFaceMaterial[] materials)
+	{
+		if (materials.length == 0)
+		{
+			return mesh;
+		}
+
+		// Null columns stay null unless a material fills them: null is the opaque, untextured path
+		byte[] transparencies = mesh.getFaceTransparencies();
+		short[] textures = mesh.getFaceTextures();
+		byte[] textureCoords = mesh.getTextureCoords();
+		short[] colors = mesh.getFaceColors();
+		boolean ownTransparencies = false;
+		boolean ownTextures = false;
+
+		int[] i1 = mesh.getFaceIndices1();
+		int[] i2 = mesh.getFaceIndices2();
+		int[] i3 = mesh.getFaceIndices3();
+
+		for (RetroFaceMaterial material : materials)
+		{
+			int part = indexOf(modelIds, material.getPartId());
+			if (part == -1)
+			{
+				log.debug("Face material part {} is not among parts {}", material.getPartId(),
+					Arrays.toString(modelIds));
+				continue;
+			}
+
+			boolean[] inGroups = null;
+			if (material.getGroups().length > 0)
+			{
+				inGroups = new boolean[mesh.getVerticesCount()];
+				for (int group : material.getGroups())
+				{
+					for (int vertex : mesh.getVertexGroup(group))
+					{
+						inGroups[vertex] = true;
+					}
+				}
+			}
+
+			for (int face = faceStarts[part]; face < faceStarts[part + 1]; face++)
+			{
+				if (!matches(material.getColors(), baseColors[face]))
+				{
+					continue;
+				}
+				if (inGroups != null && !(inGroups[i1[face]] && inGroups[i2[face]] && inGroups[i3[face]]))
+				{
+					continue;
+				}
+
+				if (material.getTexture() != RetroFaceMaterial.UNSET)
+				{
+					if (!ownTextures)
+					{
+						if (textures == null)
+						{
+							textures = new short[mesh.getFaceCount()];
+							Arrays.fill(textures, (short) -1);
+							if (textureCoords == null)
+							{
+								// No texture triangle: the renderer maps the image to the face itself
+								textureCoords = new byte[mesh.getFaceCount()];
+								Arrays.fill(textureCoords, (byte) -1);
+							}
+						}
+						else
+						{
+							textures = textures.clone();
+						}
+						colors = colors.clone();
+						ownTextures = true;
+					}
+					textures[face] = (short) material.getTexture();
+					// What the cache's own textured faces carry
+					colors[face] = TEXTURED_FACE_COLOR;
+				}
+				if (material.getTransparency() != RetroFaceMaterial.UNSET)
+				{
+					if (!ownTransparencies)
+					{
+						transparencies = transparencies == null
+							? new byte[mesh.getFaceCount()] : transparencies.clone();
+						ownTransparencies = true;
+					}
+					transparencies[face] = (byte) material.getTransparency();
+				}
+			}
+		}
+
+		if (!ownTextures && !ownTransparencies)
+		{
+			return mesh;
+		}
+
+		return new RetroMesh(mesh.getId(), mesh.getPriority(),
+			mesh.getVerticesX(), mesh.getVerticesY(), mesh.getVerticesZ(),
+			i1, i2, i3,
+			colors, mesh.getFaceRenderTypes(), transparencies,
+			mesh.getFaceRenderPriorities(), textures,
+			textureCoords, mesh.getTexIndices1(), mesh.getTexIndices2(),
+			mesh.getTexIndices3(), mesh.getVertexGroups());
+	}
+
+	private static boolean matches(short[] colors, short color)
+	{
+		if (colors.length == 0)
+		{
+			return true;
+		}
+		for (short candidate : colors)
+		{
+			if (candidate == color)
+			{
+				return true;
+			}
+		}
+		return false;
 	}
 
 	/** Where each part's faces begin in the merged mesh, which keeps them in part order. */
@@ -978,6 +1109,23 @@ public class RetroModelCache
 
 		// Goblin ids resolve to different rows per era, so built models and heads are stale
 		flushBuilt();
+	}
+
+	/**
+	 * Switches the Frost dragon's look. Client thread only.
+	 */
+	public void setFrostDragonLook(FrostDragonLook frostDragonLook)
+	{
+		if (this.frostDragonLook == frostDragonLook)
+		{
+			return;
+		}
+
+		this.frostDragonLook = frostDragonLook;
+		log.debug("Frost dragon look {}", frostDragonLook);
+
+		// The id resolves to a different row per look, so what was built for it is stale
+		flushBuiltModels();
 	}
 
 	/**

@@ -1049,7 +1049,7 @@ public class RetroNpcSwapperPlugin extends Plugin
 	/** The retro row for an NPC under the goblin era the config asks for. */
 	private RetroNpcData mappingFor(int npcId, String name)
 	{
-		return RetroNpcMapping.get(npcId, name, config.goblinEra());
+		return RetroNpcMapping.get(npcId, name, config.goblinEra(), config.frostDragons());
 	}
 
 	/**
@@ -1225,6 +1225,7 @@ public class RetroNpcSwapperPlugin extends Plugin
 		// startup, config change, world change, a landed bundle, and attach
 		modelCache.setUseInjectionPipeline(config.useInjectionPipeline());
 		modelCache.setGoblinEra(config.goblinEra());
+		modelCache.setFrostDragonLook(config.frostDragons());
 		modelCache.setIncreaseChickenSize(config.increaseChickenSize());
 		smoothing.setEnabled(config.smoothRetroAnimations());
 

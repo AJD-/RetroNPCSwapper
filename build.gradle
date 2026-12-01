@@ -82,6 +82,7 @@ tasks.register('generateNpcMappings', JavaExec) {
 //   ./gradlew dumpNpcDefinitions -Pnpc=1173
 //   ./gradlew dumpNpcDefinitions -Pnpc=chicken -PcacheDir=/path/to/LIVE
 //   ./gradlew dumpNpcDefinitions -Pnpc=Guard -Pmax=200
+//   ./gradlew dumpNpcDefinitions -Pnpc=2841 -Pfaces
 tasks.register('dumpNpcDefinitions', JavaExec) {
 	classpath = sourceSets.test.runtimeClasspath
 	mainClass = 'com.retronpcswapper.cache.ModernNpcDumper'
@@ -95,6 +96,9 @@ tasks.register('dumpNpcDefinitions', JavaExec) {
 	}
 	if (project.hasProperty('max')) {
 		systemProperty 'retronpcswapper.maxMatches', project.property('max')
+	}
+	if (project.hasProperty('faces')) {
+		systemProperty 'retronpcswapper.faces', 'true'
 	}
 }
 

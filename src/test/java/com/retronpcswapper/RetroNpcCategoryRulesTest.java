@@ -52,7 +52,7 @@ public class RetroNpcCategoryRulesTest
 		RetroNpcConfig::swapKalphites, RetroNpcConfig::swapRoundTable, RetroNpcConfig::swapVarrockNpcs,
 		RetroNpcConfig::swapFishingSpots, RetroNpcConfig::swapBarbarians, RetroNpcConfig::swapSheep,
 		RetroNpcConfig::swapUnicorns, RetroNpcConfig::swapMiscBirds, RetroNpcConfig::swapTerrorbirds,
-		RetroNpcConfig::swapWolves);
+		RetroNpcConfig::swapWolves, RetroNpcConfig::swapLavaDragons);
 
 	/** Every toggle stubbed on: a bare mock answers false, and a null era reads as not Modern. */
 	private static RetroNpcConfig allOn()
@@ -64,6 +64,7 @@ public class RetroNpcCategoryRulesTest
 		}
 		when(config.goblinEra()).thenReturn(GoblinEra.RETRO_2005);
 		when(config.werewolfMode()).thenReturn(WerewolfMode.ALL);
+		when(config.frostDragons()).thenReturn(FrostDragonLook.VARIANT_1);
 		return config;
 	}
 
@@ -133,6 +134,18 @@ public class RetroNpcCategoryRulesTest
 		assertOwns(RetroNpcConfig::swapFishingSpots, FISHING_SPOTS);
 		assertOwns(RetroNpcConfig::swapTerrorbirds, TERRORBIRDS);
 		assertOwns(RetroNpcConfig::swapWolves, WOLVES, DOGS);
+		assertOwns(RetroNpcConfig::swapLavaDragons, LAVA_DRAGONS);
+	}
+
+	@Test
+	public void testTheModernLookTurnsOffFrostDragonsAlone()
+	{
+		RetroNpcConfig config = allOn();
+		when(config.frostDragons()).thenReturn(FrostDragonLook.MODERN);
+		assertOnlyOff(config, FROST_DRAGONS);
+
+		when(config.frostDragons()).thenReturn(FrostDragonLook.VARIANT_2);
+		assertOnlyOff(config);
 	}
 
 	@Test
@@ -166,13 +179,13 @@ public class RetroNpcCategoryRulesTest
 			ADULT_DRAGONS, BABY_DRAGONS, LESSER_DEMONS, GREATER_DEMONS, BLACK_DEMONS, IMPS,
 			FIRE_GIANTS, ICE_GIANTS, MOSS_GIANTS, CYCLOPS, GUARDS, SKELETON_MAGES, COWS, SCORPIONS,
 			ELVES, KALPHITES, ROUND_TABLE, VARROCK, BARBARIANS, SHEEP, UNICORNS, CAVE_GOBLINS,
-			MISC_BIRD_DUCKS, CANIFIS_CITIZENS);
+			MISC_BIRD_DUCKS, CANIFIS_CITIZENS, FROST_DRAGONS, LAVA_DRAGONS);
 	}
 	private static final Set<RetroNpcCategory> BUNDLE_ONLY = EnumSet.of(
 		ADULT_DRAGONS, BABY_DRAGONS, LESSER_DEMONS, GREATER_DEMONS, BLACK_DEMONS, IMPS,
 		FIRE_GIANTS, ICE_GIANTS, MOSS_GIANTS, CYCLOPS, GUARDS, SKELETON_MAGES, COWS, SCORPIONS,
 		ELVES, KALPHITES, ROUND_TABLE, VARROCK, BARBARIANS, SHEEP, UNICORNS, CAVE_GOBLINS,
-		MISC_BIRD_DUCKS, CANIFIS_CITIZENS);
+		MISC_BIRD_DUCKS, CANIFIS_CITIZENS, FROST_DRAGONS, LAVA_DRAGONS);
 
 	@Test
 	public void testTheCategoriesOnlyTheBundleCanDraw()
@@ -206,7 +219,7 @@ public class RetroNpcCategoryRulesTest
 	{
 		Set<RetroNpcCategory> idOnly = EnumSet.of(GUARDS, ELVES, ROUND_TABLE, VARROCK, BARBARIANS, SHEEP,
 			UNICORNS, ANGRY_UNICORNS, CAVE_GOBLINS, MISC_BIRDS, MISC_BIRD_DUCKS, TERRORBIRDS, WOLVES, DOGS,
-			WEREWOLVES, CANIFIS_CITIZENS);
+			WEREWOLVES, CANIFIS_CITIZENS, FROST_DRAGONS, LAVA_DRAGONS);
 
 		for (RetroNpcCategory category : RetroNpcCategory.values())
 		{
