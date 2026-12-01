@@ -24,6 +24,7 @@ Each category can be toggled individually under **NPC Toggles** in the plugin co
 - **Misc Birds** — Entrana firebird, Desert Phoenix, gulls, seagulls, crows, jungle birds and the Hunter birds
 - **Terrorbirds**
 - **Wolves**
+- **Werewolves** — All (includes attackable Canifis citizens), Werewolf Only or Modern
 
 Also in **NPC Toggles**, gated behind *Use Converted 2005 Assets*:
 
@@ -45,6 +46,7 @@ Also in **NPC Toggles**, gated behind *Use Converted 2005 Assets*:
 - **Sheep**
 - **Unicorns** — unicorns, black unicorns and foals
 - **Misc Birds** — ducks and ducklings
+- **Werewolves** — under All, the citizens of Canifis in their 2005 human forms
 - **Chatheads** — Swaps chatheads for NPCs with dialogue. Follows each NPC's own toggle.
 
 Under **Scenery**:

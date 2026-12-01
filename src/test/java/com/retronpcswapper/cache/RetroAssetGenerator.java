@@ -341,6 +341,15 @@ public class RetroAssetGenerator
 			new int[]{808, 813, 819, 836, 1156,
 				393, 394, 395, 396, 397, 398, 399,
 				428, 429, 430, 431}),
+		// Canifis in human form, Feb-2005 human kit: definitions 1024-1026 Man and 1027-1029 Woman.
+		// 1078 is the transform they play as they turn
+		new Spec("Canifis citizens", Source.RETRO, Source.RETRO,
+			new int[]{217, 246, 292, 151, 176, 254, 181, 170, 267,
+				235, 248,
+				390, 456, 332, 353, 421, 358,
+				378, 471, 431,
+				393, 351, 356, 435, 414},
+			new int[]{808, 819, 836, 422, 424, 1078}),
 		// The large scorpion's 2005 mesh 2967 is gone from the live cache (0% vertex overlap). Its
 		// 2005 sequences 244-248 (frame file 44) have been overwritten as well
 		new Spec("Scorpions", Source.RETRO, Source.RETRO, new int[]{2967},
@@ -446,12 +455,14 @@ public class RetroAssetGenerator
 		// the Feb elves 1680 Islwyn (4011), 1202 Arianwyn (4012) and 1679 Eluned (4013), Elena (113),
 		// the Carnillean guard 887 (60), and the ghosts - 491 the plain Ghost (10), the Restless
 		// ghost (28, 78), the Gardener ghost (5179) and the Port Phasmatys townsfolk (5202-5205) -
-		// and Arthur's court, whose heads follow, then the Gypsy's 103 and the barbarians' 75 and 101.
+		// and Arthur's court, whose heads follow, then the Gypsy's 103 and the barbarians' 75 and 101,
+		// Canifis' 67, 115 and 131 with the 3483/3484 hair they add, and the werewolf guard's 5188.
 		// Drawn by the chathead overlay, posed by the human emotes from the same cache
 		new Spec("Chatheads", Source.RETRO, Source.RETRO,
 			new int[]{4011, 4012, 4013, 113, 60, 10, 28, 78, 5179, 5202, 5203, 5204, 5205,
 				46, 49, 81, 53, 84, 43, 56, 65, 83, 66, 80, 57, 52, 82, 44, 35, 59, 55, 85, 34,
-				103, 75, 101},
+				103, 75, 101,
+				67, 115, 131, 3483, 3484, 5188},
 			HUMAN_CHAT_EMOTES),
 		// The Lletya elves' heads. Nov re-authored the human rig, heads included, so these and their
 		// emotes sit in the Nov namespace beside the bodies. 41 is Gethin's chef's hat, the second

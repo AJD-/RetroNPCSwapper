@@ -82,6 +82,23 @@ public class RetroHeadTest
 	}
 
 	@Test
+	public void testAHumanRigHeadPlaysAHumanEmoteForAWerewolfOne()
+	{
+		RetroHead guard = head(0, RetroAssetBundle.empty());
+
+		// What the live trapdoor guard's dialogue asks for
+		assertEquals(AnimationID.CHATANG1, guard.emoteFor(AnimationID.WEREWOLF_UPDATE_ANGRY_CHATHEAD));
+		assertEquals(AnimationID.CHATNEU1, guard.emoteFor(AnimationID.LORE_WOLF_CHATHEAD_IDLE));
+		assertEquals(AnimationID.CHATSAD1, guard.emoteFor(AnimationID.LORE_WOLF_CHATHEAD_SAD));
+		assertEquals(AnimationID.CHATQUIZ1, guard.emoteFor(AnimationID.LORE_WOLF_CHATHEAD_QUIZZICAL));
+		assertEquals(AnimationID.CHATHAP1, guard.emoteFor(AnimationID.LORE_WOLF_CHATHEAD_HAPPY));
+
+		// A goblin head has no part in it
+		assertEquals(AnimationID.LORE_WOLF_CHATHEAD_IDLE,
+			head(GOBLIN, RetroAssetBundle.empty()).emoteFor(AnimationID.LORE_WOLF_CHATHEAD_IDLE));
+	}
+
+	@Test
 	public void testEveryHumanEmoteFindsAGoblinClipInTheBundle() throws Exception
 	{
 		RetroAssetBundle bundle;

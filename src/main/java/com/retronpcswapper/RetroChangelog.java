@@ -44,8 +44,7 @@ final class RetroChangelog
 			new Release("2.9.0", "Added 'era' dropdown for Goblins, Added Barbarians, and split Spider Toggles"),
 			new Release("2.9.1", "Added Sheep, Unicorns, Souls Bane NPC overrides, Cave Goblins, and Brutal Dragons"),
 			new Release("2.9.2", "Added Terrorbirds, Misc Birds, GPU (Experimental) plugin compatibility, and animation smoothing"),
-			new Release("2.9.3", "Added Wolves"),
-			new Release("2.9.4", "Added Frost Dragons and Lava Dragons")
+			new Release("2.9.3", "Added Wolves, Werewolves, Frost Dragons, and Lava Dragons, bugfix for KQ phase transition")
 	);
 
 	private final Release latest;

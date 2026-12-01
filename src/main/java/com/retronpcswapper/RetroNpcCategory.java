@@ -82,6 +82,9 @@ public enum RetroNpcCategory
 	WOLVES(RetroNpcConfig::swapWolves, Geometry.CACHE, Trait.ID_ONLY),
 	// Shares the Wolves toggle; the bundle binds the dog mesh as the death animation was off by one vertex
 	DOGS(RetroNpcConfig::swapWolves, Geometry.BUNDLE_PREFERRED, Trait.ID_ONLY),
+	WEREWOLVES(config -> config.werewolfMode() != WerewolfMode.MODERN, Geometry.CACHE, Trait.ID_ONLY),
+	// Shares the Werewolves dropdown; the human forms, under All alone
+	CANIFIS_CITIZENS(config -> config.werewolfMode() == WerewolfMode.ALL, Geometry.BUNDLE_ONLY, Trait.ID_ONLY),
 	FROST_DRAGONS(config -> config.frostDragons() != FrostDragonLook.MODERN, Geometry.BUNDLE_ONLY, Trait.ID_ONLY),
 	LAVA_DRAGONS(RetroNpcConfig::swapLavaDragons, Geometry.BUNDLE_ONLY, Trait.ID_ONLY);
 
