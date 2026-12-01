@@ -30,7 +30,11 @@ import java.util.HashMap;
 import java.util.Map;
 import lombok.extern.slf4j.Slf4j;
 import net.runelite.cache.IndexType;
+import net.runelite.cache.definitions.FrameDefinition;
+import net.runelite.cache.definitions.FramemapDefinition;
 import net.runelite.cache.definitions.ModelDefinition;
+import net.runelite.cache.definitions.loaders.FrameLoader;
+import net.runelite.cache.definitions.loaders.FramemapLoader;
 import net.runelite.cache.definitions.loaders.ModelLoader;
 import net.runelite.cache.fs.Archive;
 import net.runelite.cache.fs.FSFile;
@@ -153,6 +157,36 @@ public class Retro2006CacheReader
 	{
 		byte[] data = modelData(id);
 		return data == null ? null : new ModelLoader().load(id, data);
+	}
+
+	/**
+	 * One frame of a frame group on its framemap, null when either is absent. Frames and framemaps
+	 * are in the modern layout.
+	 */
+	FrameDefinition frame(int group, int file)
+	{
+		try
+		{
+			byte[] data = RetroAssetGenerator.loadFile(store, IndexType.ANIMATIONS, group, file);
+			if (data == null || data.length < 2)
+			{
+				return null;
+			}
+
+			int framemapId = ((data[0] & 0xFF) << 8) | (data[1] & 0xFF);
+			byte[] framemapData = RetroAssetGenerator.loadFile(store, IndexType.SKELETONS, framemapId, 0);
+			if (framemapData == null)
+			{
+				return null;
+			}
+
+			FramemapDefinition framemap = new FramemapLoader().load(framemapId, framemapData);
+			return new FrameLoader().load(framemap, file, data);
+		}
+		catch (IOException e)
+		{
+			throw new IllegalStateException("2006 frame " + group + "/" + file + " did not load", e);
+		}
 	}
 
 	/**

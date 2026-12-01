@@ -95,7 +95,8 @@ public interface RetroNpcConfig extends Config
 			+ "plugin owns rather than handing the client's own model to the renderer.<br><br>"
 			+ "This is what restores meshes and animation that no longer exist anywhere in the live "
 			+ "game cache. Turn it off and only Chickens, Goblins (not cave goblins), Skeletons, Zombies, Hill Giants, "
-			+ "Ghosts, Hellhounds, Giant Rats, Spiders, Bears, Terrorbirds, Wolves, Werewolves, Fishing Spots, and small Scorpions will swap to their retro assets. "
+			+ "Ghosts, Hellhounds, Giant Rats, Spiders, Bears, Mummies, Terrorbirds, Wolves, Werewolves, Fishing Spots, "
+			+ "and small Scorpions will swap to their retro assets. "
             + "Hill Giants will wear a Jogre head.</body></html>",
 		position = 1
 	)
@@ -502,22 +503,6 @@ public interface RetroNpcConfig extends Config
 	}
 
 	@ConfigItem(
-		keyName = "swapChatheads",
-		name = "Chatheads",
-		description = "<html><body style='width:170px'>Show a swapped NPC's 2004/2005 dialogue head in "
-			+ "place of its modern one, where its 2005 definition had one: Elves, Elena, the Knights "
-			+ "of the Round Table, Varrock NPCs, barbarians, Goblin Village goblins, cave goblins, guards, and "
-			+ "others.<br><br>Follows each NPC's own toggle, and needs <b>Use Converted 2005 Assets</b>, "
-			+ "which is on by default.</body></html>",
-		section = npcTogglesSection,
-		position = 29
-	)
-	default boolean swapChatheads()
-	{
-		return true;
-	}
-
-	@ConfigItem(
 		keyName = "frostDragons",
 		name = "Frost Dragons",
 		description = "<html><body style='width:170px'>Draw Frost dragons as a 2005 metal dragon made of "
@@ -543,6 +528,37 @@ public interface RetroNpcConfig extends Config
 		position = 30
 	)
 	default boolean swapLavaDragons()
+	{
+		return true;
+	}
+
+	@ConfigItem(
+			keyName = "swapMummies",
+			name = "Mummies",
+			description = "<html><body style='width:170px'>Swap the Desert Treasure, Icthlarin's Little Helper "
+					+ "and Pyramid Plunder mummies, burning mummies, mummy ashes and the Guardian mummy to their "
+					+ "2006 models and animations.<br><br>A mummy climbing out of its sarcophagus needs <b>Use "
+					+ "Converted 2005 Assets</b>, which is on by default.</body></html>",
+			section = npcTogglesSection,
+			position = 31
+	)
+	default boolean swapMummies()
+	{
+		return true;
+	}
+
+	@ConfigItem(
+			keyName = "swapChatheads",
+			name = "Chatheads",
+			description = "<html><body style='width:170px'>Show a swapped NPC's 2004/2005 dialogue head in "
+					+ "place of its modern one, where its 2005 definition had one: Elves, Elena, the Knights "
+					+ "of the Round Table, Varrock NPCs, barbarians, Goblin Village goblins, cave goblins, guards, and "
+					+ "others.<br><br>Follows each NPC's own toggle, and needs <b>Use Converted 2005 Assets</b>, "
+					+ "which is on by default.</body></html>",
+			section = npcTogglesSection,
+			position = 32
+	)
+	default boolean swapChatheads()
 	{
 		return true;
 	}

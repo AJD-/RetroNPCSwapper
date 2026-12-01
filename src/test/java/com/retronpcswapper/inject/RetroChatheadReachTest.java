@@ -40,6 +40,10 @@ public class RetroChatheadReachTest
 	private static final int SPARSE_HEAD_FLOOR = 30;
 	// The werewolf guard's head binds 13 of the human head's groups: 31-57%
 	private static final int WOLF_HEAD = 5188;
+	// The Guardian mummy's 2006 head binds only groups 10, 15, 20, 27 and 33 - the Nov rig's whole
+	// head on 15, as the Nov human heads have it - so most face ops land on nothing: 13-42%
+	private static final int MUMMY_HEAD = 16347;
+	private static final int MUMMY_HEAD_FLOOR = 10;
 	private static final int GOBLIN_FLOOR = 80;
 	// 2006 rigid accessories, only ever drawn on 142 (checked as merged heads): alone they reach 21-24%,
 	// so they skip the reach floor but keep the group and tear checks
@@ -57,6 +61,7 @@ public class RetroChatheadReachTest
 		{NOV, 4011}, {NOV, 4012}, {NOV, 4013}, {NOV, 8257, 41}, {NOV, 8258}, {NOV, 8259}, {NOV, 8260},
 		{NOV, 8261},
 		{NOV, 5798}, {NOV, 6954}, {NOV, 6955}, {NOV, 6956}, {NOV, 6957},
+		{NOV, 16347},
 		{GOBLIN, 142}, {GOBLIN, 144}, {GOBLIN, 145}, {GOBLIN, 15550}, {GOBLIN, 15551}, {GOBLIN, 15552},
 		{GOBLIN, 142, 15550}, {GOBLIN, 142, 15552}};
 
@@ -85,6 +90,7 @@ public class RetroChatheadReachTest
 			Set<Integer> meshGroups = groupsUsedBy(mesh);
 			int floor = head[0] == GOBLIN ? GOBLIN_FLOOR
 				: head[0] == 0 && (head[1] == SPARSE_HEAD || head[1] == WOLF_HEAD) ? SPARSE_HEAD_FLOOR
+				: head[0] == NOV && head[1] == MUMMY_HEAD ? MUMMY_HEAD_FLOOR
 				: HUMAN_FLOOR;
 
 			for (int emote : emotesFor(head))

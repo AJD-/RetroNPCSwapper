@@ -263,6 +263,35 @@ public class RetroAssetGeneratorTest
 		assertArrayEquals(new int[]{0, 0, 0, 1}, mapping);
 	}
 
+	/**
+	 * The 2006 mummy emerge, eight frames of three ticks, under a rework sequence of twenty frames of
+	 * six: it keeps its own half second, shows the pose due as each live frame starts, and ends on
+	 * its last pose instead of holding it for the two seconds left.
+	 */
+	@Test
+	public void testAnOrphanedClipPlaysOnceInRealTimeAndEnds()
+	{
+		int[] liveLengths = new int[20];
+		Arrays.fill(liveLengths, 6);
+		int[] sourceLengths = new int[8];
+		Arrays.fill(sourceLengths, 3);
+
+		assertArrayEquals(new int[]{0, 2, 4, 6, 7}, RetroAssetGenerator.playOnce(liveLengths, sourceLengths));
+	}
+
+	/** Frames of equal length map straight through, with no pose added or dropped. */
+	@Test
+	public void testAnOrphanedClipOfEqualPaceMapsStraightThrough()
+	{
+		int[] liveLengths = new int[20];
+		Arrays.fill(liveLengths, 6);
+		int[] sourceLengths = new int[8];
+		Arrays.fill(sourceLengths, 6);
+
+		assertArrayEquals(new int[]{0, 1, 2, 3, 4, 5, 6, 7},
+			RetroAssetGenerator.playOnce(liveLengths, sourceLengths));
+	}
+
 	@Test
 	public void testRetroAndLiveClipPathsAgreeOnTheSkeleton() throws Exception
 	{
