@@ -1399,11 +1399,11 @@ public class RetroNpcCategoryTest
 		Object[][] rows = {
 			{RetroNpcMapping.DARK_BEAST, new short[]{7062, 5392, 5392, 939}, 165,
 				new int[]{NpcID.MOURNING_DARK_BEAST, NpcID.KOUREND_DARK_BEAST}, "Dark beast"},
-			{RetroNpcMapping.CRYSTALLINE_DARK_BEAST, new short[]{31393, 32200, 29526, 29526}, 165,
+			{RetroNpcMapping.CRYSTALLINE_DARK_BEAST, new short[]{31393, 32200, 29526, 29526}, 185,
 				new int[]{NpcID.CRYSTAL_DARK_BEAST}, "Crystalline Dark Beast"},
-			{RetroNpcMapping.CORRUPTED_DARK_BEAST, new short[]{274, 712, 945, 945}, 165,
+			{RetroNpcMapping.CORRUPTED_DARK_BEAST, new short[]{274, 712, 945, 945}, 185,
 				new int[]{NpcID.CRYSTAL_DARK_BEAST_HM}, "Corrupted Dark Beast"},
-			{RetroNpcMapping.NIGHT_BEAST, new short[]{-22386, -32463, 31661, 31661}, 220,
+			{RetroNpcMapping.NIGHT_BEAST, new short[]{-22386, -32463, 31661, 31661}, 240,
 				new int[]{NpcID.SUPERIOR_DARK_BEAST, NpcID.DEADMAN_BREACH_SUPERIOR_DARK_BEAST,
 					NpcID.LEAGUE_SUPERIOR_DARK_BEAST}, "Night beast"}};
 
@@ -1446,6 +1446,11 @@ public class RetroNpcCategoryTest
 			}
 		}
 		assertEquals(7, registered);
+
+		// Mesh 2934 stands 145 tall; live models 26395, 38577 and 32933 stand 188, 210 and 272
+		assertEquals(188, 145 * RetroNpcMapping.DARK_BEAST.getScaleY() / 128, 2);
+		assertEquals(210, 145 * RetroNpcMapping.CRYSTALLINE_DARK_BEAST.getScaleY() / 128, 2);
+		assertEquals(272, 145 * RetroNpcMapping.NIGHT_BEAST.getScaleY() / 128, 2);
 
 		// Live moved the roles between ids: 2731 was the 2005 walk and is the modern attack
 		RetroNpcData beast = RetroNpcMapping.DARK_BEAST;

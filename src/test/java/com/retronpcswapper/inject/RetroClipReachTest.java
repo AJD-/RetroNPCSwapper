@@ -952,6 +952,31 @@ public class RetroClipReachTest
 		}
 	}
 
+	/** The shipped cave bug and Dark Beast deaths play every Nov-2005 frame once; the bug then holds. */
+	@Test
+	public void testTheCaveBugAndDarkBeastDeathsPlayOnce() throws Exception
+	{
+		RetroAssetBundle bundle = loadBundle();
+		RetroClip bug = bundle.getClip(NOV + 6082);
+		assertEquals(23, bug.getFrameCount());
+		for (int frame = 0; frame < 10; frame++)
+		{
+			assertFalse("frame " + frame + " repeats", sameFrame(bug, frame, frame + 1));
+		}
+		for (int frame = 11; frame < 23; frame++)
+		{
+			assertTrue("frame " + frame + " leaves the corpse", sameFrame(bug, frame, 10));
+		}
+
+		// Nine frames under the Temple guardian's nine, whose last already holds
+		RetroClip beast = bundle.getClip(NOV + 20);
+		assertEquals(9, beast.getFrameCount());
+		for (int frame = 0; frame < 8; frame++)
+		{
+			assertFalse("frame " + frame + " repeats", sameFrame(beast, frame, frame + 1));
+		}
+	}
+
 	/** The shipped chompy death: 14 Feb-2005 frames under 16 live ones, then the corpse. */
 	@Test
 	public void testTheChompyDeathPlaysOnceAndHolds() throws Exception

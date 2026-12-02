@@ -738,7 +738,7 @@ public class RetroNpcSwapperPlugin extends Plugin
 
 	/**
 	 * A live transform draws the modern form over the NPC as a spotanim: the werewolf over a
-	 * citizen and the phase transition for KQ.
+	 * citizen, the phase transition for KQ and the giant cave bug breaking apart.
 	 */
 	@Subscribe
 	public void onGraphicChanged(GraphicChanged event)
@@ -753,7 +753,8 @@ public class RetroNpcSwapperPlugin extends Plugin
 		boolean werewolves = werewolvesSwapped();
 		RetroNpcData data = mappingFor(npc.getId(), npc.getName());
 		boolean queen = data != null && data.getCategory() == RetroNpcCategory.KALPHITES && isSwapLive(data);
-		if (!werewolves && !queen)
+		boolean caveBug = data != null && data.getCategory() == RetroNpcCategory.CAVE_BUGS && isSwapLive(data);
+		if (!werewolves && !queen && !caveBug)
 		{
 			return;
 		}
@@ -762,7 +763,8 @@ public class RetroNpcSwapperPlugin extends Plugin
 		for (ActorSpotAnim spotAnim : actor.getSpotAnims())
 		{
 			if (werewolves && isWerewolfTransform(spotAnim.getId())
-				|| queen && isKalphiteQueenTransform(spotAnim.getId()))
+				|| queen && isKalphiteQueenTransform(spotAnim.getId())
+				|| caveBug && isCaveBugExplosion(spotAnim.getId()))
 			{
 				keys.add((int) spotAnim.getHash());
 			}
@@ -779,7 +781,8 @@ public class RetroNpcSwapperPlugin extends Plugin
 	{
 		int id = event.getGraphicsObject().getId();
 		if (isWerewolfTransform(id) && werewolvesSwapped()
-			|| isKalphiteQueenTransform(id) && categorySwapped(RetroNpcCategory.KALPHITES))
+			|| isKalphiteQueenTransform(id) && categorySwapped(RetroNpcCategory.KALPHITES)
+			|| isCaveBugExplosion(id) && categorySwapped(RetroNpcCategory.CAVE_BUGS))
 		{
 			event.getGraphicsObject().setFinished(true);
 		}
@@ -794,6 +797,11 @@ public class RetroNpcSwapperPlugin extends Plugin
 	static boolean isKalphiteQueenTransform(int spotanimId)
 	{
 		return spotanimId == SpotanimID.KALPHITE_UPDATE_FLYING_QUEEN_EMERGE_SPOTANIM;
+	}
+
+	static boolean isCaveBugExplosion(int spotanimId)
+	{
+		return spotanimId == SpotanimID.MOLANISK_GIANT_CAVE_BUG_EXPLODE_SPOTANIM;
 	}
 
 	private boolean werewolvesSwapped()

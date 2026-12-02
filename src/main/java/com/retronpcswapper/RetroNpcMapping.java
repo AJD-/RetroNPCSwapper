@@ -3023,13 +3023,12 @@ public class RetroNpcMapping
 	// Nov-2005 def 2783
 	public static final RetroNpcData DARK_BEAST = darkBeast(new short[]{7062, 5392, 5392, 939}, 165).build();
 
-	// No 2005 defs: def 2783 in the live colours
+	// No 2005 defs: def 2783 in the live colours, at the live models' heights
 	public static final RetroNpcData CRYSTALLINE_DARK_BEAST =
-		darkBeast(new short[]{31393, 32200, 29526, 29526}, 165).build();
-	public static final RetroNpcData CORRUPTED_DARK_BEAST = darkBeast(new short[]{274, 712, 945, 945}, 165).build();
-	// A third larger, as live
+		darkBeast(new short[]{31393, 32200, 29526, 29526}, 185).build();
+	public static final RetroNpcData CORRUPTED_DARK_BEAST = darkBeast(new short[]{274, 712, 945, 945}, 185).build();
 	public static final RetroNpcData NIGHT_BEAST =
-		darkBeast(new short[]{-22386, -32463, 31661, 31661}, 220).build();
+		darkBeast(new short[]{-22386, -32463, 31661, 31661}, 240).build();
 
 	// Def 98
 	public static final RetroNpcData DOG = canine(RetroNpcCategory.DOGS, 2935).build();
