@@ -1841,6 +1841,109 @@ public class RetroNpcMapping
 	public static final RetroNpcData DUCKLING = duck()
 		.recolors(DUCK_FIND, new short[]{5838, 5838, 5910}).scaleXZ(64).scaleY(64).build();
 
+	public static final Set<Integer> MUMMY_MODERN_ATTACKS = Set.of(
+		AnimationID.MUMMY_UPDATE_CIVILLIAN_ATTACK, AnimationID.MUMMY_UPDATE_SWORD_ATTACK);
+	public static final Set<Integer> MUMMY_MODERN_DEFENDS = Set.of(
+		AnimationID.MUMMY_UPDATE_CIVILLIAN_DEFEND, AnimationID.MUMMY_UPDATE_DEFEND);
+	public static final Set<Integer> MUMMY_MODERN_DEATHS = Set.of(AnimationID.MUMMY_UPDATE_DEATH);
+	// Live reworked 1930-1933 in place, so both sets are modern. The 2006 frames are bundle-only
+	public static final Set<Integer> MUMMY_MODERN_EMERGES = Set.of(
+		AnimationID.DESERTTREASURE_MUMMY_EMERGE, AnimationID.DESERTTREASURE_MUMMY_EMERGE_EAST,
+		AnimationID.DESERTTREASURE_MUMMY_EMERGE_SOUTH, AnimationID.DESERTTREASURE_MUMMY_EMERGE_WEST,
+		AnimationID.MUMMY_UPDATE_EMERGE_NORTH, AnimationID.MUMMY_UPDATE_EMERGE_SOUTH,
+		AnimationID.MUMMY_UPDATE_EMERGE_EAST, AnimationID.MUMMY_UPDATE_EMERGE_WEST);
+
+	private static final int MUMMY_FLAMES = 6283;
+	private static final short[] MUMMY_FIND = {10304, 7269, 10353, 0};
+	private static final short[] MUMMY_REPLACE = {6439, 6466, 4416, 7054};
+	private static final short[] MUMMY_FIND_7273 = {10304, 7269, 10353, 0, 7273};
+	private static final short[] MUMMY_REPLACE_7273 = {6439, 6466, 4416, 7054, 4416};
+	private static final short[] MUMMY_FIND_5231 = {10304, 7269, 10353, 0, 5231};
+	private static final short[] MUMMY_REPLACE_5231 = {6439, 6466, 4416, 7054, 5598};
+
+	/** A mummy standing and walking on one clip pair; an emerge it cannot play falls to the stance. */
+	private static RetroNpcData.Builder mummy(RetroNpcCategory category, int stance, int walk, int... parts)
+	{
+		return RetroNpcData.builder()
+			.category(category)
+			.retroModelIds(parts)
+			.idleAnimationId(stance)
+			.walkAnimationId(walk)
+			.attackAnimationId(AnimationID.DESERTTREASURE_MUMMY_ATTACK)
+			.defendAnimationId(AnimationID.DESERTTREASURE_MUMMY_BLOCK)
+			.deathAnimationId(AnimationID.DESERTTREASURE_MUMMY_DEATH)
+			.miscAnimationId(stance)
+			.modernAttackAnims(MUMMY_MODERN_ATTACKS)
+			.modernDefendAnims(MUMMY_MODERN_DEFENDS)
+			.modernDeathAnims(MUMMY_MODERN_DEATHS)
+			.modernMiscAnims(MUMMY_MODERN_EMERGES);
+	}
+
+	private static RetroNpcData.Builder plainMummy(int body)
+	{
+		return mummy(RetroNpcCategory.MUMMIES, AnimationID.DESERTTREASURE_MUMMY_READY,
+			AnimationID.DESERTTREASURE_MUMMY_WALK, body);
+	}
+
+	private static RetroNpcData.Builder burningMummy(int body)
+	{
+		return mummy(RetroNpcCategory.OTHER_MUMMIES, AnimationID.DESERTTREASURE_MUMMY_WALK_ON_FIRE,
+			AnimationID.DESERTTREASURE_MUMMY_WALK_ON_FIRE, body, MUMMY_FLAMES);
+	}
+
+	/** Dec-2006 definitions 1958 and 2015. */
+	public static final RetroNpcData MUMMY_1 = plainMummy(6277)
+		.recolors(MUMMY_FIND, MUMMY_REPLACE).build();
+	/** Dec-2006 definitions 1961 and 2016. */
+	public static final RetroNpcData MUMMY_2 = plainMummy(6278)
+		.recolors(MUMMY_FIND_7273, MUMMY_REPLACE_7273).build();
+	/** Dec-2006 definitions 1962 and 2017. Live rebound 6279's nine loose vertices and dropped nine faces. */
+	public static final RetroNpcData MUMMY_3 = plainMummy(6279)
+		.recolors(MUMMY_FIND_7273, MUMMY_REPLACE_7273).build();
+	/** Dec-2006 definitions 1963 and 2018. */
+	public static final RetroNpcData MUMMY_4 = plainMummy(6280)
+		.recolors(MUMMY_FIND_7273, MUMMY_REPLACE_7273).build();
+	/** Dec-2006 definitions 1964 and 2019. */
+	public static final RetroNpcData MUMMY_5 = plainMummy(6281)
+		.recolors(MUMMY_FIND_5231, MUMMY_REPLACE_5231).build();
+
+	/** Dec-2006 definition 1959. */
+	public static final RetroNpcData BURNING_MUMMY_1 = burningMummy(6277)
+		.recolors(MUMMY_FIND, MUMMY_REPLACE).build();
+	/** Dec-2006 definition 1965. */
+	public static final RetroNpcData BURNING_MUMMY_2 = burningMummy(6278)
+		.recolors(MUMMY_FIND_7273, MUMMY_REPLACE_7273).build();
+	/** Dec-2006 definition 1966. */
+	public static final RetroNpcData BURNING_MUMMY_3 = burningMummy(6279)
+		.recolors(MUMMY_FIND_7273, MUMMY_REPLACE_7273).build();
+	/** Dec-2006 definition 1967. */
+	public static final RetroNpcData BURNING_MUMMY_4 = burningMummy(6280)
+		.recolors(MUMMY_FIND_7273, MUMMY_REPLACE_7273).build();
+	/** Dec-2006 definition 1968. */
+	public static final RetroNpcData BURNING_MUMMY_5 = burningMummy(6281)
+		.recolors(MUMMY_FIND_5231, MUMMY_REPLACE_5231).build();
+
+	/** Dec-2006 definition 1960. */
+	public static final RetroNpcData MUMMY_ASHES = RetroNpcData.builder()
+		.category(RetroNpcCategory.OTHER_MUMMIES)
+		.retroModelIds(new int[]{6284})
+		.idleAnimationId(AnimationID.DESERTTREASURE_MUMMY_TURN_TO_ASH)
+		.walkAnimationId(AnimationID.DESERTTREASURE_MUMMY_TURN_TO_ASH)
+		.miscAnimationId(AnimationID.DESERTTREASURE_MUMMY_TURN_TO_ASH)
+		.modernMiscAnims(AnimationID.MUMMY_UPDATE_TURN_TO_ASH, AnimationID.MUMMY_UPDATE_ASH_BREAKUP)
+		.build();
+
+	/** Dec-2006 definitions 4476 and 4477. The head binds the Nov human head rig's groups. */
+	public static final RetroNpcData GUARDIAN_MUMMY = RetroNpcData.builder()
+		.category(RetroNpcCategory.OTHER_MUMMIES)
+		.retroModelIds(new int[]{16423})
+		.idleAnimationId(AnimationID.DESERTTREASURE_MUMMY_READY)
+		.walkAnimationId(AnimationID.DESERTTREASURE_MUMMY_WALK)
+		.scaleXZ(140).scaleY(138)
+		.chathead(16347)
+		.chatheadKeyBase(RetroAssetBundle.NOV_HUMAN_KEY_BASE)
+		.build();
+
 	/**
 	 * The 2005 body every giant and the cyclops is built on. Preserved in the live cache - 177
 	 * vertices in both, 355 faces against 347 - so the cache-backed path can still load it.
@@ -3628,6 +3731,20 @@ public class RetroNpcMapping
 		registerMapping(DUCK_FEMALE, NpcID.DUCK_FEMALE, NpcID.DUCK_FEMALE_NOOP);
 		registerMapping(DUCK_ON_LAND, NpcID.DUCK_UPDATE_ON_LAND_DUCK);
 		registerMapping(DUCKLING, NpcID.DUCKLING, NpcID.DUCK_UPDATE_DUCKLINGS);
+
+		// Mummies, paired with their Dec-2006 definitions by ordinal.
+		registerMapping(MUMMY_1, NpcID.DESERTTREASURE_MUMMY_1, NpcID.ICS_LITTLE_MUMMY_1, NpcID.NTK_MUMMY_1);
+		registerMapping(MUMMY_2, NpcID.DESERTTREASURE_MUMMY_2, NpcID.ICS_LITTLE_MUMMY_2, NpcID.NTK_MUMMY_2);
+		registerMapping(MUMMY_3, NpcID.DESERTTREASURE_MUMMY_3, NpcID.ICS_LITTLE_MUMMY_3, NpcID.NTK_MUMMY_3);
+		registerMapping(MUMMY_4, NpcID.DESERTTREASURE_MUMMY_4, NpcID.ICS_LITTLE_MUMMY_4, NpcID.NTK_MUMMY_4);
+		registerMapping(MUMMY_5, NpcID.DESERTTREASURE_MUMMY_5, NpcID.ICS_LITTLE_MUMMY_5, NpcID.NTK_MUMMY_5);
+		registerMapping(BURNING_MUMMY_1, NpcID.DESERTTREASURE_MUMMY_1_ON_FIRE);
+		registerMapping(BURNING_MUMMY_2, NpcID.DESERTTREASURE_MUMMY_2_ON_FIRE);
+		registerMapping(BURNING_MUMMY_3, NpcID.DESERTTREASURE_MUMMY_3_ON_FIRE);
+		registerMapping(BURNING_MUMMY_4, NpcID.DESERTTREASURE_MUMMY_4_ON_FIRE);
+		registerMapping(BURNING_MUMMY_5, NpcID.DESERTTREASURE_MUMMY_5_ON_FIRE);
+		registerMapping(MUMMY_ASHES, NpcID.MUMMY_TURN_TO_ASH, NpcID.MUMMY_F_TURN_TO_ASH);
+		registerMapping(GUARDIAN_MUMMY, NpcID.NTK_MUMMY_GUARDIAN, NpcID.NTK_MUMMY_GUARDIAN_DUMMY);
 
 		// The giant family. All five are the same 2005 body with a variant head, so they share the
 		// animations and differ only in their parts and their 2005 recolor pairs.

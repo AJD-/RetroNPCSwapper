@@ -845,9 +845,7 @@ public class RetroNpcSwapperPlugin extends Plugin
 			return;
 		}
 
-		int anim = npc.getAnimation();
-
-		if (anim == -1)
+		if (npc.getAnimation() == -1)
 		{
 			if (holdDeath(npc, data))
 			{
@@ -855,6 +853,21 @@ public class RetroNpcSwapperPlugin extends Plugin
 			}
 			// Animation finished - re-enforce retro pose animations (idle / walk)
 			applyRetroSwap(npc, data);
+			return;
+		}
+
+		swapActionAnimation(npc, data);
+	}
+
+	/**
+	 * Swaps the modern action animation an NPC is playing for its retro one. Also run when the swap
+	 * goes live, for an action already under way - a mummy spawns climbing out.
+	 */
+	private void swapActionAnimation(NPC npc, RetroNpcData data)
+	{
+		int anim = npc.getAnimation();
+		if (anim == -1)
+		{
 			return;
 		}
 
@@ -889,6 +902,12 @@ public class RetroNpcSwapperPlugin extends Plugin
 		}
 		else if (data.isMiscAnimation(anim))
 		{
+			if (modelCache.injectsClip(npc.getId(), anim, data.getIdleAnimationId()))
+			{
+				// The bundle holds retro frames under this modern id and draws them itself
+				return;
+			}
+
 			// An animation the NPC did not have in 2005 at all, so there is nothing to swap it for
 			// and it cannot be left alone either - it is keyed to the modern framemap, which does
 			// not fit the retro mesh. Standing still is what 2005 looked like.
@@ -1044,6 +1063,7 @@ public class RetroNpcSwapperPlugin extends Plugin
 
 		modelCache.setSubstituted(npc.getId());
 		applyRetroSwap(npc, data);
+		swapActionAnimation(npc, data);
 	}
 
 	/** The retro row for an NPC under the goblin era the config asks for. */

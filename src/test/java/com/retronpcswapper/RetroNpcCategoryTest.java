@@ -1877,6 +1877,143 @@ public class RetroNpcCategoryTest
 	}
 
 	@Test
+	public void testMummies()
+	{
+		short[] find = {10304, 7269, 10353, 0};
+		short[] replace = {6439, 6466, 4416, 7054};
+		short[] find7273 = {10304, 7269, 10353, 0, 7273};
+		short[] replace7273 = {6439, 6466, 4416, 7054, 4416};
+		short[] find5231 = {10304, 7269, 10353, 0, 5231};
+		short[] replace5231 = {6439, 6466, 4416, 7054, 5598};
+
+		// archetype, body, find, replace, plain live ids, burning archetype, burning live id
+		Object[][] rows = {
+			{RetroNpcMapping.MUMMY_1, 6277, find, replace,
+				new int[]{NpcID.DESERTTREASURE_MUMMY_1, NpcID.ICS_LITTLE_MUMMY_1, NpcID.NTK_MUMMY_1},
+				RetroNpcMapping.BURNING_MUMMY_1, NpcID.DESERTTREASURE_MUMMY_1_ON_FIRE},
+			{RetroNpcMapping.MUMMY_2, 6278, find7273, replace7273,
+				new int[]{NpcID.DESERTTREASURE_MUMMY_2, NpcID.ICS_LITTLE_MUMMY_2, NpcID.NTK_MUMMY_2},
+				RetroNpcMapping.BURNING_MUMMY_2, NpcID.DESERTTREASURE_MUMMY_2_ON_FIRE},
+			{RetroNpcMapping.MUMMY_3, 6279, find7273, replace7273,
+				new int[]{NpcID.DESERTTREASURE_MUMMY_3, NpcID.ICS_LITTLE_MUMMY_3, NpcID.NTK_MUMMY_3},
+				RetroNpcMapping.BURNING_MUMMY_3, NpcID.DESERTTREASURE_MUMMY_3_ON_FIRE},
+			{RetroNpcMapping.MUMMY_4, 6280, find7273, replace7273,
+				new int[]{NpcID.DESERTTREASURE_MUMMY_4, NpcID.ICS_LITTLE_MUMMY_4, NpcID.NTK_MUMMY_4},
+				RetroNpcMapping.BURNING_MUMMY_4, NpcID.DESERTTREASURE_MUMMY_4_ON_FIRE},
+			{RetroNpcMapping.MUMMY_5, 6281, find5231, replace5231,
+				new int[]{NpcID.DESERTTREASURE_MUMMY_5, NpcID.ICS_LITTLE_MUMMY_5, NpcID.NTK_MUMMY_5},
+				RetroNpcMapping.BURNING_MUMMY_5, NpcID.DESERTTREASURE_MUMMY_5_ON_FIRE}};
+
+		int[] emerges = {AnimationID.MUMMY_UPDATE_EMERGE_NORTH, AnimationID.MUMMY_UPDATE_EMERGE_SOUTH,
+			AnimationID.MUMMY_UPDATE_EMERGE_EAST, AnimationID.MUMMY_UPDATE_EMERGE_WEST,
+			AnimationID.DESERTTREASURE_MUMMY_EMERGE, AnimationID.DESERTTREASURE_MUMMY_EMERGE_EAST,
+			AnimationID.DESERTTREASURE_MUMMY_EMERGE_SOUTH, AnimationID.DESERTTREASURE_MUMMY_EMERGE_WEST};
+
+		for (Object[] row : rows)
+		{
+			RetroNpcData plain = (RetroNpcData) row[0];
+			RetroNpcData burning = (RetroNpcData) row[5];
+			int body = (int) row[1];
+
+			assertEquals(RetroNpcCategory.MUMMIES, plain.getCategory());
+			assertArrayEquals(new int[]{body}, plain.getRetroModelIds());
+			assertArrayEquals(new int[]{body}, plain.getInjectedModelIds());
+			assertEquals(AnimationID.DESERTTREASURE_MUMMY_READY, plain.getIdleAnimationId());
+			assertEquals(AnimationID.DESERTTREASURE_MUMMY_WALK, plain.getWalkAnimationId());
+
+			// The same mummy alight: its flames, and one clip standing or walking
+			assertEquals(RetroNpcCategory.OTHER_MUMMIES, burning.getCategory());
+			assertArrayEquals(new int[]{body, 6283}, burning.getRetroModelIds());
+			assertEquals(AnimationID.DESERTTREASURE_MUMMY_WALK_ON_FIRE, burning.getIdleAnimationId());
+			assertEquals(AnimationID.DESERTTREASURE_MUMMY_WALK_ON_FIRE, burning.getWalkAnimationId());
+
+			for (RetroNpcData data : new RetroNpcData[]{plain, burning})
+			{
+				assertArrayEquals((short[]) row[2], data.getOriginalColors());
+				assertArrayEquals((short[]) row[3], data.getReplacementColors());
+				assertEquals(128, data.getScaleXZ());
+				assertEquals(128, data.getScaleY());
+				assertFalse(data.hasChathead());
+
+				// Both the unarmed and the sword set of the rework
+				assertEquals(AnimationID.DESERTTREASURE_MUMMY_ATTACK,
+					data.getAttackAnimationFor(AnimationID.MUMMY_UPDATE_CIVILLIAN_ATTACK));
+				assertEquals(AnimationID.DESERTTREASURE_MUMMY_ATTACK,
+					data.getAttackAnimationFor(AnimationID.MUMMY_UPDATE_SWORD_ATTACK));
+				assertEquals(AnimationID.DESERTTREASURE_MUMMY_BLOCK, data.getDefendAnimationId());
+				assertTrue(data.isDefendAnimation(AnimationID.MUMMY_UPDATE_CIVILLIAN_DEFEND));
+				assertTrue(data.isDefendAnimation(AnimationID.MUMMY_UPDATE_DEFEND));
+				assertEquals(AnimationID.DESERTTREASURE_MUMMY_DEATH, data.getDeathAnimationId());
+				assertTrue(data.isDeathAnimation(AnimationID.MUMMY_UPDATE_DEATH));
+
+				// Live reworked 1930-1933 in place, so both emerge sets fall to the stance
+				assertEquals(data.getIdleAnimationId(), data.getMiscAnimationId());
+				for (int emerge : emerges)
+				{
+					assertTrue("emerge " + emerge, data.isMiscAnimation(emerge));
+				}
+
+				// The retro clips themselves are left to play
+				for (int retro : new int[]{AnimationID.DESERTTREASURE_MUMMY_WALK,
+					AnimationID.DESERTTREASURE_MUMMY_ATTACK, AnimationID.DESERTTREASURE_MUMMY_BLOCK,
+					AnimationID.DESERTTREASURE_MUMMY_READY, AnimationID.DESERTTREASURE_MUMMY_DEATH,
+					AnimationID.DESERTTREASURE_MUMMY_WALK_ON_FIRE, AnimationID.DESERTTREASURE_MUMMY_TURN_TO_ASH})
+				{
+					assertFalse(data.isAttackAnimation(retro));
+					assertFalse(data.isDefendAnimation(retro));
+					assertFalse(data.isDeathAnimation(retro));
+					assertFalse(data.isMiscAnimation(retro));
+				}
+			}
+
+			for (int id : (int[]) row[4])
+			{
+				assertSame("npc " + id, plain, RetroNpcMapping.get(id, "Mummy"));
+			}
+			assertSame(burning, RetroNpcMapping.get((int) row[6], "Mummy"));
+		}
+
+		RetroNpcData ashes = RetroNpcMapping.MUMMY_ASHES;
+		assertEquals(RetroNpcCategory.OTHER_MUMMIES, ashes.getCategory());
+		assertArrayEquals(new int[]{6284}, ashes.getRetroModelIds());
+		assertFalse(ashes.hasRecolors());
+		assertEquals(AnimationID.DESERTTREASURE_MUMMY_TURN_TO_ASH, ashes.getIdleAnimationId());
+		assertEquals(AnimationID.DESERTTREASURE_MUMMY_TURN_TO_ASH, ashes.getWalkAnimationId());
+		// The rework's stance, should it also be sent as an action, and its break-up
+		assertTrue(ashes.isMiscAnimation(AnimationID.MUMMY_UPDATE_TURN_TO_ASH));
+		assertTrue(ashes.isMiscAnimation(AnimationID.MUMMY_UPDATE_ASH_BREAKUP));
+		assertEquals(AnimationID.DESERTTREASURE_MUMMY_TURN_TO_ASH, ashes.getMiscAnimationId());
+		assertSame(ashes, RetroNpcMapping.get(NpcID.MUMMY_TURN_TO_ASH, "Mummy ashes"));
+		assertSame(ashes, RetroNpcMapping.get(NpcID.MUMMY_F_TURN_TO_ASH, "Mummy ashes"));
+
+		RetroNpcData guardian = RetroNpcMapping.GUARDIAN_MUMMY;
+		assertEquals(RetroNpcCategory.OTHER_MUMMIES, guardian.getCategory());
+		assertArrayEquals(new int[]{16423}, guardian.getRetroModelIds());
+		assertFalse(guardian.hasRecolors());
+		assertEquals(140, guardian.getScaleXZ());
+		assertEquals(138, guardian.getScaleY());
+		assertEquals(AnimationID.DESERTTREASURE_MUMMY_READY, guardian.getIdleAnimationId());
+		assertEquals(AnimationID.DESERTTREASURE_MUMMY_WALK, guardian.getWalkAnimationId());
+		assertArrayEquals(new int[]{16347}, guardian.getChatheadModelIds());
+		assertEquals(RetroAssetBundle.NOV_HUMAN_KEY_BASE, guardian.getChatheadKeyBase());
+		assertSame(guardian, RetroNpcMapping.get(NpcID.NTK_MUMMY_GUARDIAN, "Guardian mummy"));
+		assertSame(guardian, RetroNpcMapping.get(NpcID.NTK_MUMMY_GUARDIAN_DUMMY, "Annoyed guardian mummy"));
+
+		// The plain mummies are drawn from the bundle when it is there, for the emerge only it holds;
+		// the rest never are
+		assertFalse(RetroNpcMapping.requiresInjectedGeometry(RetroNpcCategory.MUMMIES));
+		assertTrue(RetroNpcMapping.usesInjectedGeometry(RetroNpcCategory.MUMMIES));
+		assertFalse(RetroNpcMapping.requiresInjectedGeometry(RetroNpcCategory.OTHER_MUMMIES));
+		assertFalse(RetroNpcMapping.usesInjectedGeometry(RetroNpcCategory.OTHER_MUMMIES));
+
+		// By registered id only, which is what keeps the Surprise Exam's desk mummy modern
+		assertNull(RetroNpcMapping.get(0, "Mummy"));
+		assertNull(RetroNpcMapping.get(0, "Mummy ashes"));
+		assertNull(RetroNpcMapping.get(0, "Guardian mummy"));
+		assertNull(RetroNpcMapping.get(NpcID.PATTERN_MUMMY_DESK, "Mummy"));
+	}
+
+	@Test
 	public void testTheAngryGoblinWearsIts2006ModelInBothEras()
 	{
 		// Dec-2006 defs 3648 and 3663
@@ -3787,6 +3924,7 @@ public class RetroNpcCategoryTest
 		assertTrue("swapSmallSpiders must default to true", config.swapSmallSpiders());
 		assertTrue("swapGiantSpiders must default to true", config.swapGiantSpiders());
 		assertTrue("swapBears must default to true", config.swapBears());
+		assertTrue("swapMummies must default to true", config.swapMummies());
 		assertTrue("swapFishingSpots must default to true", config.swapFishingSpots());
 
 		// The pipeline toggle carries the bundle-only categories, so its default decides whether

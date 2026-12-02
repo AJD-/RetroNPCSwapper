@@ -217,6 +217,23 @@ public class RetroClipReachTest
 		{NOV + 1784, NOV + 6935, NOV + 6939, NOV + 5784},
 		// The Thing, Dec-2006
 		{3568, 14084, 14085}, {3569, 14084, 14085}, {3570, 14084, 14085},
+		// The Dec-2006 mummies, a body at a time: their own clips, then the 2006 emerge under both
+		// sets of modern ids
+		{1925, 6277}, {1926, 6277}, {1927, 6277}, {1928, 6277}, {1929, 6277},
+		{5559, 6277}, {5560, 6277}, {5561, 6277}, {5562, 6277},
+		{1930, 6277}, {1931, 6277}, {1932, 6277}, {1933, 6277},
+		{1925, 6278}, {1926, 6278}, {1927, 6278}, {1928, 6278}, {1929, 6278},
+		{5559, 6278}, {5560, 6278}, {5561, 6278}, {5562, 6278},
+		{1930, 6278}, {1931, 6278}, {1932, 6278}, {1933, 6278},
+		{1925, 6279}, {1926, 6279}, {1927, 6279}, {1928, 6279}, {1929, 6279},
+		{5559, 6279}, {5560, 6279}, {5561, 6279}, {5562, 6279},
+		{1930, 6279}, {1931, 6279}, {1932, 6279}, {1933, 6279},
+		{1925, 6280}, {1926, 6280}, {1927, 6280}, {1928, 6280}, {1929, 6280},
+		{5559, 6280}, {5560, 6280}, {5561, 6280}, {5562, 6280},
+		{1930, 6280}, {1931, 6280}, {1932, 6280}, {1933, 6280},
+		{1925, 6281}, {1926, 6281}, {1927, 6281}, {1928, 6281}, {1929, 6281},
+		{5559, 6281}, {5560, 6281}, {5561, 6281}, {5562, 6281},
+		{1930, 6281}, {1931, 6281}, {1932, 6281}, {1933, 6281},
 		{58, 5237}, {59, 5237}, {60, 5237}, {61, 5237}, {62, 5237},
 		// The November 2005 dairy cow, body and stool, on the live chewing clip that is still its
 		// own (DairyCowFramesTest). It reaches 95%: the 90 ops that miss are the ones the live rig
@@ -841,6 +858,35 @@ public class RetroClipReachTest
 		for (int frame = 9; frame < 17; frame++)
 		{
 			assertTrue("frame " + frame + " leaves the corpse", sameFrame(death, frame, 8));
+		}
+	}
+
+	/**
+	 * The 2006 mummy emerge sits under the modern ids on the stance's own rig, five poses long, which
+	 * is what lets the plugin leave those ids playing on a bundle-drawn mummy. No other family has a
+	 * clip keyed under one of its modern-only animations.
+	 */
+	@Test
+	public void testOnlyTheMummyEmergeIsBundledUnderModernOnlyIds() throws Exception
+	{
+		RetroAssetBundle bundle = loadBundle();
+		RetroClip stance = bundle.getClip(RetroNpcMapping.MUMMY_1.getIdleAnimationId());
+		assertNotNull(stance);
+		for (int emerge : RetroNpcMapping.MUMMY_MODERN_EMERGES)
+		{
+			RetroClip clip = bundle.getClip(emerge);
+			assertNotNull("emerge " + emerge, clip);
+			assertEquals("emerge " + emerge, stance.getRigId(), clip.getRigId());
+			assertEquals("emerge " + emerge, 5, clip.getFrameCount());
+		}
+
+		Set<Integer> others = new HashSet<>(RetroNpcMapping.COW_MODERN_MISC);
+		others.addAll(RetroNpcMapping.HELLHOUND_MODERN_MISC);
+		others.addAll(RetroNpcMapping.SPIDER_MODERN_MISC);
+		others.addAll(RetroNpcMapping.BEAR_MODERN_MISC);
+		for (int misc : others)
+		{
+			assertNull("clip " + misc, bundle.getClip(misc));
 		}
 	}
 

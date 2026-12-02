@@ -174,6 +174,24 @@ public class RetroModelCache
 	}
 
 	/**
+	 * Whether this NPC id is drawn from the bundle, and the bundle has a clip for this animation on
+	 * the rig its stance uses. A clip keyed there for some other NPC is on another rig, and is not
+	 * one this NPC can play.
+	 */
+	public boolean injectsClip(int npcId, int animation, int stanceAnimation)
+	{
+		InjectedModel injectedModel = injectedModels.get(npcId);
+		if (injectedModel == null)
+		{
+			return false;
+		}
+
+		RetroClip clip = bundle.getClip(injectedModel.keyBase + animation);
+		RetroClip stance = bundle.getClip(injectedModel.keyBase + stanceAnimation);
+		return clip != null && stance != null && clip.getRigId() == stance.getRigId();
+	}
+
+	/**
 	 * Returns the cached retro model for an NPC id, or null if none has been built.
 	 * Safe to call from the render path.
 	 */

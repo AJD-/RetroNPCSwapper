@@ -86,7 +86,11 @@ public enum RetroNpcCategory
 	// Shares the Werewolves dropdown; the human forms, under All alone
 	CANIFIS_CITIZENS(config -> config.werewolfMode() == WerewolfMode.ALL, Geometry.BUNDLE_ONLY, Trait.ID_ONLY),
 	FROST_DRAGONS(config -> config.frostDragons() != FrostDragonLook.MODERN, Geometry.BUNDLE_ONLY, Trait.ID_ONLY),
-	LAVA_DRAGONS(RetroNpcConfig::swapLavaDragons, Geometry.BUNDLE_ONLY, Trait.ID_ONLY);
+	LAVA_DRAGONS(RetroNpcConfig::swapLavaDragons, Geometry.BUNDLE_ONLY, Trait.ID_ONLY),
+	// The plain mummies: only the bundle holds their 2006 emerge
+	MUMMIES(RetroNpcConfig::swapMummies, Geometry.BUNDLE_PREFERRED, Trait.ID_ONLY),
+	// Shares the Mummies toggle: on fire, ashes and the Guardian
+	OTHER_MUMMIES(RetroNpcConfig::swapMummies, Geometry.CACHE, Trait.ID_ONLY);
 
 	/** Where a category's 2005 geometry and clips come from. */
 	enum Geometry

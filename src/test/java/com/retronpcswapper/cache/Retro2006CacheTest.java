@@ -28,14 +28,19 @@ import com.retronpcswapper.GoblinEra;
 import com.retronpcswapper.RetroGoblinMapping2006;
 import com.retronpcswapper.RetroNpcData;
 import com.retronpcswapper.RetroNpcMapping;
+import com.retronpcswapper.inject.RetroClip;
+import com.retronpcswapper.inject.RetroRig;
 import java.io.File;
 import java.util.Arrays;
+import java.util.HashMap;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
+import net.runelite.api.gameval.AnimationID;
 import net.runelite.api.gameval.NpcID;
 import net.runelite.cache.IndexType;
 import net.runelite.cache.NpcManager;
+import net.runelite.cache.definitions.FrameDefinition;
 import net.runelite.cache.definitions.ModelDefinition;
 import net.runelite.cache.definitions.NpcDefinition;
 import net.runelite.cache.definitions.loaders.ModelLoader;
@@ -430,6 +435,149 @@ public class Retro2006CacheTest
 				assertIdenticalInLive(store, id);
 			}
 		}
+	}
+
+	/** The mummies live reworked, on meshes it still holds. */
+	@Test
+	public void testMummyDefinitions() throws Exception
+	{
+		Map<Integer, RetroNpcDefinition> defs = reader.npcDefinitions();
+		// def, row; 1958-1968 are Desert Treasure's, 2015-2019 Icthlarin's Little Helper's
+		Object[][] rows = {
+			{1958, RetroNpcMapping.MUMMY_1}, {2015, RetroNpcMapping.MUMMY_1},
+			{1961, RetroNpcMapping.MUMMY_2}, {2016, RetroNpcMapping.MUMMY_2},
+			{1962, RetroNpcMapping.MUMMY_3}, {2017, RetroNpcMapping.MUMMY_3},
+			{1963, RetroNpcMapping.MUMMY_4}, {2018, RetroNpcMapping.MUMMY_4},
+			{1964, RetroNpcMapping.MUMMY_5}, {2019, RetroNpcMapping.MUMMY_5},
+			{1959, RetroNpcMapping.BURNING_MUMMY_1}, {1965, RetroNpcMapping.BURNING_MUMMY_2},
+			{1966, RetroNpcMapping.BURNING_MUMMY_3}, {1967, RetroNpcMapping.BURNING_MUMMY_4},
+			{1968, RetroNpcMapping.BURNING_MUMMY_5}, {1960, RetroNpcMapping.MUMMY_ASHES},
+			{4476, RetroNpcMapping.GUARDIAN_MUMMY}, {4477, RetroNpcMapping.GUARDIAN_MUMMY}};
+		Set<Integer> meshes = new TreeSet<>();
+		for (Object[] row : rows)
+		{
+			RetroNpcDefinition def = defs.get((int) row[0]);
+			RetroNpcData data = (RetroNpcData) row[1];
+			String label = "def " + row[0];
+			assertTrue(label, def.getName().endsWith("Mummy"));
+			assertArrayEquals(label, data.getRetroModelIds(), def.getModels());
+			assertArrayEquals(label, data.getOriginalColors(), orEmpty(def.getOriginalColors()));
+			assertArrayEquals(label, data.getReplacementColors(), orEmpty(def.getReplacementColors()));
+			assertEquals(label, data.getIdleAnimationId(), def.getStanceAnimation());
+			assertEquals(label, data.getWalkAnimationId(), def.getWalkAnimation());
+			assertEquals(label, data.getScaleXZ(), def.getScaleXZ());
+			assertEquals(label, data.getScaleY(), def.getScaleY());
+			int[] head = def.getAdditionalModels();
+			assertArrayEquals(label, data.getChatheadModelIds(), head == null || head.length == 0 ? null : head);
+			for (int mesh : def.getModels())
+			{
+				meshes.add(mesh);
+			}
+		}
+		assertEquals(Set.of(6277, 6278, 6279, 6280, 6281, 6283, 6284, 16423), meshes);
+
+		// Loose on the no-bone group in 2006, which is what tears a face
+		ModelDefinition loose = reader.model(6279);
+		assertEquals(382, loose.faceCount);
+
+		File liveDir = RetroAssetGenerator.resolveLiveCacheDir();
+		assumeTrue("live cache not found", liveDir != null);
+		try (Store store = new Store(liveDir))
+		{
+			store.load();
+			for (int id : meshes)
+			{
+				if (id != 6279)
+				{
+					assertIdenticalInLive(store, id);
+				}
+			}
+
+			// Live rebound 6279's nine loose vertices, dropped nine faces and reordered the rest;
+			// no vertex moved
+			Archive archive = store.getIndex(IndexType.MODELS).getArchive(6279);
+			ModelDefinition live = new ModelLoader().load(6279, archive.decompress(store.getStorage().loadArchive(archive)));
+			assertEquals(373, live.faceCount);
+			assertArrayEquals(sortedPositions(loose), sortedPositions(live));
+		}
+	}
+
+	/** Every vertex position packed into a long, in sorted order. */
+	private static long[] sortedPositions(ModelDefinition model)
+	{
+		long[] positions = new long[model.vertexCount];
+		for (int v = 0; v < model.vertexCount; v++)
+		{
+			positions[v] = ((long) (model.vertexX[v] & 0xFFFF) << 32)
+				| ((long) (model.vertexY[v] & 0xFFFF) << 16)
+				| (model.vertexZ[v] & 0xFFFF);
+		}
+		Arrays.sort(positions);
+		return positions;
+	}
+
+	/**
+	 * Live reworked the emerge sequences 1930-1933 in place, but kept their 2006 frames in groups
+	 * no sequence names - which is where the bundle takes them from.
+	 */
+	@Test
+	public void testTheMummyEmergeFramesAreOrphanedInLive() throws Exception
+	{
+		// Dec-2006 group 582: sequence 1930's files, then east 1931, south 1932, west 1933
+		int[][] retroFiles = {
+			{18, 19, 20, 21, 22, 23, 24, 25}, {0, 26, 27, 28, 29, 30, 31, 32},
+			{33, 34, 35, 36, 37, 38, 39, 40}, {41, 42, 43, 44, 45, 46, 47, 48}};
+		int[] liveGroups = {7241, 7244, 7249, 7242};
+
+		File liveDir = RetroAssetGenerator.resolveLiveCacheDir();
+		assumeTrue("live cache not found", liveDir != null);
+		try (Store store = new Store(liveDir))
+		{
+			store.load();
+			Map<Integer, RetroRig> rigs = new HashMap<>();
+			for (int clip = 0; clip < liveGroups.length; clip++)
+			{
+				// A frame length that maps the eight frames straight through
+				RetroClip live = RetroAssetGenerator.buildOrphanClip(store,
+					AnimationID.MUMMY_UPDATE_EMERGE_NORTH, liveGroups[clip], 6, rigs);
+				assertNotNull("live group " + liveGroups[clip], live);
+				assertEquals(8, live.getFrameCount());
+				assertEquals(469, live.getRigId());
+
+				for (int frame = 0; frame < 8; frame++)
+				{
+					String where = "group " + liveGroups[clip] + " frame " + frame;
+					FrameDefinition retro = reader.frame(582, retroFiles[clip][frame]);
+					assertNotNull(where, retro);
+					assertEquals(where, 469, retro.framemap.id);
+					assertEquals(where, retro.indexFrameIds.length, live.getOpCount(frame));
+					for (int op = 0; op < retro.indexFrameIds.length; op++)
+					{
+						assertEquals(where, retro.indexFrameIds[op], live.getTransform(frame, op));
+						assertEquals(where, retro.translator_x[op], live.getDx(frame, op));
+						assertEquals(where, retro.translator_y[op], live.getDy(frame, op));
+						assertEquals(where, retro.translator_z[op], live.getDz(frame, op));
+					}
+				}
+			}
+
+			// And nothing plays them: the live sequences at both sets of ids are the rework's
+			for (int sequenceId : new int[]{
+				AnimationID.DESERTTREASURE_MUMMY_EMERGE, AnimationID.DESERTTREASURE_MUMMY_EMERGE_EAST,
+				AnimationID.DESERTTREASURE_MUMMY_EMERGE_SOUTH, AnimationID.DESERTTREASURE_MUMMY_EMERGE_WEST,
+				AnimationID.MUMMY_UPDATE_EMERGE_NORTH, AnimationID.MUMMY_UPDATE_EMERGE_SOUTH,
+				AnimationID.MUMMY_UPDATE_EMERGE_EAST, AnimationID.MUMMY_UPDATE_EMERGE_WEST})
+			{
+				RetroClip rework = RetroAssetGenerator.buildClip(store, sequenceId, rigs);
+				assertEquals("sequence " + sequenceId, 20, rework.getFrameCount());
+				assertEquals("sequence " + sequenceId, 1286, rework.getRigId());
+			}
+		}
+	}
+
+	private static short[] orEmpty(short[] colors)
+	{
+		return colors == null ? new short[0] : colors;
 	}
 
 	private void assertIdenticalInLive(Store store, int id) throws Exception
