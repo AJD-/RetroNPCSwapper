@@ -99,7 +99,7 @@ public class RetroClipReachTest
 			386, 387, 388, 389, 390, 391, 392,
 			393, 394, 395, 396, 397, 398, 399,
 			400, 401, 402, 403, 404,
-			422, 423, 424, 711,
+			422, 423, 424, 711, 1078,
 			813, 425, 426, 428, 429, 430, 431, 435, 436, 437, 438, 439, 440})
 		{
 			CLIP_FLOORS.put(humanClip, 60);
@@ -172,6 +172,14 @@ public class RetroClipReachTest
 		{252, 3786, 3784, 3787}, {253, 3786, 3784, 3787},
 		// The Feb-2005 unicorn
 		{288, 2933}, {289, 2933}, {290, 2933}, {291, 2933}, {292, 2933},
+		// The dog family, and the house guard dog with its collar
+		{74, 2935}, {75, 2935}, {76, 2935}, {77, 2935}, {78, 2935},
+		{74, 2936}, {75, 2936}, {76, 2936}, {77, 2936}, {78, 2936},
+		{74, 4397}, {75, 4397}, {76, 4397}, {77, 4397}, {78, 4397},
+		{74, 4983}, {75, 4983}, {76, 4983}, {77, 4983}, {78, 4983},
+		{74, 4984}, {75, 4984}, {76, 4984}, {77, 4984}, {78, 4984},
+		{74, 6503}, {75, 6503}, {76, 6503}, {77, 6503}, {78, 6503},
+		{74, 2936, 14106}, {75, 2936, 14106}, {76, 2936, 14106}, {77, 2936, 14106}, {78, 2936, 14106},
 		// The Lost Tribe cave goblins, Nov-2005, a kit at a time
 		// cave goblin
 		{NOV + 1783, NOV + 5781, NOV + 5782, NOV + 5783, NOV + 5784},
@@ -209,6 +217,23 @@ public class RetroClipReachTest
 		{NOV + 1784, NOV + 6935, NOV + 6939, NOV + 5784},
 		// The Thing, Dec-2006
 		{3568, 14084, 14085}, {3569, 14084, 14085}, {3570, 14084, 14085},
+		// The Dec-2006 mummies, a body at a time: their own clips, then the 2006 emerge under both
+		// sets of modern ids
+		{1925, 6277}, {1926, 6277}, {1927, 6277}, {1928, 6277}, {1929, 6277},
+		{5559, 6277}, {5560, 6277}, {5561, 6277}, {5562, 6277},
+		{1930, 6277}, {1931, 6277}, {1932, 6277}, {1933, 6277},
+		{1925, 6278}, {1926, 6278}, {1927, 6278}, {1928, 6278}, {1929, 6278},
+		{5559, 6278}, {5560, 6278}, {5561, 6278}, {5562, 6278},
+		{1930, 6278}, {1931, 6278}, {1932, 6278}, {1933, 6278},
+		{1925, 6279}, {1926, 6279}, {1927, 6279}, {1928, 6279}, {1929, 6279},
+		{5559, 6279}, {5560, 6279}, {5561, 6279}, {5562, 6279},
+		{1930, 6279}, {1931, 6279}, {1932, 6279}, {1933, 6279},
+		{1925, 6280}, {1926, 6280}, {1927, 6280}, {1928, 6280}, {1929, 6280},
+		{5559, 6280}, {5560, 6280}, {5561, 6280}, {5562, 6280},
+		{1930, 6280}, {1931, 6280}, {1932, 6280}, {1933, 6280},
+		{1925, 6281}, {1926, 6281}, {1927, 6281}, {1928, 6281}, {1929, 6281},
+		{5559, 6281}, {5560, 6281}, {5561, 6281}, {5562, 6281},
+		{1930, 6281}, {1931, 6281}, {1932, 6281}, {1933, 6281},
 		{58, 5237}, {59, 5237}, {60, 5237}, {61, 5237}, {62, 5237},
 		// The November 2005 dairy cow, body and stool, on the live chewing clip that is still its
 		// own (DairyCowFramesTest). It reaches 95%: the 90 ops that miss are the ones the live rig
@@ -217,6 +242,8 @@ public class RetroClipReachTest
 		// The large scorpion, keyed by the modern SCORPION_UPDATE sequences its 2005 frames
 		// (244-248) were bundled under
 		{6252, 2967}, {6253, 2967}, {6254, 2967}, {6255, 2967}, {6256, 2967},
+		// The Feb-2005 duck, keyed by the modern ids its seqs 7-9 were bundled under
+		{6819, 2847}, {3467, 2847}, {1014, 2847}, {3468, 2847},
 		// The Kalphites, keyed by the modern KALPHITE_UPDATE sequences their 2005 frames fill. The
 		// ground family rides 2005 rig 100282 at 100% on the soldier, guardian and crawling queen.
 		// The worker lands at 88-92% - its smaller body has no slice for a few of the rig's ops,
@@ -412,6 +439,43 @@ public class RetroClipReachTest
 		{819, 219, 252, 299, 173, 176, 274, 244, 185},
 		{808, 219, 252, 315, 173, 176, 274, 244, 185},
 		{819, 219, 252, 315, 173, 176, 274, 244, 185},
+		// Canifis in human form, Feb-2005 definitions 1024-1029, with the transform 1078
+		{808, 217, 246, 292, 151, 176, 254, 181},
+		{819, 217, 246, 292, 151, 176, 254, 181},
+		{836, 217, 246, 292, 151, 176, 254, 181},
+		{422, 217, 246, 292, 151, 176, 254, 181},
+		{424, 217, 246, 292, 151, 176, 254, 181},
+		{1078, 217, 246, 292, 151, 176, 254, 181},
+		{808, 217, 246, 292, 170, 176, 267, 181},
+		{819, 217, 246, 292, 170, 176, 267, 181},
+		{836, 217, 246, 292, 170, 176, 267, 181},
+		{422, 217, 246, 292, 170, 176, 267, 181},
+		{424, 217, 246, 292, 170, 176, 267, 181},
+		{1078, 217, 246, 292, 170, 176, 267, 181},
+		{808, 235, 248, 292, 151, 176, 254, 181},
+		{819, 235, 248, 292, 151, 176, 254, 181},
+		{836, 235, 248, 292, 151, 176, 254, 181},
+		{422, 235, 248, 292, 151, 176, 254, 181},
+		{424, 235, 248, 292, 151, 176, 254, 181},
+		{1078, 235, 248, 292, 151, 176, 254, 181},
+		{808, 390, 456, 332, 353, 421, 358},
+		{819, 390, 456, 332, 353, 421, 358},
+		{836, 390, 456, 332, 353, 421, 358},
+		{422, 390, 456, 332, 353, 421, 358},
+		{424, 390, 456, 332, 353, 421, 358},
+		{1078, 390, 456, 332, 353, 421, 358},
+		{808, 378, 471, 332, 353, 431, 358},
+		{819, 378, 471, 332, 353, 431, 358},
+		{836, 378, 471, 332, 353, 431, 358},
+		{422, 378, 471, 332, 353, 431, 358},
+		{424, 378, 471, 332, 353, 431, 358},
+		{1078, 378, 471, 332, 353, 431, 358},
+		{808, 393, 456, 351, 356, 435, 414},
+		{819, 393, 456, 351, 356, 435, 414},
+		{836, 393, 456, 351, 356, 435, 414},
+		{422, 393, 456, 351, 356, 435, 414},
+		{424, 393, 456, 351, 356, 435, 414},
+		{1078, 393, 456, 351, 356, 435, 414},
 		// The jail mugger, Nov-2005 definition 2697, in the angry stance only that build has
 		{NOV + 2701, NOV + 230, NOV + 243, NOV + 246, NOV + 310, NOV + 167, NOV + 176, NOV + 275, NOV + 185},
 		{NOV + 819, NOV + 230, NOV + 243, NOV + 246, NOV + 310, NOV + 167, NOV + 176, NOV + 275, NOV + 185},
@@ -824,6 +888,35 @@ public class RetroClipReachTest
 		for (int frame = 9; frame < 17; frame++)
 		{
 			assertTrue("frame " + frame + " leaves the corpse", sameFrame(death, frame, 8));
+		}
+	}
+
+	/**
+	 * The 2006 mummy emerge sits under the modern ids on the stance's own rig, five poses long, which
+	 * is what lets the plugin leave those ids playing on a bundle-drawn mummy. No other family has a
+	 * clip keyed under one of its modern-only animations.
+	 */
+	@Test
+	public void testOnlyTheMummyEmergeIsBundledUnderModernOnlyIds() throws Exception
+	{
+		RetroAssetBundle bundle = loadBundle();
+		RetroClip stance = bundle.getClip(RetroNpcMapping.MUMMY_1.getIdleAnimationId());
+		assertNotNull(stance);
+		for (int emerge : RetroNpcMapping.MUMMY_MODERN_EMERGES)
+		{
+			RetroClip clip = bundle.getClip(emerge);
+			assertNotNull("emerge " + emerge, clip);
+			assertEquals("emerge " + emerge, stance.getRigId(), clip.getRigId());
+			assertEquals("emerge " + emerge, 5, clip.getFrameCount());
+		}
+
+		Set<Integer> others = new HashSet<>(RetroNpcMapping.COW_MODERN_MISC);
+		others.addAll(RetroNpcMapping.HELLHOUND_MODERN_MISC);
+		others.addAll(RetroNpcMapping.SPIDER_MODERN_MISC);
+		others.addAll(RetroNpcMapping.BEAR_MODERN_MISC);
+		for (int misc : others)
+		{
+			assertNull("clip " + misc, bundle.getClip(misc));
 		}
 	}
 

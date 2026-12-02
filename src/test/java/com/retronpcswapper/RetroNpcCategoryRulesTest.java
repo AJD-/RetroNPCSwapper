@@ -51,7 +51,9 @@ public class RetroNpcCategoryRulesTest
 		RetroNpcConfig::swapSmallSpiders, RetroNpcConfig::swapElves, RetroNpcConfig::swapBears,
 		RetroNpcConfig::swapKalphites, RetroNpcConfig::swapRoundTable, RetroNpcConfig::swapVarrockNpcs,
 		RetroNpcConfig::swapFishingSpots, RetroNpcConfig::swapBarbarians, RetroNpcConfig::swapSheep,
-		RetroNpcConfig::swapUnicorns, RetroNpcConfig::swapChompyBirds);
+		RetroNpcConfig::swapUnicorns, RetroNpcConfig::swapMiscBirds, RetroNpcConfig::swapTerrorbirds,
+		RetroNpcConfig::swapWolves, RetroNpcConfig::swapLavaDragons, RetroNpcConfig::swapUnicorns,
+		RetroNpcConfig::swapMummies, RetroNpcConfig::swapChompyBirds);
 
 	/** Every toggle stubbed on: a bare mock answers false, and a null era reads as not Modern. */
 	private static RetroNpcConfig allOn()
@@ -62,6 +64,8 @@ public class RetroNpcCategoryRulesTest
 			when(toggle.apply(config)).thenReturn(true);
 		}
 		when(config.goblinEra()).thenReturn(GoblinEra.RETRO_2005);
+		when(config.werewolfMode()).thenReturn(WerewolfMode.ALL);
+		when(config.frostDragons()).thenReturn(FrostDragonLook.VARIANT_1);
 		return config;
 	}
 
@@ -128,7 +132,23 @@ public class RetroNpcCategoryRulesTest
 		assertOwns(RetroNpcConfig::swapSheep, SHEEP);
 		assertOwns(RetroNpcConfig::swapUnicorns, UNICORNS, ANGRY_UNICORNS);
 		assertOwns(RetroNpcConfig::swapChompyBirds, CHOMPY_BIRDS);
+		assertOwns(RetroNpcConfig::swapMiscBirds, MISC_BIRDS, MISC_BIRD_DUCKS);
+		assertOwns(RetroNpcConfig::swapMummies, MUMMIES, OTHER_MUMMIES);
 		assertOwns(RetroNpcConfig::swapFishingSpots, FISHING_SPOTS);
+		assertOwns(RetroNpcConfig::swapTerrorbirds, TERRORBIRDS);
+		assertOwns(RetroNpcConfig::swapWolves, WOLVES, DOGS);
+		assertOwns(RetroNpcConfig::swapLavaDragons, LAVA_DRAGONS);
+	}
+
+	@Test
+	public void testTheModernLookTurnsOffFrostDragonsAlone()
+	{
+		RetroNpcConfig config = allOn();
+		when(config.frostDragons()).thenReturn(FrostDragonLook.MODERN);
+		assertOnlyOff(config, FROST_DRAGONS);
+
+		when(config.frostDragons()).thenReturn(FrostDragonLook.VARIANT_2);
+		assertOnlyOff(config);
 	}
 
 	@Test
@@ -143,23 +163,40 @@ public class RetroNpcCategoryRulesTest
 	}
 
 	@Test
+	public void testTheWerewolfModeChoosesWolvesCitizensOrNeither()
+	{
+		RetroNpcConfig config = allOn();
+		assertOnlyOff(config);
+
+		when(config.werewolfMode()).thenReturn(WerewolfMode.WEREWOLF_ONLY);
+		assertOnlyOff(config, CANIFIS_CITIZENS);
+
+		when(config.werewolfMode()).thenReturn(WerewolfMode.MODERN);
+		assertOnlyOff(config, WEREWOLVES, CANIFIS_CITIZENS);
+	}
+
+	@Test
 	public void testConvertedAssetsOffTurnsOffTheBundleOnlyCategories()
 	{
 		assertOwns(RetroNpcConfig::useInjectionPipeline,
 			ADULT_DRAGONS, BABY_DRAGONS, LESSER_DEMONS, GREATER_DEMONS, BLACK_DEMONS, IMPS,
 			FIRE_GIANTS, ICE_GIANTS, MOSS_GIANTS, CYCLOPS, GUARDS, SKELETON_MAGES, COWS, SCORPIONS,
-			ELVES, KALPHITES, ROUND_TABLE, VARROCK, BARBARIANS, SHEEP, UNICORNS, CAVE_GOBLINS, CHOMPY_BIRDS);
+			ELVES, KALPHITES, ROUND_TABLE, VARROCK, BARBARIANS, SHEEP, UNICORNS, CAVE_GOBLINS,
+			MISC_BIRD_DUCKS, CANIFIS_CITIZENS, FROST_DRAGONS, LAVA_DRAGONS, CHOMPY_BIRDS);
 	}
 	private static final Set<RetroNpcCategory> BUNDLE_ONLY = EnumSet.of(
 		ADULT_DRAGONS, BABY_DRAGONS, LESSER_DEMONS, GREATER_DEMONS, BLACK_DEMONS, IMPS,
 		FIRE_GIANTS, ICE_GIANTS, MOSS_GIANTS, CYCLOPS, GUARDS, SKELETON_MAGES, COWS, SCORPIONS,
-		ELVES, KALPHITES, ROUND_TABLE, VARROCK, BARBARIANS, SHEEP, UNICORNS, CAVE_GOBLINS, CHOMPY_BIRDS);
+		ELVES, KALPHITES, ROUND_TABLE, VARROCK, BARBARIANS, SHEEP, UNICORNS, CAVE_GOBLINS,
+		MISC_BIRD_DUCKS, CANIFIS_CITIZENS, FROST_DRAGONS, LAVA_DRAGONS, CHOMPY_BIRDS);
 
 	@Test
 	public void testTheCategoriesOnlyTheBundleCanDraw()
 	{
 		Set<RetroNpcCategory> bundlePreferred = EnumSet.copyOf(BUNDLE_ONLY);
 		bundlePreferred.add(HILL_GIANTS);
+		bundlePreferred.add(MUMMIES);
+		bundlePreferred.add(DOGS);
 
 		for (RetroNpcCategory category : RetroNpcCategory.values())
 		{
@@ -185,7 +222,8 @@ public class RetroNpcCategoryRulesTest
 	public void testTheCategoriesMatchedByIdAlone()
 	{
 		Set<RetroNpcCategory> idOnly = EnumSet.of(GUARDS, ELVES, ROUND_TABLE, VARROCK, BARBARIANS, SHEEP,
-			UNICORNS, ANGRY_UNICORNS, CAVE_GOBLINS, CHOMPY_BIRDS);
+			UNICORNS, ANGRY_UNICORNS, CAVE_GOBLINS, MISC_BIRDS, MISC_BIRD_DUCKS, TERRORBIRDS, WOLVES, DOGS,
+			WEREWOLVES, CANIFIS_CITIZENS, FROST_DRAGONS, LAVA_DRAGONS, MUMMIES, OTHER_MUMMIES, CHOMPY_BIRDS);
 
 		for (RetroNpcCategory category : RetroNpcCategory.values())
 		{

@@ -409,6 +409,57 @@ public class RetroNpcMapping
 		AnimationID.BEAR_REWORK_READY_GRIZZLY, AnimationID.BEAR_REWORK_READY_CUB_GRIZZLY
 	);
 
+	// Every modern terrorbird clip is on framemap 1533, which none of the retro rigs fit
+	public static final Set<Integer> TERRORBIRD_MODERN_ATTACKS = Set.of(AnimationID.POG_TERROR_BIRD_ATTACK);
+	public static final Set<Integer> TERRORBIRD_MODERN_DEFENDS = Set.of(AnimationID.POG_TERROR_BIRD_DEFEND);
+	public static final Set<Integer> TERRORBIRD_MODERN_DEATHS = Set.of(AnimationID.POG_TERROR_BIRD_DEATH);
+	public static final Set<Integer> TERRORBIRD_MODERN_MISC = Set.of(
+		AnimationID.POG_TERROR_BIRD_READY, AnimationID.POG_TERROR_BIRD_WALK,
+		AnimationID.POG_TERROR_BIRD_READY_EXTRA, AnimationID.TERROR_BIRD_READY_EXTRA
+	);
+	public static final Set<Integer> MOUNTED_TERRORBIRD_MODERN_ATTACKS = Set.of(AnimationID.MOUNTED_TERRORBIRD_ATTACK);
+	public static final Set<Integer> MOUNTED_TERRORBIRD_MODERN_DEFENDS = Set.of(AnimationID.MOUNTED_TERRORBIRD_DEFEND);
+	public static final Set<Integer> MOUNTED_TERRORBIRD_MODERN_DEATHS = Set.of(AnimationID.MOUNTED_TERRORBIRD_DEATH);
+	public static final Set<Integer> MOUNTED_TERRORBIRD_MODERN_MISC = Set.of(
+		AnimationID.MOUNTED_TERRORBIRD_READY, AnimationID.MOUNTED_TERRORBIRD_READY_EXTRA,
+		AnimationID.MOUNTED_TERRORBIRD_READY_TIMER, AnimationID.MOUNTED_TERRORBIRD_WALK,
+		AnimationID.MOUNTED_TERRORBIRD_READY_TIMER_1X1, AnimationID.MOUNTED_TERRORBIRD_READY_1X1,
+		AnimationID.MOUNTED_TERRORBIRD_WALK_1X1, AnimationID.MOUNTED_TERRORBIRD_GNOME_HANDS_OVER_FOOD,
+		AnimationID.TERRORCHICK_FOOD_DELIVERY
+	);
+
+	// DOG_* (74-78) are the surviving 2005 seqs. Every live clip on the modern dog rig is listed
+	public static final Set<Integer> WOLF_MODERN_ATTACKS = Set.of(
+		AnimationID.DOG_UPDATE_WOLF_ATTACK, AnimationID.DOG_UPDATE_SMALL_DOG_ATTACK,
+		AnimationID.DOG_UPDATE_MEDIUM_DOG_ATTACK, AnimationID.DOG_UPDATE_JACKAL_ATTACK,
+		AnimationID.DOG_UPDATE_FIGHT_ARENA_ATTACK, AnimationID.DOG_UPDATE_HELLHOUND_GODWARS_ATTACK,
+		AnimationID.DOG_UPDATE_SKELETON_HELLHOUND_ATTACK, AnimationID.WBR_VENTION_HELLHOUND_ATTACK
+	);
+	public static final Set<Integer> WOLF_MODERN_DEFENDS = Set.of(
+		AnimationID.DOG_UPDATE_WOLF_DEFEND, AnimationID.DOG_UPDATE_MEDIUM_DOG_DEFEND,
+		AnimationID.DOG_UPDATE_JACKAL_DEFEND, AnimationID.DOG_UPDATE_FOX_DEFEND,
+		AnimationID.DOG_UPDATE_FIGHT_ARENA_DEFEND, AnimationID.DOG_UPDATE_GODWARS_DEFEND,
+		AnimationID.DOG_UPDATE_SKELETON_HELLHOUND_DEFEND, AnimationID.WBR_VENTION_HELLHOUND_DEFEND
+	);
+	public static final Set<Integer> WOLF_MODERN_DEATHS = Set.of(
+		AnimationID.DOG_UPDATE_WOLF_DEATH, AnimationID.DOG_UPDATE_WOLF_DEATH_QUICK,
+		AnimationID.DOG_UPDATE_MEDIUM_DOG_DEATH, AnimationID.DOG_UPDATE_JACKAL_DEATH,
+		AnimationID.DOG_UPDATE_FOX_DEATH, AnimationID.DOG_UPDATE_HELLHOUND_GODWARS_DEATH,
+		AnimationID.WBR_VENTION_HELLHOUND_DEATH
+	);
+	public static final Set<Integer> WOLF_MODERN_MISC = Set.of(
+		AnimationID.DOG_UPDATE_WOLF_READY, AnimationID.DOG_UPDATE_WOLF_WALK,
+		AnimationID.DOG_UPDATE_WOLF_WALK_SLOW, AnimationID.DOG_UPDATE_SMALL_DOG_READY,
+		AnimationID.DOG_UPDATE_SMALL_DOG_READY_SIMPLE, AnimationID.DOG_UPDATE_WALK,
+		AnimationID.DOG_UPDATE_MEDIUM_DOG_WALK, AnimationID.DOG_UPDATE_FENNECFOX_WALK,
+		AnimationID.DOG_UPDATE_SKELETON_HELLHOUND_WALK, AnimationID.DOG_UPDATE_HELLHOUND_WALK,
+		AnimationID.DOG_UPDATE_HELLHOUND_GODWARS_WALK, AnimationID.DOG_UPDATE_HELLHOUND_GODWARS_DEATH_REVERSE,
+		AnimationID.DOG_UPDATE_DIG, AnimationID.DOG_UPDATE_DIG_SMALL,
+		AnimationID.LORE_DOG_READY, AnimationID.LORE_WOLF_READYEXTRA, AnimationID.BLOODHOUND_WALK,
+		AnimationID.HUNTINGFOX_APPROACH, AnimationID.HUNTINGFOX_BACKOFF, AnimationID.HUNTINGFOX_MISSINGLOC,
+		AnimationID.NPC_NATURE_SPIRIT_WOLF_SPAWN, AnimationID.NPC_NATURE_SPIRIT_WOLF_DESPAWN
+	);
+
 	// Kalphites play their modern ids, which the bundle fills with 2005 frames. The ground family
 	// (workers, soldiers, guardians, larvae, crawling queen) and the airborne queen ride different
 	// 2005 rigs, so each set only names ids whose clips fit that family's meshes. That includes the
@@ -591,6 +642,64 @@ public class RetroNpcMapping
 	public static final RetroNpcData BRUTAL_BLUE_DRAGON = brutalDragon(DRAGON_BLUE);
 	public static final RetroNpcData BRUTAL_RED_DRAGON = brutalDragon(DRAGON_RED);
 	public static final RetroNpcData BRUTAL_BLACK_DRAGON = brutalDragon(BRUTAL_BLACK_SLOTS, BRUTAL_BLACK_COLORS);
+
+	// Frost dragons postdate the 2005 cache: the metal mesh in an Ice warrior's colours, with the
+	// live Frost dragon's own transparency on the body and head (4987 is the ground shadow)
+	private static final short[] FROST_ICE_WARRIOR_COLORS = {-29744, -29744, -29744};
+	private static final short[] FROST_ICE_QUEEN_GUARD_COLORS = {-22052, -23327, -26150};
+	private static final int FROST_TRANSPARENCY = 60;
+
+	private static RetroNpcData frostDragon(short[] colors)
+	{
+		return RetroNpcData.builder()
+			.category(RetroNpcCategory.FROST_DRAGONS)
+			.retroModelIds(new int[]{4986, 5022, 4987})
+			.idleAnimationId(AnimationID.DRAGON_READY)
+			.walkAnimationId(AnimationID.DRAGON_WALK)
+			.attackAnimationId(AnimationID.DRAGON_ATTACK)
+			.defendAnimationId(AnimationID.DRAGON_BLOCK)
+			// The live def's scale, as with mithril
+			.scaleXZ(110)
+			.scaleY(110)
+			.recolors(METAL_DRAGON_COLOR_SLOTS, colors)
+			.faceMaterial(RetroFaceMaterial.part(4986).transparency(FROST_TRANSPARENCY))
+			.faceMaterial(RetroFaceMaterial.part(5022).transparency(FROST_TRANSPARENCY))
+			.modernAttackAnims(DRAGON_MODERN_ATTACKS)
+			.modernDefendAnims(DRAGON_MODERN_DEFENDS)
+			.modernDeathAnims(DRAGON_MODERN_DEATHS)
+			.attackAnimationOverride(AnimationID.DRAGON_FIREBREATH_ALL_ATTACK, AnimationID.BRUT_DRAGON_CASTING)
+			.build();
+	}
+
+	public static final RetroNpcData FROST_DRAGON_VARIANT_1 = frostDragon(FROST_ICE_QUEEN_GUARD_COLORS);
+	public static final RetroNpcData FROST_DRAGON_VARIANT_2 = frostDragon(FROST_ICE_WARRIOR_COLORS);
+
+	// Lava dragons postdate the 2005 cache: the 2005 Black dragon, with the live dragon's lava
+	// texture under the wings (41 within their transform groups), on the claws (127 on the body)
+	// and on the horns (115 on the head)
+	private static final int LAVA_TEXTURE = 31;
+	private static final int[] DRAGON_WING_GROUPS = {64, 66, 67, 68, 69, 70, 71, 72};
+	private static final int DRAGON_HORN_GREY = 115;
+	private static final int DRAGON_WING_UNDERSIDE_GREY = 41;
+	private static final int DRAGON_CLAW_GREY = 127;
+
+	public static final RetroNpcData LAVA_DRAGON = RetroNpcData.builder()
+		.category(RetroNpcCategory.LAVA_DRAGONS)
+		.retroModelIds(new int[]{2853, 2854})
+		.idleAnimationId(AnimationID.DRAGON_READY)
+		.walkAnimationId(AnimationID.DRAGON_WALK)
+		.attackAnimationId(AnimationID.DRAGON_ATTACK)
+		.defendAnimationId(AnimationID.DRAGON_BLOCK)
+		.recolor(DRAGON_BODY_GREY, DRAGON_BLACK)
+		.faceMaterial(RetroFaceMaterial.part(2853).groups(DRAGON_WING_GROUPS).colors(DRAGON_WING_UNDERSIDE_GREY)
+			.texture(LAVA_TEXTURE))
+		.faceMaterial(RetroFaceMaterial.part(2853).colors(DRAGON_CLAW_GREY).texture(LAVA_TEXTURE))
+		.faceMaterial(RetroFaceMaterial.part(2854).colors(DRAGON_HORN_GREY).texture(LAVA_TEXTURE))
+		.modernAttackAnims(DRAGON_MODERN_ATTACKS)
+		.modernDefendAnims(DRAGON_MODERN_DEFENDS)
+		.modernDeathAnims(DRAGON_MODERN_DEATHS)
+		.attackAnimationOverride(AnimationID.DRAGON_FIREBREATH_ALL_ATTACK, AnimationID.BRUT_DRAGON_CASTING)
+		.build();
 
 	public static final RetroNpcData IMP_DEFAULT = RetroNpcData.builder()
 		.category(RetroNpcCategory.IMPS)
@@ -1550,6 +1659,291 @@ public class RetroNpcMapping
 		.recolors(new short[]{7289, 6241, 115, 7244, 0}, new short[]{728, 1730, 11740, 970, 127})
 		.build();
 
+	// Misc Birds. Every 2005 mesh but the duck survives in live, with its clips frame-identical
+
+	public static final Set<Integer> FIREBIRD_MODERN_ATTACKS = Set.of(AnimationID.FIREBIRD_UPDATE_ATTACK);
+	public static final Set<Integer> FIREBIRD_MODERN_DEFENDS = Set.of(AnimationID.FIREBIRD_UPDATE_DEFEND);
+	public static final Set<Integer> FIREBIRD_MODERN_DEATHS = Set.of(AnimationID.FIREBIRD_UPDATE_DEATH);
+
+	private static RetroNpcData.Builder firebird(int mesh)
+	{
+		return RetroNpcData.builder()
+			.category(RetroNpcCategory.MISC_BIRDS)
+			.retroModelIds(new int[]{mesh})
+			.idleAnimationId(AnimationID.FIREBIRD_READY)
+			.walkAnimationId(AnimationID.FIREBIRD_WALK)
+			.attackAnimationId(AnimationID.FIREBIRD_ATTACK)
+			.defendAnimationId(AnimationID.FIREBIRD_BLOCK)
+			.deathAnimationId(AnimationID.FIREBIRD_DEATH)
+			.modernAttackAnims(FIREBIRD_MODERN_ATTACKS)
+			.modernDefendAnims(FIREBIRD_MODERN_DEFENDS)
+			.modernDeathAnims(FIREBIRD_MODERN_DEATHS);
+	}
+
+	/** Feb-2005 definition 139. */
+	public static final RetroNpcData ENTRANA_FIREBIRD = firebird(2861).build();
+
+	/** Nov-2005 definition 1911. */
+	public static final RetroNpcData DESERT_PHOENIX = firebird(6205)
+		.recolors(new short[]{926, 941, 953}, new short[]{4750, 6057, 7112}).build();
+
+	// The duck and seagull reworks share one rig
+	public static final Set<Integer> SEAGULL_MODERN_ATTACKS = Set.of(AnimationID.SEAGULL_ATTACK);
+	public static final Set<Integer> SEAGULL_MODERN_DEFENDS = Set.of(AnimationID.SEAGULL_DEFEND);
+	public static final Set<Integer> SEAGULL_MODERN_DEATHS = Set.of(
+		AnimationID.SEAGULL_DEATH, AnimationID.DUCK_REWORK_DEATH);
+	public static final Set<Integer> SEAGULL_MODERN_MISC = Set.of(
+		AnimationID.SEAGULL_READY_AND_FLY_TEST, AnimationID.DUCK_REWORK_LAND_READY_EXTRA,
+		AnimationID.DUCK_REWORK_LAND_READY_AND_EXTRA);
+
+	// Nov-2005 Port Sarim seagull: mesh 9462 on the chicken rig. Combat on 55-57 is inferred
+	private static RetroNpcData seagull(int scale)
+	{
+		return RetroNpcData.builder()
+			.category(RetroNpcCategory.MISC_BIRDS)
+			.retroModelIds(new int[]{9462})
+			.idleAnimationId(AnimationID.CHICKEN_READY)
+			.walkAnimationId(AnimationID.CHICKEN_WALK)
+			.attackAnimationId(AnimationID.CHICKEN_ATTACK)
+			.defendAnimationId(AnimationID.CHICKEN_BLOCK)
+			.deathAnimationId(AnimationID.CHICKEN_DEATH)
+			.miscAnimationId(AnimationID.CHICKEN_READY)
+			.modernAttackAnims(SEAGULL_MODERN_ATTACKS)
+			.modernDefendAnims(SEAGULL_MODERN_DEFENDS)
+			.modernDeathAnims(SEAGULL_MODERN_DEATHS)
+			.modernMiscAnims(SEAGULL_MODERN_MISC)
+			.scaleXZ(scale)
+			.scaleY(scale)
+			.build();
+	}
+
+	/** Nov-2005 definitions 2693 and 2694. */
+	public static final RetroNpcData SEAGULL = seagull(128);
+	public static final RetroNpcData SEAGULL_BIG = seagull(170);
+
+	public static final Set<Integer> CROW_MODERN_MISC = Set.of(
+		AnimationID.HW24_CROW_IDLE, AnimationID.HW24_CROW_LAUNCH);
+
+	private static RetroNpcData crow(int idle)
+	{
+		return RetroNpcData.builder()
+			.category(RetroNpcCategory.MISC_BIRDS)
+			.retroModelIds(new int[]{5443})
+			.idleAnimationId(idle)
+			.walkAnimationId(AnimationID.CROW_WALK)
+			.miscAnimationId(idle)
+			.modernMiscAnims(CROW_MODERN_MISC)
+			.build();
+	}
+
+	/** Nov-2005 definitions 1751-1753, one per idle. */
+	public static final RetroNpcData CROW = crow(AnimationID.CROW_READY);
+	public static final RetroNpcData CROW_2 = crow(AnimationID.CROW_READY2);
+	public static final RetroNpcData CROW_3 = crow(AnimationID.CROW_READY3);
+
+	public static final Set<Integer> FLYING_BIRD_MODERN_ATTACKS = Set.of(
+		AnimationID.BIRD_FLYING_UPDATE_ATTACK, AnimationID.BIRD_FLYING_UPDATE_ATTACK_MERGE);
+	public static final Set<Integer> FLYING_BIRD_MODERN_DEFENDS = Set.of(AnimationID.BIRD_FLYING_UPDATE_DEFEND);
+	public static final Set<Integer> FLYING_BIRD_MODERN_DEATHS = Set.of(
+		AnimationID.BIRD_FLYING_UPDATE_DEATH, AnimationID.BIRD_FLYING_UPDATE_DEATH_LARGE_BIRD,
+		AnimationID.BIRD_FLYING_UPDATE_DEATH_MEDIUM_BIRD);
+	// Snare landings have no 2005 clip; the caught states are locs
+	public static final Set<Integer> FLYING_BIRD_MODERN_MISC = Set.of(
+		AnimationID.BIRD_FLYING_UPDATE_READY_AND_EXTRA,
+		AnimationID.BIRD_FLYING_UPDATE_READY_AND_EXTRA_TOUCAN_AND_CORMARANT,
+		AnimationID.BIRD_LANDONTRAP, AnimationID.BIRD_LEAVETRAP,
+		AnimationID.BIRD_LANDS_ON_TRAP, AnimationID.BIRD_GETS_CAUGHT_IN_TRAP,
+		AnimationID.BIRD_CAUGHT_IN_TRAP_READY, AnimationID.BIRD_LANDS_ON_TRAP_AND_FLIES_OFF);
+
+	private static RetroNpcData.Builder flyingBird(int mesh, int idle)
+	{
+		return RetroNpcData.builder()
+			.category(RetroNpcCategory.MISC_BIRDS)
+			.retroModelIds(new int[]{mesh})
+			.idleAnimationId(idle)
+			.walkAnimationId(AnimationID.BIRD_WALK)
+			.attackAnimationId(AnimationID.BIRD_ATTACK)
+			.defendAnimationId(AnimationID.BIRD_BLOCK)
+			.deathAnimationId(AnimationID.BIRD_DEATH)
+			.miscAnimationId(idle)
+			.modernAttackAnims(FLYING_BIRD_MODERN_ATTACKS)
+			.modernDefendAnims(FLYING_BIRD_MODERN_DEFENDS)
+			.modernDeathAnims(FLYING_BIRD_MODERN_DEATHS)
+			.modernMiscAnims(FLYING_BIRD_MODERN_MISC);
+	}
+
+	private static final int GULL_BODY = 2850;
+	private static final int JUNGLE_BIRD_BODY = 4836;
+
+	/** Feb-2005 definition 146. */
+	public static final RetroNpcData GULL = flyingBird(GULL_BODY, AnimationID.BIRD_READY).build();
+
+	/** Feb-2005 definition 149. */
+	public static final RetroNpcData GULL_DARK = flyingBird(GULL_BODY, AnimationID.BIRD_READY)
+		.recolors(new short[]{7070, 11200}, new short[]{82, -30175}).build();
+
+	/** Nov-2005 definition 2726; every 2005 size-1 gull is this brown. */
+	public static final RetroNpcData GULL_BROWN = flyingBird(GULL_BODY, AnimationID.BIRD_READY)
+		.recolors(new short[]{7070, 9123, 11200}, new short[]{10361, 14433, 7101}).build();
+
+	/** Definitions 1475 and 1476, with Nov's flapping idle. */
+	public static final RetroNpcData JUNGLE_BIRD_GREEN = flyingBird(JUNGLE_BIRD_BODY, AnimationID.BIRD_WALK)
+		.recolors(new short[]{7070, 9123}, new short[]{18107, 6845}).scaleXZ(64).scaleY(64).build();
+	public static final RetroNpcData JUNGLE_BIRD_BLUE = flyingBird(JUNGLE_BIRD_BODY, AnimationID.BIRD_WALK)
+		.recolors(new short[]{7070, 9123}, new short[]{-25770, 9166}).scaleXZ(64).scaleY(64).build();
+
+	/** Dec-2006 definitions 5073, 5075 and 5076. */
+	public static final RetroNpcData CRIMSON_SWIFT = flyingBird(GULL_BODY, AnimationID.BIRD_READY)
+		.recolors(new short[]{7070, 9123}, new short[]{929, 960}).build();
+	public static final RetroNpcData GOLDEN_WARBLER = flyingBird(GULL_BODY, AnimationID.BIRD_READY)
+		.recolors(new short[]{7070, 9123}, new short[]{5056, 127}).build();
+	public static final RetroNpcData COPPER_LONGTAIL = flyingBird(GULL_BODY, AnimationID.BIRD_READY).build();
+
+	// 2005 seqs 7-9 were reused, so the bundle keys their frames under these modern ids
+	public static final Set<Integer> DUCK_MODERN_ATTACKS = Set.of(AnimationID.SEAGULL_ATTACK);
+	public static final Set<Integer> DUCK_MODERN_DEFENDS = Set.of(AnimationID.SEAGULL_DEFEND);
+	public static final Set<Integer> DUCK_MODERN_DEATHS = Set.of(
+		AnimationID.DUCK_REWORK_DEATH, AnimationID.SEAGULL_DEATH);
+	public static final Set<Integer> DUCK_MODERN_MISC = Set.of(
+		AnimationID.DUCK_REWORK_READY, AnimationID.DUCK_REWORK_LAND_READY, AnimationID.DUCK_REWORK_LAND_READY_EXTRA,
+		AnimationID.DUCK_REWORK_LAND_READY_AND_EXTRA, AnimationID.DUCK_REWORK_READY_EXTRA,
+		AnimationID.DUCK_REWORK_SWIM, AnimationID.DUCK_REWORK_UNDERWATER_READY_AND_EXTRA,
+		AnimationID.DUCKLING_REWORK_SWIM, AnimationID.DUCKLINGS_REWORK_READY,
+		AnimationID.DUCKLINGS_REWORK_SWIM);
+
+	private static final short[] DUCK_FIND = {17694, 66, 86};
+
+	// Seq 7 was both stand and walk, as here. Seq 8 serves attack and block (inferred)
+	private static RetroNpcData.Builder duck()
+	{
+		return RetroNpcData.builder()
+			.category(RetroNpcCategory.MISC_BIRD_DUCKS)
+			.retroModelIds(new int[]{2847})
+			.idleAnimationId(AnimationID.DUCK_REWORK_WALK)
+			.walkAnimationId(AnimationID.DUCK_REWORK_WALK)
+			.attackAnimationId(AnimationID.SEAGULL_ATTACK)
+			.defendAnimationId(AnimationID.SEAGULL_DEFEND)
+			.deathAnimationId(AnimationID.DUCK_REWORK_DEATH)
+			.miscAnimationId(AnimationID.DUCK_REWORK_WALK)
+			.modernAttackAnims(DUCK_MODERN_ATTACKS)
+			.modernDefendAnims(DUCK_MODERN_DEFENDS)
+			.modernDeathAnims(DUCK_MODERN_DEATHS)
+			.modernMiscAnims(DUCK_MODERN_MISC);
+	}
+
+	/** Feb-2005 definitions 44, 45 and 46. */
+	public static final RetroNpcData DUCK = duck().build();
+	public static final RetroNpcData DUCK_FEMALE = duck()
+		.recolors(DUCK_FIND, new short[]{5667, 5660, 5910}).build();
+	// Without the white ripple faces
+	public static final RetroNpcData DUCK_ON_LAND = duck()
+		.recolors(DUCK_FIND, new short[]{5667, 5660, 5910}).hideColor(127).build();
+	public static final RetroNpcData DUCKLING = duck()
+		.recolors(DUCK_FIND, new short[]{5838, 5838, 5910}).scaleXZ(64).scaleY(64).build();
+
+	public static final Set<Integer> MUMMY_MODERN_ATTACKS = Set.of(
+		AnimationID.MUMMY_UPDATE_CIVILLIAN_ATTACK, AnimationID.MUMMY_UPDATE_SWORD_ATTACK);
+	public static final Set<Integer> MUMMY_MODERN_DEFENDS = Set.of(
+		AnimationID.MUMMY_UPDATE_CIVILLIAN_DEFEND, AnimationID.MUMMY_UPDATE_DEFEND);
+	public static final Set<Integer> MUMMY_MODERN_DEATHS = Set.of(AnimationID.MUMMY_UPDATE_DEATH);
+	// Live reworked 1930-1933 in place, so both sets are modern. The 2006 frames are bundle-only
+	public static final Set<Integer> MUMMY_MODERN_EMERGES = Set.of(
+		AnimationID.DESERTTREASURE_MUMMY_EMERGE, AnimationID.DESERTTREASURE_MUMMY_EMERGE_EAST,
+		AnimationID.DESERTTREASURE_MUMMY_EMERGE_SOUTH, AnimationID.DESERTTREASURE_MUMMY_EMERGE_WEST,
+		AnimationID.MUMMY_UPDATE_EMERGE_NORTH, AnimationID.MUMMY_UPDATE_EMERGE_SOUTH,
+		AnimationID.MUMMY_UPDATE_EMERGE_EAST, AnimationID.MUMMY_UPDATE_EMERGE_WEST);
+
+	private static final int MUMMY_FLAMES = 6283;
+	private static final short[] MUMMY_FIND = {10304, 7269, 10353, 0};
+	private static final short[] MUMMY_REPLACE = {6439, 6466, 4416, 7054};
+	private static final short[] MUMMY_FIND_7273 = {10304, 7269, 10353, 0, 7273};
+	private static final short[] MUMMY_REPLACE_7273 = {6439, 6466, 4416, 7054, 4416};
+	private static final short[] MUMMY_FIND_5231 = {10304, 7269, 10353, 0, 5231};
+	private static final short[] MUMMY_REPLACE_5231 = {6439, 6466, 4416, 7054, 5598};
+
+	/** A mummy standing and walking on one clip pair; an emerge it cannot play falls to the stance. */
+	private static RetroNpcData.Builder mummy(RetroNpcCategory category, int stance, int walk, int... parts)
+	{
+		return RetroNpcData.builder()
+			.category(category)
+			.retroModelIds(parts)
+			.idleAnimationId(stance)
+			.walkAnimationId(walk)
+			.attackAnimationId(AnimationID.DESERTTREASURE_MUMMY_ATTACK)
+			.defendAnimationId(AnimationID.DESERTTREASURE_MUMMY_BLOCK)
+			.deathAnimationId(AnimationID.DESERTTREASURE_MUMMY_DEATH)
+			.miscAnimationId(stance)
+			.modernAttackAnims(MUMMY_MODERN_ATTACKS)
+			.modernDefendAnims(MUMMY_MODERN_DEFENDS)
+			.modernDeathAnims(MUMMY_MODERN_DEATHS)
+			.modernMiscAnims(MUMMY_MODERN_EMERGES);
+	}
+
+	private static RetroNpcData.Builder plainMummy(int body)
+	{
+		return mummy(RetroNpcCategory.MUMMIES, AnimationID.DESERTTREASURE_MUMMY_READY,
+			AnimationID.DESERTTREASURE_MUMMY_WALK, body);
+	}
+
+	private static RetroNpcData.Builder burningMummy(int body)
+	{
+		return mummy(RetroNpcCategory.OTHER_MUMMIES, AnimationID.DESERTTREASURE_MUMMY_WALK_ON_FIRE,
+			AnimationID.DESERTTREASURE_MUMMY_WALK_ON_FIRE, body, MUMMY_FLAMES);
+	}
+
+	/** Dec-2006 definitions 1958 and 2015. */
+	public static final RetroNpcData MUMMY_1 = plainMummy(6277)
+		.recolors(MUMMY_FIND, MUMMY_REPLACE).build();
+	/** Dec-2006 definitions 1961 and 2016. */
+	public static final RetroNpcData MUMMY_2 = plainMummy(6278)
+		.recolors(MUMMY_FIND_7273, MUMMY_REPLACE_7273).build();
+	/** Dec-2006 definitions 1962 and 2017. Live rebound 6279's nine loose vertices and dropped nine faces. */
+	public static final RetroNpcData MUMMY_3 = plainMummy(6279)
+		.recolors(MUMMY_FIND_7273, MUMMY_REPLACE_7273).build();
+	/** Dec-2006 definitions 1963 and 2018. */
+	public static final RetroNpcData MUMMY_4 = plainMummy(6280)
+		.recolors(MUMMY_FIND_7273, MUMMY_REPLACE_7273).build();
+	/** Dec-2006 definitions 1964 and 2019. */
+	public static final RetroNpcData MUMMY_5 = plainMummy(6281)
+		.recolors(MUMMY_FIND_5231, MUMMY_REPLACE_5231).build();
+
+	/** Dec-2006 definition 1959. */
+	public static final RetroNpcData BURNING_MUMMY_1 = burningMummy(6277)
+		.recolors(MUMMY_FIND, MUMMY_REPLACE).build();
+	/** Dec-2006 definition 1965. */
+	public static final RetroNpcData BURNING_MUMMY_2 = burningMummy(6278)
+		.recolors(MUMMY_FIND_7273, MUMMY_REPLACE_7273).build();
+	/** Dec-2006 definition 1966. */
+	public static final RetroNpcData BURNING_MUMMY_3 = burningMummy(6279)
+		.recolors(MUMMY_FIND_7273, MUMMY_REPLACE_7273).build();
+	/** Dec-2006 definition 1967. */
+	public static final RetroNpcData BURNING_MUMMY_4 = burningMummy(6280)
+		.recolors(MUMMY_FIND_7273, MUMMY_REPLACE_7273).build();
+	/** Dec-2006 definition 1968. */
+	public static final RetroNpcData BURNING_MUMMY_5 = burningMummy(6281)
+		.recolors(MUMMY_FIND_5231, MUMMY_REPLACE_5231).build();
+
+	/** Dec-2006 definition 1960. */
+	public static final RetroNpcData MUMMY_ASHES = RetroNpcData.builder()
+		.category(RetroNpcCategory.OTHER_MUMMIES)
+		.retroModelIds(new int[]{6284})
+		.idleAnimationId(AnimationID.DESERTTREASURE_MUMMY_TURN_TO_ASH)
+		.walkAnimationId(AnimationID.DESERTTREASURE_MUMMY_TURN_TO_ASH)
+		.miscAnimationId(AnimationID.DESERTTREASURE_MUMMY_TURN_TO_ASH)
+		.modernMiscAnims(AnimationID.MUMMY_UPDATE_TURN_TO_ASH, AnimationID.MUMMY_UPDATE_ASH_BREAKUP)
+		.build();
+
+	/** Dec-2006 definitions 4476 and 4477. The head binds the Nov human head rig's groups. */
+	public static final RetroNpcData GUARDIAN_MUMMY = RetroNpcData.builder()
+		.category(RetroNpcCategory.OTHER_MUMMIES)
+		.retroModelIds(new int[]{16423})
+		.idleAnimationId(AnimationID.DESERTTREASURE_MUMMY_READY)
+		.walkAnimationId(AnimationID.DESERTTREASURE_MUMMY_WALK)
+		.scaleXZ(140).scaleY(138)
+		.chathead(16347)
+		.chatheadKeyBase(RetroAssetBundle.NOV_HUMAN_KEY_BASE)
+		.build();
+
 	// Chompy plays 2005 frames bundled under its live ids. The targets sit in their own sets, which
 	// onAnimationChanged's early return makes safe; fly 6766/6767 are bundled clips, not intercepted.
 	public static final Set<Integer> CHOMPY_MODERN_ATTACKS = Set.of(AnimationID.CHOMPY_UPDATE_ATTACK);
@@ -2329,6 +2723,274 @@ public class RetroNpcMapping
 		.scaleY(64)
 		.build();
 
+	// Meshes 3011-3013 and clips 321-331 survive in the live cache unchanged, unused by any live NPC.
+	// No 2005 def has recolours or a resize, so the live colour and size variants all take one look
+	private static final int TERRORBIRD_BODY = 3011;
+
+	private static RetroNpcData.Builder terrorbird()
+	{
+		return RetroNpcData.builder()
+			.category(RetroNpcCategory.TERRORBIRDS)
+			.idleAnimationId(AnimationID.TERRORBIRD_READY)
+			.miscAnimationId(AnimationID.TERRORBIRD_READY);
+	}
+
+	// Def 136
+	public static final RetroNpcData TERRORBIRD = terrorbird()
+		.retroModelIds(new int[]{TERRORBIRD_BODY})
+		.walkAnimationId(AnimationID.TERRORBIRD_WALK)
+		.attackAnimationId(AnimationID.TERRORBIRD_ATTACK)
+		.defendAnimationId(AnimationID.TERRORBIRD_BLOCK)
+		.deathAnimationId(AnimationID.TERRORBIRD_DEATH)
+		.modernAttackAnims(TERRORBIRD_MODERN_ATTACKS)
+		.modernDefendAnims(TERRORBIRD_MODERN_DEFENDS)
+		.modernDeathAnims(TERRORBIRD_MODERN_DEATHS)
+		.modernMiscAnims(TERRORBIRD_MODERN_MISC)
+		.build();
+
+	private static RetroNpcData.Builder mountedTerrorbird(int attack, int... parts)
+	{
+		return RetroNpcData.builder()
+			.category(RetroNpcCategory.TERRORBIRDS)
+			.retroModelIds(parts)
+			.idleAnimationId(AnimationID.TERRORBIRD_MOUNTED_READY)
+			.walkAnimationId(AnimationID.TERRORBIRD_MOUNTED_WALK)
+			.attackAnimationId(attack)
+			.defendAnimationId(AnimationID.TERRORBIRD_MOUNTED_BLOCK)
+			.deathAnimationId(AnimationID.TERRORBIRD_MOUNTED_DEATH)
+			.miscAnimationId(AnimationID.TERRORBIRD_MOUNTED_READY)
+			.modernAttackAnims(MOUNTED_TERRORBIRD_MODERN_ATTACKS)
+			.modernDefendAnims(MOUNTED_TERRORBIRD_MODERN_DEFENDS)
+			.modernDeathAnims(MOUNTED_TERRORBIRD_MODERN_DEATHS)
+			.modernMiscAnims(MOUNTED_TERRORBIRD_MODERN_MISC);
+	}
+
+	// Def 137
+	public static final RetroNpcData TERRORBIRD_MOUNTED =
+		mountedTerrorbird(AnimationID.TERRORBIRD_MOUNTED_ATTACK, 3012).build();
+
+	// Def 138, the spear
+	public static final RetroNpcData TERRORBIRD_MOUNTED_SPEAR =
+		mountedTerrorbird(AnimationID.TERRORBIRD_MOUNTED_ATTACK_SPEAR, 3013).build();
+
+	// Dec-2006 def 4570, its first form: chick 17161 and rider 17160 on the 2005 mounted clips
+	public static final RetroNpcData TERRORCHICK_MOUNTED =
+		mountedTerrorbird(AnimationID.TERRORBIRD_MOUNTED_ATTACK, 17161, 17160).build();
+
+	// Every 2005 werewolf is mesh 3557 on clips 1079-1083, and the live cache still poses it the
+	// same; nothing live wears it. The live werewolves play the WEREWOLF_UPDATE_* set
+	private static final int WEREWOLF_BODY = 3557;
+	public static final Set<Integer> WEREWOLF_MODERN_ATTACKS = Set.of(AnimationID.WEREWOLF_UPDATE_ATTACK);
+	public static final Set<Integer> WEREWOLF_MODERN_DEFENDS = Set.of(AnimationID.WEREWOLF_UPDATE_DEFEND);
+	public static final Set<Integer> WEREWOLF_MODERN_DEATHS = Set.of(AnimationID.WEREWOLF_UPDATE_DEATH);
+	public static final Set<Integer> WEREWOLF_MODERN_MISC = Set.of(
+		AnimationID.WEREWOLF_UPDATE_READY, AnimationID.WEREWOLF_UPDATE_READY_EXTRA,
+		AnimationID.WEREWOLF_UPDATE_WALK, AnimationID.WEREWOLF_UPDATE_ON_THRONE,
+		AnimationID.WEREWOLF_UPDATE_TRANSFORM_WEREWOLF, AnimationID.WEREWOLF_UPDATE_WALK_WITH_HUMAN,
+		AnimationID.WEREWOLF_UPDATE_READY_WITH_HUMAN, AnimationID.WEREWOLF_UPDATE_READY_WITH_STICK,
+		AnimationID.WEREWOLF_UPDATE_THROW_STICK, AnimationID.WEREWOLF_UPDATE_WALK_WITH_STICK,
+		AnimationID.WEREWOLF_UPDATE_READY_TRAINER_EXTRA, AnimationID.WEREWOLF_UPDATE_TRANSFORM_HUMAN
+	);
+
+	private static RetroNpcData.Builder werewolf(short[] find, short[] replace)
+	{
+		return RetroNpcData.builder()
+			.category(RetroNpcCategory.WEREWOLVES)
+			.retroModelIds(new int[]{WEREWOLF_BODY})
+			.idleAnimationId(AnimationID.WEREWOLF_READY)
+			.walkAnimationId(AnimationID.WEREWOLF_WALK)
+			.attackAnimationId(AnimationID.WEREWOLF_ATTACK)
+			.defendAnimationId(AnimationID.WEREWOLF_BLOCK)
+			.deathAnimationId(AnimationID.WEREWOLF_DEATH)
+			.miscAnimationId(AnimationID.WEREWOLF_READY)
+			.modernAttackAnims(WEREWOLF_MODERN_ATTACKS)
+			.modernDefendAnims(WEREWOLF_MODERN_DEFENDS)
+			.modernDeathAnims(WEREWOLF_MODERN_DEATHS)
+			.modernMiscAnims(WEREWOLF_MODERN_MISC)
+			.recolors(find, replace);
+	}
+
+	// Defs 1030-1035, named by the shirt (8741): three Wolfmen, then three Wolfwomen
+	public static final RetroNpcData WOLFMAN_RED = werewolf(
+		new short[]{25238, 8741, 6798, 4634},
+		new short[]{41, 916, 280, 280}).build();
+	public static final RetroNpcData WOLFMAN_BLUE = werewolf(
+		new short[]{25238, 8741, 6798, 4634},
+		new short[]{-22328, -31858, 10153, 10153}).build();
+	public static final RetroNpcData WOLFMAN_GREEN = werewolf(
+		new short[]{25238, 8741, -22464, 4634},
+		new short[]{5921, 16704, 4550, 6798}).build();
+	public static final RetroNpcData WOLFWOMAN_PURPLE = werewolf(
+		new short[]{25238, 8741, -22464, 6798, 4634},
+		new short[]{10508, -10342, 4550, -5354, 20}).build();
+	public static final RetroNpcData WOLFWOMAN_YELLOW = werewolf(
+		new short[]{25238, 8741, -22464, 6798, 4634},
+		new short[]{553, 8125, 4550, 5921, 5921}).build();
+	public static final RetroNpcData WOLFWOMAN_RED = werewolf(
+		new short[]{8741, 6024, 10138, 5532, -22464, 4634},
+		new short[]{920, 8, 8, 8, 8, 6852}).build();
+
+	// The God Wars Dungeon pair post-date 2005, so they keep their live size
+	public static final RetroNpcData WOLFMAN_GREEN_GODWARS = WOLFMAN_GREEN.withScale(150, 150);
+	public static final RetroNpcData WOLFMAN_BLUE_GODWARS = WOLFMAN_BLUE.withScale(150, 150);
+
+	// Def 1665, the guard on the agility course trapdoor
+	public static final RetroNpcData WEREWOLF_GUARD = werewolf(
+		new short[]{4634, 25238, 8741, 4550, 908},
+		new short[]{7704, 12818, 12574, 7469, 13194}).chathead(5188).build();
+
+	// In case a citizen plays the live transform before it changes id
+	public static final Set<Integer> CANIFIS_MODERN_MISC = Set.of(
+		AnimationID.WEREWOLF_UPDATE_TRANSFORM_WEREWOLF, AnimationID.WEREWOLF_UPDATE_TRANSFORM_HUMAN);
+
+	/** The human forms in Canifis: Feb-2005 kit, the Man and Woman six ids below each wolf. */
+	private static RetroNpcData.Builder canifisCitizen(int[] parts, short[] find, short[] replace)
+	{
+		return RetroNpcData.builder()
+			.category(RetroNpcCategory.CANIFIS_CITIZENS)
+			.retroModelIds(parts)
+			.idleAnimationId(AnimationID.HUMAN_READY)
+			.walkAnimationId(AnimationID.HUMAN_WALK_F)
+			.attackAnimationId(AnimationID.HUMAN_UNARMEDPUNCH)
+			.defendAnimationId(AnimationID.HUMAN_UNARMEDBLOCK)
+			.deathAnimationId(AnimationID.HUMAN_DEATH)
+			.miscAnimationId(AnimationID.HUMAN_TRANSFORM)
+			.modernMiscAnims(CANIFIS_MODERN_MISC)
+			.recolors(find, replace);
+	}
+
+	// Defs 1024-1029
+	public static final RetroNpcData CANIFIS_MAN_RED = canifisCitizen(
+		new int[]{217, 246, 292, 151, 176, 254, 181},
+		new short[]{25238, 8741, 6798},
+		new short[]{41, 916, 280}).chathead(55, 3483).build();
+	public static final RetroNpcData CANIFIS_MAN_BLUE = canifisCitizen(
+		new int[]{217, 246, 292, 170, 176, 267, 181},
+		new short[]{25238, 8741, 6798},
+		new short[]{-22328, -31858, 10153}).chathead(55, 3483).build();
+	public static final RetroNpcData CANIFIS_MAN_GREEN = canifisCitizen(
+		new int[]{235, 248, 292, 151, 176, 254, 181},
+		new short[]{25238, 8741, -22464, 6798},
+		new short[]{5921, 16704, 4550, 6798}).chathead(67, 3483).build();
+	public static final RetroNpcData CANIFIS_WOMAN_PURPLE = canifisCitizen(
+		new int[]{390, 456, 332, 353, 421, 358},
+		new short[]{25238, 8741, -22464, 6798},
+		new short[]{10508, -10342, 4550, 20}).chathead(113, 3484).build();
+	public static final RetroNpcData CANIFIS_WOMAN_YELLOW = canifisCitizen(
+		new int[]{378, 471, 332, 353, 431, 358},
+		new short[]{25238, 8741, -22464, 6798},
+		new short[]{553, 8125, 4550, 5921}).chathead(103, 3484).build();
+	public static final RetroNpcData CANIFIS_WOMAN_RED = canifisCitizen(
+		new int[]{393, 456, 351, 356, 435, 414},
+		new short[]{8741, 6024, 10138, 5532, -22464, 6798},
+		new short[]{920, 8, 8, 8, 8, 6852}).chathead(115, 131, 3484).build();
+
+	// Every 2005 wolf is mesh 2937, and the dogs, fox and jackal share its rig. The meshes and
+	// clips 74-78 survive in the live cache unchanged. Recolours and scales are the old defs
+	private static final int WOLF_BODY = 2937;
+	private static final int GUARD_DOG_BODY = 2936;
+	private static final int WILD_DOG_BODY = 4983;
+	private static final short WOLF_FUR = 61;
+	private static final short WOLF_SHADE = 90;
+
+	private static RetroNpcData.Builder canine(RetroNpcCategory category, int... parts)
+	{
+		return RetroNpcData.builder()
+			.category(category)
+			.retroModelIds(parts)
+			.idleAnimationId(AnimationID.DOG_READY)
+			.walkAnimationId(AnimationID.DOG_WALK)
+			.attackAnimationId(AnimationID.DOG_ATTACK)
+			.defendAnimationId(AnimationID.DOG_BLOCK)
+			.deathAnimationId(AnimationID.DOG_DEATH)
+			.miscAnimationId(AnimationID.DOG_READY)
+			.modernAttackAnims(WOLF_MODERN_ATTACKS)
+			.modernDefendAnims(WOLF_MODERN_DEFENDS)
+			.modernDeathAnims(WOLF_MODERN_DEATHS)
+			.modernMiscAnims(WOLF_MODERN_MISC);
+	}
+
+	private static RetroNpcData.Builder wolf(int fur, int shade)
+	{
+		return canine(RetroNpcCategory.WOLVES, WOLF_BODY)
+			.recolors(new short[]{WOLF_FUR, WOLF_SHADE}, new short[]{(short) fur, (short) shade});
+	}
+
+	// The 2005 defs list 61 to 127 twice and leave 90 alone
+	private static RetroNpcData.Builder whiteWolf()
+	{
+		return canine(RetroNpcCategory.WOLVES, WOLF_BODY).recolors(new short[]{WOLF_FUR}, new short[]{127});
+	}
+
+	// Def 95. Dec-2006 defs 4413 and 4414, the Stronghold wolves, are the same look
+	public static final RetroNpcData WOLF = canine(RetroNpcCategory.WOLVES, WOLF_BODY).build();
+
+	// Def 142, the level 25 pack wolf; the White wolves, defs 96 and 97, are the same look
+	public static final RetroNpcData WOLF_WHITE = whiteWolf().build();
+
+	// Def 1330
+	public static final RetroNpcData WOLF_FREMENNIK = wolf(3239, 3247).build();
+
+	// Def 141. Live draws the white Dire Wolf of Gwenith as the Big Wolf too
+	public static final RetroNpcData BIG_WOLF = whiteWolf().scaleXZ(170).scaleY(170).build();
+
+	// Def 143
+	public static final RetroNpcData JUNGLE_WOLF = wolf(10145, 8751).build();
+
+	// Def 839
+	public static final RetroNpcData DESERT_WOLF = wolf(8633, 8633).build();
+
+	// Def 1198
+	public static final RetroNpcData DIRE_WOLF = wolf(16, 28).scaleXZ(170).scaleY(130).build();
+
+	// No 2005 defs: def 1198 at the live sizes
+	public static final RetroNpcData DIRE_WOLF_MINION = wolf(16, 28).scaleXZ(150).scaleY(110).build();
+	public static final RetroNpcData DIRE_WOLF_ALPHA = wolf(16, 28).scaleXZ(200).scaleY(152).build();
+
+	// Def 1558
+	public static final RetroNpcData ICE_WOLF = wolf(90, 111).build();
+
+	// Def 1559, and Nov-2005 def 1952
+	public static final RetroNpcData ICE_WOLF_SMALL = wolf(90, 111).scaleXZ(110).scaleY(110).build();
+
+	// Nov-2005 defs 1951 and 1953-1956, paired with the live pack by id order
+	public static final RetroNpcData ICE_WOLF_PALE = wolf(90, 82).build();
+	public static final RetroNpcData ICE_WOLF_PALE_LARGE = wolf(90, 82).scaleXZ(150).scaleY(150).build();
+	public static final RetroNpcData ICE_WOLF_LARGE = wolf(90, 111).scaleXZ(160).scaleY(160).build();
+	public static final RetroNpcData ICE_WOLF_LONG = wolf(90, 111).scaleXZ(145).scaleY(140).build();
+
+	// Def 98
+	public static final RetroNpcData DOG = canine(RetroNpcCategory.DOGS, 2935).build();
+
+	// Defs 99 and 821
+	public static final RetroNpcData GUARD_DOG = canine(RetroNpcCategory.DOGS, GUARD_DOG_BODY).build();
+
+	// Dec-2006 def 3582: the guard dog repainted, with collar 14106
+	public static final RetroNpcData GUARD_DOG_POH = canine(RetroNpcCategory.DOGS, GUARD_DOG_BODY, 14106)
+		.recolors(new short[]{45, 16, 8, 9137}, new short[]{5272, 5392, 3594, 5272})
+		.build();
+
+	// Def 1593
+	public static final RetroNpcData WILD_DOG = canine(RetroNpcCategory.DOGS, WILD_DOG_BODY)
+		.recolors(new short[]{5547, 6461}, new short[]{28, 28})
+		.build();
+
+	// Def 1594
+	public static final RetroNpcData WILD_DOG_SPIKED = canine(RetroNpcCategory.DOGS, 4984)
+		.recolors(new short[]{5547, 6461}, new short[]{7704, 7465})
+		.build();
+
+	// Nov-2005 def 1976
+	public static final RetroNpcData SHADOW_HOUND = canine(RetroNpcCategory.DOGS, WILD_DOG_BODY)
+		.recolors(new short[]{5547, 6461, 127}, new short[]{8070, 268, 9408})
+		.build();
+
+	// Nov-2005 def 1994
+	public static final RetroNpcData JACKAL = canine(RetroNpcCategory.DOGS, 6503).build();
+
+	// Def 1319
+	public static final RetroNpcData FOX = canine(RetroNpcCategory.DOGS, 4397).scaleXZ(100).scaleY(100).build();
+
 	// Every 2005 Kalphite mesh is gone from the live cache, so the whole family is bundle-only. The
 	// opcode 40 pairs and the scales are the 2005 definitions; npc-mappings.json has no Kalphite
 	// row to graft from
@@ -2690,6 +3352,10 @@ public class RetroNpcMapping
 		NAME_MAPPINGS.put("brutal blue dragon", BRUTAL_BLUE_DRAGON);
 		NAME_MAPPINGS.put("brutal red dragon", BRUTAL_RED_DRAGON);
 		NAME_MAPPINGS.put("brutal black dragon", BRUTAL_BLACK_DRAGON);
+
+		// The look is chosen in get(...)
+		registerMapping(FROST_DRAGON_VARIANT_1, NpcID.FROST_DRAGON);
+		registerMapping(LAVA_DRAGON, NpcID.LAVA_DRAGON, NpcID.LAVA_DRAGON2, NpcID.LAVA_DRAGON3);
 
 		NAME_MAPPINGS.put("skeleton", SKELETON_UNARMED);
 		registerMapping(SKELETON_UNARMED,
@@ -3114,6 +3780,43 @@ public class RetroNpcMapping
 		registerMapping(BLACK_UNICORN_FOAL, NpcID.BLACK_UNICORN_FOAL);
 		registerMapping(ANGRY_UNICORN, NpcID.SOULBANE_ANGER_UNICORN, NpcID.SOULBANE_UNICORN);
 
+		// Misc Birds
+		registerMapping(ENTRANA_FIREBIRD, NpcID.FIRE_BIRD);
+		registerMapping(DESERT_PHOENIX, NpcID.GOLEM_PHOENIX);
+		registerMapping(SEAGULL, NpcID.SARIM_SEAGULL_PIER, NpcID.AKD_SEAGULL_NOOP);
+		registerMapping(SEAGULL_BIG, NpcID.SARIM_SEAGULL_PIER_BIG, NpcID.SARIM_SEAGULL_PIER_BIG_OUTDOORS,
+			NpcID.IG_SEAGULL);
+		registerMapping(CROW, NpcID.CROW, NpcID.CROW4, NpcID.CROW_LUMB_PATROL, NpcID.CROW_LUMB_PATROL4,
+			NpcID.HW24_CROW);
+		registerMapping(CROW_2, NpcID.CROW2, NpcID.CROW5, NpcID.CROW_LUMB_PATROL2, NpcID.CROW_LUMB_PATROL5);
+		registerMapping(CROW_3, NpcID.CROW3, NpcID.CROW6, NpcID.CROW_LUMB_PATROL3, NpcID.CROW_LUMB_PATROL6);
+		registerMapping(JUNGLE_BIRD_GREEN, NpcID.MM_JUNGLE_BIRD_GREEN);
+		registerMapping(JUNGLE_BIRD_BLUE, NpcID.MM_JUNGLE_BIRD_BLUE, NpcID.SW_BIRD_BLUE);
+		registerMapping(GULL, NpcID.SEABIRD1, NpcID.GULL2, NpcID.NAUGHTYSEABIRD);
+		registerMapping(GULL_DARK, NpcID.GULL1, NpcID.TRAWLER_GULL);
+		registerMapping(GULL_BROWN, NpcID.FEVER_SEAGULL, NpcID.SEAGULL);
+		registerMapping(CRIMSON_SWIFT, NpcID.HUNTING_BIRD_JUNGLE);
+		registerMapping(GOLDEN_WARBLER, NpcID.HUNTING_BIRD_DESERT);
+		registerMapping(COPPER_LONGTAIL, NpcID.HUNTING_BIRD_WOODLAND);
+		registerMapping(DUCK, NpcID.DUCK, NpcID.KW_DUCK_GUY, NpcID.DUCK_NOOP);
+		registerMapping(DUCK_FEMALE, NpcID.DUCK_FEMALE, NpcID.DUCK_FEMALE_NOOP);
+		registerMapping(DUCK_ON_LAND, NpcID.DUCK_UPDATE_ON_LAND_DUCK);
+		registerMapping(DUCKLING, NpcID.DUCKLING, NpcID.DUCK_UPDATE_DUCKLINGS);
+
+		// Mummies, paired with their Dec-2006 definitions by ordinal.
+		registerMapping(MUMMY_1, NpcID.DESERTTREASURE_MUMMY_1, NpcID.ICS_LITTLE_MUMMY_1, NpcID.NTK_MUMMY_1);
+		registerMapping(MUMMY_2, NpcID.DESERTTREASURE_MUMMY_2, NpcID.ICS_LITTLE_MUMMY_2, NpcID.NTK_MUMMY_2);
+		registerMapping(MUMMY_3, NpcID.DESERTTREASURE_MUMMY_3, NpcID.ICS_LITTLE_MUMMY_3, NpcID.NTK_MUMMY_3);
+		registerMapping(MUMMY_4, NpcID.DESERTTREASURE_MUMMY_4, NpcID.ICS_LITTLE_MUMMY_4, NpcID.NTK_MUMMY_4);
+		registerMapping(MUMMY_5, NpcID.DESERTTREASURE_MUMMY_5, NpcID.ICS_LITTLE_MUMMY_5, NpcID.NTK_MUMMY_5);
+		registerMapping(BURNING_MUMMY_1, NpcID.DESERTTREASURE_MUMMY_1_ON_FIRE);
+		registerMapping(BURNING_MUMMY_2, NpcID.DESERTTREASURE_MUMMY_2_ON_FIRE);
+		registerMapping(BURNING_MUMMY_3, NpcID.DESERTTREASURE_MUMMY_3_ON_FIRE);
+		registerMapping(BURNING_MUMMY_4, NpcID.DESERTTREASURE_MUMMY_4_ON_FIRE);
+		registerMapping(BURNING_MUMMY_5, NpcID.DESERTTREASURE_MUMMY_5_ON_FIRE);
+		registerMapping(MUMMY_ASHES, NpcID.MUMMY_TURN_TO_ASH, NpcID.MUMMY_F_TURN_TO_ASH);
+		registerMapping(GUARDIAN_MUMMY, NpcID.NTK_MUMMY_GUARDIAN, NpcID.NTK_MUMMY_GUARDIAN_DUMMY);
+
 		// Chompy birds
 		registerMapping(CHOMPY_BIRD, NpcID.CHOMPYBIRD);
 		registerMapping(CHOMPY_BIRD_DEAD, NpcID.CHOMPYBIRD_DEAD);
@@ -3405,6 +4108,69 @@ public class RetroNpcMapping
 		registerMapping(BEAR_CUB_1, NpcID.BROWNBEAR_CUB_1, NpcID.PRIF_GEE);
 		registerMapping(BEAR_CUB_2, NpcID.BROWNBEAR_CUB_2);
 
+		// Terrorbirds, by id only. The name would also take the Terrorbird Guards and the Mutated and
+		// Warped Terrorbirds
+		registerMapping(TERRORBIRD, NpcID.TERRORBIRD, NpcID.TERRORBIRD2, NpcID.TERRORBIRD3);
+		registerMapping(TERRORBIRD_MOUNTED, NpcID.TERRORBIRD_MOUNTED);
+		registerMapping(TERRORBIRD_MOUNTED_SPEAR,
+			NpcID.TERRORBIRD_MOUNTEDSPEAR, NpcID.BATTLEFIELD_TERRORBIRD_MOUNTEDSPEAR,
+			NpcID.BATTLEFIELD_TERRORBIRD_MOUNTEDSPEAR2, NpcID.BATTLEFIELD_TERRORBIRD_MOUNTEDSPEAR3
+		);
+		registerMapping(TERRORCHICK_MOUNTED, NpcID.ALUFT_DELIVERY_MOUNTED_TERRORCHIC);
+
+		// Wolves and dogs, by id only. The names are shared by pets, cutscene copies and later NPCs
+		registerMapping(WOLF, NpcID.WOLF, NpcID.SOS_WAR_WOLF, NpcID.SOS_WAR_WOLF2);
+		registerMapping(WOLF_WHITE, NpcID.PACK_WOLF_WHITER, NpcID.WHITEWOLF_SENTRY, NpcID.WHITEWOLF,
+			NpcID.PACK_WOLF, NpcID.PACK_WOLF2, NpcID.PACK_WOLF3);
+		registerMapping(WOLF_FREMENNIK, NpcID.VIKING_WOLF);
+		registerMapping(BIG_WOLF, NpcID.WOLFPACK_LEADER_WHITER, NpcID.WOLFPACK_LEADER, NpcID.GWENITH_WHITE_WOLF);
+		registerMapping(JUNGLE_WOLF, NpcID.JUNGLE_WOLF);
+		registerMapping(DESERT_WOLF, NpcID.DESERT_WOLF, NpcID.DESERT_WOLF2, NpcID.DESERT_WOLF3);
+		registerMapping(DIRE_WOLF, NpcID.DIREWOLF);
+		registerMapping(DIRE_WOLF_MINION, NpcID.MAG_DIREWOLF_MINION);
+		registerMapping(DIRE_WOLF_ALPHA, NpcID.MAG_DIREWOLF);
+		registerMapping(ICE_WOLF, NpcID.TROLLROMANCE_ICE_WOLF_1, NpcID.TROLLROMANCE_ICE_WOLF_1B);
+		registerMapping(ICE_WOLF_SMALL, NpcID.TROLLROMANCE_ICE_WOLF_2, NpcID.ICE_WOLF_2);
+		registerMapping(ICE_WOLF_PALE, NpcID.ICE_WOLF_1);
+		registerMapping(ICE_WOLF_PALE_LARGE, NpcID.ICE_WOLF_3);
+		registerMapping(ICE_WOLF_LARGE, NpcID.ICE_WOLF_4);
+		registerMapping(ICE_WOLF_LONG, NpcID.ICE_WOLF_5, NpcID.ICE_WOLF_6);
+		registerMapping(DOG, NpcID.DOG);
+		registerMapping(GUARD_DOG,
+			NpcID.GUARDDOG, NpcID.HOSIDIUS_GUARDDOG, NpcID.MURDER_MYSTERY_GUARDDOG,
+			NpcID.VMQ4_JANUS_GUARD_DOG_VISIBLE, NpcID.VMQ4_JANUS_GUARD_DOG_CS
+		);
+		registerMapping(GUARD_DOG_POH, NpcID.POH_GUARDDOG);
+		registerMapping(WILD_DOG, NpcID.DOG_WILD);
+		registerMapping(WILD_DOG_SPIKED, NpcID.DOG_WILD_2);
+		registerMapping(SHADOW_HOUND, NpcID.SHADOW_DOG_WILD);
+		registerMapping(JACKAL, NpcID.ICS_LITTLE_JACKAL, NpcID.ICS_LITTLE_JACKAL_ALT);
+		registerMapping(FOX, NpcID.VIKING_FOX);
+
+		// Canifis, by id only: each werewolf and its human form in the same shirt
+		registerMapping(WOLFMAN_RED, NpcID.CANAFIS_WEREWOLF_MAN1, NpcID.CANAFIS_WEREWOLF_MAN4,
+			NpcID.CANAFIS_WEREWOLF_MAN5, NpcID.CANAFIS_WEREWOLF_MAN8);
+		registerMapping(WOLFMAN_BLUE, NpcID.CANAFIS_WEREWOLF_MAN2, NpcID.CANAFIS_WEREWOLF_MAN7);
+		registerMapping(WOLFMAN_GREEN, NpcID.CANAFIS_WEREWOLF_MAN3, NpcID.CANAFIS_WEREWOLF_MAN6);
+		registerMapping(WOLFWOMAN_PURPLE, NpcID.CANAFIS_WEREWOLF_WOMAN3, NpcID.CANAFIS_WEREWOLF_WOMAN4,
+			NpcID.CANAFIS_WEREWOLF_WOMAN12);
+		registerMapping(WOLFWOMAN_YELLOW, NpcID.CANAFIS_WEREWOLF_WOMAN2, NpcID.CANAFIS_WEREWOLF_WOMAN5,
+			NpcID.CANAFIS_WEREWOLF_WOMAN8, NpcID.CANAFIS_WEREWOLF_WOMAN9);
+		registerMapping(WOLFWOMAN_RED, NpcID.CANAFIS_WEREWOLF_WOMAN1, NpcID.CANAFIS_WEREWOLF_WOMAN6,
+			NpcID.CANAFIS_WEREWOLF_WOMAN7, NpcID.CANAFIS_WEREWOLF_WOMAN10, NpcID.CANAFIS_WEREWOLF_WOMAN11);
+		registerMapping(WOLFMAN_GREEN_GODWARS, NpcID.GODWARS_ANCIENT_WEREWOLF1);
+		registerMapping(WOLFMAN_BLUE_GODWARS, NpcID.GODWARS_ANCIENT_WEREWOLF2);
+		registerMapping(WEREWOLF_GUARD, NpcID.WAA_WEREWOLF_GUARD);
+		registerMapping(CANIFIS_MAN_RED, NpcID.CANAFIS_MAN1, NpcID.CANAFIS_MAN4, NpcID.CANAFIS_MAN5,
+			NpcID.CANAFIS_MAN8);
+		registerMapping(CANIFIS_MAN_BLUE, NpcID.CANAFIS_MAN2, NpcID.CANAFIS_MAN7);
+		registerMapping(CANIFIS_MAN_GREEN, NpcID.CANAFIS_MAN3, NpcID.CANAFIS_MAN6);
+		registerMapping(CANIFIS_WOMAN_PURPLE, NpcID.CANAFIS_WOMAN3, NpcID.CANAFIS_WOMAN4, NpcID.CANAFIS_WOMAN12);
+		registerMapping(CANIFIS_WOMAN_YELLOW, NpcID.CANAFIS_WOMAN2, NpcID.CANAFIS_WOMAN5, NpcID.CANAFIS_WOMAN8,
+			NpcID.CANAFIS_WOMAN9);
+		registerMapping(CANIFIS_WOMAN_RED, NpcID.CANAFIS_WOMAN1, NpcID.CANAFIS_WOMAN6, NpcID.CANAFIS_WOMAN7,
+			NpcID.CANAFIS_WOMAN10, NpcID.CANAFIS_WOMAN11);
+
 		// Fishing spots. Since Sailing every shoreline spot draws 41238 on the minnow clip; the 2005
 		// ripple 1491 and clips 447/448 all survive, so the cache path draws it. 2005 only knew
 		// "Fishing spot" - the rod spots were renamed in 2018
@@ -3661,6 +4427,18 @@ public class RetroNpcMapping
 			return null;
 		}
 		return resolved;
+	}
+
+	/** As {@link #get(int, String, GoblinEra)}, with the Frost dragon in the look asked for. */
+	public static RetroNpcData get(int npcId, String npcName, GoblinEra era, FrostDragonLook frost)
+	{
+		RetroNpcData data = get(npcId, npcName, era);
+		if (data != null && data.getCategory() == RetroNpcCategory.FROST_DRAGONS
+			&& frost == FrostDragonLook.VARIANT_2)
+		{
+			return FROST_DRAGON_VARIANT_2;
+		}
+		return data;
 	}
 
 	private static RetroNpcData resolve(int npcId, String nameLower)

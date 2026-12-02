@@ -26,8 +26,10 @@ package com.retronpcswapper;
 
 import com.retronpcswapper.chathead.RetroHead;
 import com.retronpcswapper.inject.RetroAssetBundle;
+import com.retronpcswapper.inject.RetroBlend;
 import com.retronpcswapper.inject.RetroClip;
 import com.retronpcswapper.inject.RetroDecals;
+import com.retronpcswapper.inject.RetroFrameTiming;
 import com.retronpcswapper.inject.RetroLighter;
 import com.retronpcswapper.inject.RetroMesh;
 import com.retronpcswapper.inject.RetroMeshMerger;
@@ -38,6 +40,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -63,6 +66,12 @@ public class RetroModelCache
 {
 	@Inject
 	private Client client;
+
+	@Inject
+	private RetroAnimationSmoothing smoothing;
+
+	/** Per-NPC frame clocks for smoothing, keyed by instance: same-id NPCs sit on different frames. */
+	private final Map<NPC, NpcClocks> clocks = new IdentityHashMap<>();
 
 	/** Unposed, lit retro models keyed by NPC id. */
 	private final Map<Integer, Model> baseModels = new HashMap<>();
@@ -100,6 +109,8 @@ public class RetroModelCache
 
 	private GoblinEra goblinEra = GoblinEra.RETRO_2005;
 
+	private FrostDragonLook frostDragonLook = FrostDragonLook.VARIANT_1;
+
 	/**
 	 * Whether chickens are enlarged to match modern OSRS model/hitbox. Off draws them at the size
 	 * their 2005 definitions asked for - see {@link RetroNpcMapping#at2005Size}.
@@ -125,6 +136,9 @@ public class RetroModelCache
 	private final Set<Integer> headless = new HashSet<>();
 
 	private final RetroSkinner skinner = new RetroSkinner();
+
+	/** Scratch blend for the injected path, reused per draw. */
+	private final RetroBlend blend = new RetroBlend();
 
 	/** Scratch pose buffers for the skinner comparison, grown to whatever mesh needs them. */
 	private float[] skinnedX = new float[0];
@@ -157,6 +171,24 @@ public class RetroModelCache
 	public boolean isSubstituted(int npcId)
 	{
 		return substituted.contains(npcId);
+	}
+
+	/**
+	 * Whether this NPC id is drawn from the bundle, and the bundle has a clip for this animation on
+	 * the rig its stance uses. A clip keyed there for some other NPC is on another rig, and is not
+	 * one this NPC can play.
+	 */
+	public boolean injectsClip(int npcId, int animation, int stanceAnimation)
+	{
+		InjectedModel injectedModel = injectedModels.get(npcId);
+		if (injectedModel == null)
+		{
+			return false;
+		}
+
+		RetroClip clip = bundle.getClip(injectedModel.keyBase + animation);
+		RetroClip stance = bundle.getClip(injectedModel.keyBase + stanceAnimation);
+		return clip != null && stance != null && clip.getRigId() == stance.getRigId();
 	}
 
 	/**
@@ -319,10 +351,32 @@ public class RetroModelCache
 
 		Animation action = animation(npc.getAnimation());
 		Animation pose = animation(npc.getPoseAnimation());
-		Model posed = client.applyTransformations(base, action, npc.getAnimationFrame(), pose,
-			npc.getPoseAnimationFrame());
+		int actionFrame = npc.getAnimationFrame();
+		int poseFrame = npc.getPoseAnimationFrame();
+		boolean acting = acting(action, actionFrame);
+		Animation single = acting ? action : pose;
+		int frame = acting ? actionFrame : poseFrame;
+		// The client keeps a non-idle pose under an action, interleaved and never blended
+		boolean layered = acting && npc.getPoseAnimation() != npc.getIdlePoseAnimation();
 
-		verifySkinning(npc, posed);
+		Model posed;
+		if (!layered && smoothing.blends(single) && frame >= 0 && frame < single.getFrameLengths().length)
+		{
+			if (skinningCheckWanted(npc))
+			{
+				// The one-shot comparison needs the client's plain frame, which the blend never shows
+				verifySkinning(npc, client.applyTransformations(base, single, frame, null, 0));
+			}
+			// One animation only: the client does not blend when handed two
+			FrameClock clock = acting ? clocks(npc).action : clocks(npc).pose;
+			int elapsed = clock.elapsed(single.getId(), frame, client.getGameCycle(), single.getFrameLengths()[frame]);
+			posed = client.applyTransformations(base, single, RetroFrameTiming.pack(frame, elapsed, !acting), null, 0);
+		}
+		else
+		{
+			posed = client.applyTransformations(base, action, actionFrame, pose, poseFrame);
+			verifySkinning(npc, posed);
+		}
 
 		if (posed == null || !useInjectionPipeline)
 		{
@@ -334,6 +388,28 @@ public class RetroModelCache
 		// than at the consumer.
 		injected.copyFrom(posed);
 		return injected;
+	}
+
+	private NpcClocks clocks(NPC npc)
+	{
+		return clocks.computeIfAbsent(npc, k -> new NpcClocks());
+	}
+
+	/** Drops a despawned NPC's frame clocks. */
+	public void forget(NPC npc)
+	{
+		clocks.remove(npc);
+	}
+
+	public void clearClocks()
+	{
+		clocks.clear();
+	}
+
+	/** Whether the action channel is showing, as the client decides it. */
+	static boolean acting(Animation action, int frame)
+	{
+		return action != null && frame >= 0 && frame < action.getNumFrames();
 	}
 
 	/**
@@ -388,7 +464,8 @@ public class RetroModelCache
 		// Recolor before lighting, not after: lit colors are baked once and never recomputed, so
 		// a recolor applied afterward would have nothing left to bite on. Retro dragon meshes are
 		// greyscale ramps, so this is what separates a red dragon from a black one.
-		short[] colors = recolored(mesh.getFaceColors(), data);
+		short[] baseColors = mesh.getFaceColors();
+		short[] colors = recolored(baseColors, data);
 
 		mesh = scaled(mesh, colors, data.getScaleXZ(), data.getScaleY(), data.getOffsetZ());
 
@@ -399,6 +476,9 @@ public class RetroModelCache
 		{
 			mesh = paintedOver(mesh, modelIds, faceStarts, paintedOver);
 		}
+
+		// Before lighting, which shades a textured face from grey rather than its colour
+		mesh = withMaterials(mesh, baseColors, modelIds, faceStarts, data.getFaceMaterials());
 
 		int faceCount = mesh.getFaceCount();
 		int[] colors1 = new int[faceCount];
@@ -412,6 +492,7 @@ public class RetroModelCache
 			ModelData.DEFAULT_AMBIENT, ModelData.DEFAULT_CONTRAST,
 			ModelData.DEFAULT_X, ModelData.DEFAULT_Y, ModelData.DEFAULT_Z,
 			colors1, colors2, colors3);
+		hideColors(baseColors, data.getHiddenColors(), colors3);
 
 		InjectedModel injectedModel = new InjectedModel(mesh, keyBase);
 		injectedModel.model.bind(mesh, colors1, colors2, colors3);
@@ -424,6 +505,148 @@ public class RetroModelCache
 			}
 		}
 		return injectedModel;
+	}
+
+	/** Hides each face whose unrecoloured colour is one of {@code hidden}. */
+	static void hideColors(short[] baseColors, short[] hidden, int[] colors3)
+	{
+		for (int face = 0; face < colors3.length; face++)
+		{
+			for (short color : hidden)
+			{
+				if (baseColors[face] == color)
+				{
+					colors3[face] = RetroLighter.HIDDEN;
+					break;
+				}
+			}
+		}
+	}
+
+	private static final short TEXTURED_FACE_COLOR = 127;
+
+	/** A copy with each material's texture and transparency on the faces it selects. */
+	static RetroMesh withMaterials(RetroMesh mesh, short[] baseColors, int[] modelIds, int[] faceStarts,
+		RetroFaceMaterial[] materials)
+	{
+		if (materials.length == 0)
+		{
+			return mesh;
+		}
+
+		// Null columns stay null unless a material fills them: null is the opaque, untextured path
+		byte[] transparencies = mesh.getFaceTransparencies();
+		short[] textures = mesh.getFaceTextures();
+		byte[] textureCoords = mesh.getTextureCoords();
+		short[] colors = mesh.getFaceColors();
+		boolean ownTransparencies = false;
+		boolean ownTextures = false;
+
+		int[] i1 = mesh.getFaceIndices1();
+		int[] i2 = mesh.getFaceIndices2();
+		int[] i3 = mesh.getFaceIndices3();
+
+		for (RetroFaceMaterial material : materials)
+		{
+			int part = indexOf(modelIds, material.getPartId());
+			if (part == -1)
+			{
+				log.debug("Face material part {} is not among parts {}", material.getPartId(),
+					Arrays.toString(modelIds));
+				continue;
+			}
+
+			boolean[] inGroups = null;
+			if (material.getGroups().length > 0)
+			{
+				inGroups = new boolean[mesh.getVerticesCount()];
+				for (int group : material.getGroups())
+				{
+					for (int vertex : mesh.getVertexGroup(group))
+					{
+						inGroups[vertex] = true;
+					}
+				}
+			}
+
+			for (int face = faceStarts[part]; face < faceStarts[part + 1]; face++)
+			{
+				if (!matches(material.getColors(), baseColors[face]))
+				{
+					continue;
+				}
+				if (inGroups != null && !(inGroups[i1[face]] && inGroups[i2[face]] && inGroups[i3[face]]))
+				{
+					continue;
+				}
+
+				if (material.getTexture() != RetroFaceMaterial.UNSET)
+				{
+					if (!ownTextures)
+					{
+						if (textures == null)
+						{
+							textures = new short[mesh.getFaceCount()];
+							Arrays.fill(textures, (short) -1);
+							if (textureCoords == null)
+							{
+								// No texture triangle: the renderer maps the image to the face itself
+								textureCoords = new byte[mesh.getFaceCount()];
+								Arrays.fill(textureCoords, (byte) -1);
+							}
+						}
+						else
+						{
+							textures = textures.clone();
+						}
+						colors = colors.clone();
+						ownTextures = true;
+					}
+					textures[face] = (short) material.getTexture();
+					// What the cache's own textured faces carry
+					colors[face] = TEXTURED_FACE_COLOR;
+				}
+				if (material.getTransparency() != RetroFaceMaterial.UNSET)
+				{
+					if (!ownTransparencies)
+					{
+						transparencies = transparencies == null
+							? new byte[mesh.getFaceCount()] : transparencies.clone();
+						ownTransparencies = true;
+					}
+					transparencies[face] = (byte) material.getTransparency();
+				}
+			}
+		}
+
+		if (!ownTextures && !ownTransparencies)
+		{
+			return mesh;
+		}
+
+		return new RetroMesh(mesh.getId(), mesh.getPriority(),
+			mesh.getVerticesX(), mesh.getVerticesY(), mesh.getVerticesZ(),
+			i1, i2, i3,
+			colors, mesh.getFaceRenderTypes(), transparencies,
+			mesh.getFaceRenderPriorities(), textures,
+			textureCoords, mesh.getTexIndices1(), mesh.getTexIndices2(),
+			mesh.getTexIndices3(), mesh.getVertexGroups());
+	}
+
+	private static boolean matches(short[] colors, short color)
+	{
+		if (colors.length == 0)
+		{
+			return true;
+		}
+		for (short candidate : colors)
+		{
+			if (candidate == color)
+			{
+				return true;
+			}
+		}
+		return false;
 	}
 
 	/** Where each part's faces begin in the merged mesh, which keeps them in part order. */
@@ -639,19 +862,41 @@ public class RetroModelCache
 			reportAction(npc.getId(), action, frame, clip);
 		}
 
+		boolean acting = true;
 		if (clip == null || !clip.hasFrame(frame))
 		{
 			int pose = npc.getPoseAnimation();
 			clip = pose == -1 ? null : bundle.getClip(keyBase + pose);
 			frame = npc.getPoseAnimationFrame();
+			acting = false;
 		}
 
 		RetroRig rig = clip == null ? null : bundle.getRig(clip.getRigId());
 
+		// Clocks follow the live animation id, not the bundle key; the id gate keeps smoothing-off free
+		int liveId = acting ? action : npc.getPoseAnimation();
+		Animation live = clip != null && rig != null && smoothing.blends(liveId) ? animation(liveId) : null;
+		int[] lengths = live == null ? null : live.getFrameLengths();
+		boolean blended = false;
+		if (lengths != null && frame >= 0 && frame < lengths.length && !live.isMayaAnim())
+		{
+			FrameClock clock = acting ? clocks(npc).action : clocks(npc).pose;
+			int elapsed = clock.elapsed(liveId, frame, client.getGameCycle(), lengths[frame]);
+			blended = blend.compute(clip, frame, elapsed, lengths, live.getFrameStep(), !acting);
+		}
+
 		// A missing clip is not a failure - it leaves the mesh in its rest pose, which is far better
 		// than not drawing the NPC at all
-		skinner.pose(mesh, rig, clip, frame,
-			model.getVerticesX(), model.getVerticesY(), model.getVerticesZ());
+		if (blended)
+		{
+			skinner.pose(mesh, rig, clip, frame, blend.next, blend.t, blend.interval,
+				model.getVerticesX(), model.getVerticesY(), model.getVerticesZ());
+		}
+		else
+		{
+			skinner.pose(mesh, rig, clip, frame,
+				model.getVerticesX(), model.getVerticesY(), model.getVerticesZ());
+		}
 		model.calculateBoundsCylinder();
 
 		return model;
@@ -711,6 +956,13 @@ public class RetroModelCache
 		}
 	}
 
+	/** One NPC's action and pose frame clocks. */
+	private static final class NpcClocks
+	{
+		final FrameClock action = new FrameClock();
+		final FrameClock pose = new FrameClock();
+	}
+
 	/**
 	 * Checks {@link RetroSkinner} against the client's own animation for the same mesh and frame.
 	 * <p>
@@ -725,33 +977,16 @@ public class RetroModelCache
 	 */
 	private void verifySkinning(NPC npc, Model posed)
 	{
-		// Nothing but a debug line comes of this, and it runs per NPC per frame, so it does not run
-		// at all unless someone is reading. Tested before the one-shot flag, so enabling debug
-		// mid-session still gets a comparison rather than finding the shot already spent.
-		if (!log.isDebugEnabled() || skinningVerified || posed == null || npc.getAnimation() != -1)
+		// Re-asked so the plain two-animation caller needs no gate of its own
+		if (posed == null || !skinningCheckWanted(npc))
 		{
 			return;
 		}
 
-		Integer meshId = meshIds.get(npc.getId());
-		if (meshId == null)
-		{
-			return;
-		}
-
-		RetroMesh mesh = bundle.getMesh(meshId);
+		RetroMesh mesh = bundle.getMesh(meshIds.get(npc.getId()));
 		RetroClip clip = bundle.getClip(npc.getPoseAnimation());
-		if (mesh == null || clip == null)
-		{
-			return;
-		}
-
 		RetroRig rig = bundle.getRig(clip.getRigId());
 		int frame = npc.getPoseAnimationFrame();
-		if (rig == null || !clip.hasFrame(frame))
-		{
-			return;
-		}
 
 		try
 		{
@@ -767,6 +1002,36 @@ public class RetroModelCache
 			skinningVerified = true;
 			log.debug("Skinning comparison failed", ex);
 		}
+	}
+
+	/**
+	 * Whether {@link #verifySkinning} has a comparison to make for this NPC.
+	 * <p>
+	 * Nothing but a debug line comes of it, and it is asked per NPC per frame, so it is off unless
+	 * someone is reading. Tested before the one-shot flag, so enabling debug mid-session still gets
+	 * a comparison rather than finding the shot already spent.
+	 */
+	private boolean skinningCheckWanted(NPC npc)
+	{
+		if (!log.isDebugEnabled() || skinningVerified || npc.getAnimation() != -1)
+		{
+			return false;
+		}
+
+		Integer meshId = meshIds.get(npc.getId());
+		if (meshId == null)
+		{
+			return false;
+		}
+
+		RetroMesh mesh = bundle.getMesh(meshId);
+		RetroClip clip = bundle.getClip(npc.getPoseAnimation());
+		if (mesh == null || clip == null)
+		{
+			return false;
+		}
+
+		return bundle.getRig(clip.getRigId()) != null && clip.hasFrame(npc.getPoseAnimationFrame());
 	}
 
 	/** Returns whether the comparison actually ran, so a skip does not consume the one shot. */
@@ -865,6 +1130,23 @@ public class RetroModelCache
 	}
 
 	/**
+	 * Switches the Frost dragon's look. Client thread only.
+	 */
+	public void setFrostDragonLook(FrostDragonLook frostDragonLook)
+	{
+		if (this.frostDragonLook == frostDragonLook)
+		{
+			return;
+		}
+
+		this.frostDragonLook = frostDragonLook;
+		log.debug("Frost dragon look {}", frostDragonLook);
+
+		// The id resolves to a different row per look, so what was built for it is stale
+		flushBuiltModels();
+	}
+
+	/**
 	 * Turns the chicken enlargement on or off. Client thread only.
 	 */
 	public void setIncreaseChickenSize(boolean increaseChickenSize)
@@ -913,6 +1195,7 @@ public class RetroModelCache
 		unbuildable.clear();
 		heads.clear();
 		headless.clear();
+		clocks.clear();
 	}
 
 	private Model build(RetroNpcData data)

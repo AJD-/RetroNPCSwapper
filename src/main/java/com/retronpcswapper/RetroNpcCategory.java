@@ -74,8 +74,24 @@ public enum RetroNpcCategory
 	UNICORNS(RetroNpcConfig::swapUnicorns, Geometry.BUNDLE_ONLY, Trait.ID_ONLY),
 	// Shares the Unicorns toggle
 	ANGRY_UNICORNS(RetroNpcConfig::swapUnicorns, Geometry.CACHE, Trait.ID_ONLY),
+	MISC_BIRDS(RetroNpcConfig::swapMiscBirds, Geometry.CACHE, Trait.ID_ONLY),
+	// Shares the Misc Birds toggle
+	MISC_BIRD_DUCKS(RetroNpcConfig::swapMiscBirds, Geometry.BUNDLE_ONLY, Trait.ID_ONLY),
 	CHOMPY_BIRDS(RetroNpcConfig::swapChompyBirds, Geometry.BUNDLE_ONLY, Trait.ID_ONLY),
-	FISHING_SPOTS(RetroNpcConfig::swapFishingSpots, Geometry.CACHE);
+	FISHING_SPOTS(RetroNpcConfig::swapFishingSpots, Geometry.CACHE),
+	TERRORBIRDS(RetroNpcConfig::swapTerrorbirds, Geometry.CACHE, Trait.ID_ONLY),
+	WOLVES(RetroNpcConfig::swapWolves, Geometry.CACHE, Trait.ID_ONLY),
+	// Shares the Wolves toggle; the bundle binds the dog mesh as the death animation was off by one vertex
+	DOGS(RetroNpcConfig::swapWolves, Geometry.BUNDLE_PREFERRED, Trait.ID_ONLY),
+	WEREWOLVES(config -> config.werewolfMode() != WerewolfMode.MODERN, Geometry.CACHE, Trait.ID_ONLY),
+	// Shares the Werewolves dropdown; the human forms, under All alone
+	CANIFIS_CITIZENS(config -> config.werewolfMode() == WerewolfMode.ALL, Geometry.BUNDLE_ONLY, Trait.ID_ONLY),
+	FROST_DRAGONS(config -> config.frostDragons() != FrostDragonLook.MODERN, Geometry.BUNDLE_ONLY, Trait.ID_ONLY),
+	LAVA_DRAGONS(RetroNpcConfig::swapLavaDragons, Geometry.BUNDLE_ONLY, Trait.ID_ONLY),
+	// The plain mummies: only the bundle holds their 2006 emerge
+	MUMMIES(RetroNpcConfig::swapMummies, Geometry.BUNDLE_PREFERRED, Trait.ID_ONLY),
+	// Shares the Mummies toggle: on fire, ashes and the Guardian
+	OTHER_MUMMIES(RetroNpcConfig::swapMummies, Geometry.CACHE, Trait.ID_ONLY);
 
 	/** Where a category's 2005 geometry and clips come from. */
 	enum Geometry

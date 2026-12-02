@@ -12,7 +12,11 @@ import java.util.Set;
 
 import com.retronpcswapper.inject.*;
 import net.runelite.api.gameval.AnimationID;
+import net.runelite.cache.IndexType;
 import net.runelite.cache.definitions.ModelDefinition;
+import net.runelite.cache.definitions.SequenceDefinition;
+import net.runelite.cache.definitions.loaders.ModelLoader;
+import net.runelite.cache.fs.Archive;
 import net.runelite.cache.fs.Store;
 import org.junit.Test;
 import static org.junit.Assert.*;
@@ -31,12 +35,30 @@ import static org.junit.Assume.assumeTrue;
 public class RetroAssetGeneratorTest
 {
 	private static final File RETRO_CACHE_DIR = new File("retrocache/2005cache");
+	private static final File NOV_CACHE_DIR = new File("retrocache/nov2005cache");
 
 	/** Skeleton ready and walk - 2 and 8 frames in both caches. */
 	private static final int[] SKELETON_SEQUENCES = {262, 259};
 
 	/** BEAR_WALK through BEAR_DEATH - every 2005 bear sequence, with equal frame counts in both caches. */
 	private static final int[] BEAR_SEQUENCES = {37, 38, 39, 40, 41, 42, 43, 44};
+
+	/** FIREBIRD_* 114-118 and BIRD_* 341-345, left behind by the bird rework. */
+	private static final int[] MISC_BIRD_SEQUENCES = {114, 115, 116, 117, 118, 341, 342, 343, 344, 345};
+
+	/** CROW_WALK and the three crow idles, Nov-2005 only. */
+	private static final int[] CROW_SEQUENCES = {1722, 1723, 1724, 1725};
+	/** DOG_WALK through DOG_DEATH. */
+	private static final int[] DOG_SEQUENCES = {74, 75, 76, 77, 78};
+
+	private static final int WEREWOLF_MESH = 3557;
+	private static final int[] WEREWOLF_SEQUENCES = {1079, 1080, 1081, 1082, 1083};
+
+	/** TERRORBIRD_WALK through TERRORBIRD_DEATH. */
+	private static final int[] TERRORBIRD_SEQUENCES = {321, 322, 323, 324, 325};
+
+	/** TERRORBIRD_MOUNTED_WALK through TERRORBIRD_MOUNTED_DEATH. */
+	private static final int[] MOUNTED_TERRORBIRD_SEQUENCES = {326, 327, 328, 329, 330, 331};
 
 	/**
 	 * Checks the runtime merge against the generator's own, over real cache geometry.
@@ -241,6 +263,35 @@ public class RetroAssetGeneratorTest
 		assertArrayEquals(new int[]{0, 0, 0, 1}, mapping);
 	}
 
+	/**
+	 * The 2006 mummy emerge, eight frames of three ticks, under a rework sequence of twenty frames of
+	 * six: it keeps its own half second, shows the pose due as each live frame starts, and ends on
+	 * its last pose instead of holding it for the two seconds left.
+	 */
+	@Test
+	public void testAnOrphanedClipPlaysOnceInRealTimeAndEnds()
+	{
+		int[] liveLengths = new int[20];
+		Arrays.fill(liveLengths, 6);
+		int[] sourceLengths = new int[8];
+		Arrays.fill(sourceLengths, 3);
+
+		assertArrayEquals(new int[]{0, 2, 4, 6, 7}, RetroAssetGenerator.playOnce(liveLengths, sourceLengths));
+	}
+
+	/** Frames of equal length map straight through, with no pose added or dropped. */
+	@Test
+	public void testAnOrphanedClipOfEqualPaceMapsStraightThrough()
+	{
+		int[] liveLengths = new int[20];
+		Arrays.fill(liveLengths, 6);
+		int[] sourceLengths = new int[8];
+		Arrays.fill(sourceLengths, 6);
+
+		assertArrayEquals(new int[]{0, 1, 2, 3, 4, 5, 6, 7},
+			RetroAssetGenerator.playOnce(liveLengths, sourceLengths));
+	}
+
 	@Test
 	public void testRetroAndLiveClipPathsAgreeOnTheSkeleton() throws Exception
 	{
@@ -256,6 +307,156 @@ public class RetroAssetGeneratorTest
 	public void testRetroAndLiveClipPathsAgreeOnTheBear() throws Exception
 	{
 		assertClipPathsAgree(BEAR_SEQUENCES);
+	}
+
+	/** Misc Birds rests on these: the firebird and flying bird clips survive on their 2005 rigs. */
+	@Test
+	public void testRetroAndLiveClipPathsAgreeOnTheMiscBirds() throws Exception
+	{
+		assertClipPathsAgree(MISC_BIRD_SEQUENCES);
+	}
+
+	@Test
+	public void testRetroAndLiveClipPathsAgreeOnTheNovCrows() throws Exception
+	{
+		assertClipPathsAgree(NOV_CACHE_DIR, CROW_SEQUENCES);
+	}
+
+	/** The land duck hides colour 127, which must be the flat water ripples and nothing else. */
+	@Test
+	public void testTheDuckRipplesAreItsOnlyWhiteFaces() throws Exception
+	{
+		assumeTrue("2005 cache not present at " + RETRO_CACHE_DIR, RETRO_CACHE_DIR.exists());
+		RetroCacheReader retro = new RetroCacheReader(RETRO_CACHE_DIR);
+		assertTrue(retro.init());
+		try
+		{
+			ModelDefinition duck = RetroAssetGenerator.decodeRetroModel(retro, 2847);
+			int ripples = 0;
+			for (int f = 0; f < duck.faceCount; f++)
+			{
+				if (duck.faceColors[f] != 127)
+				{
+					continue;
+				}
+				ripples++;
+				assertEquals("face " + f, 0, duck.vertexY[duck.faceIndices1[f]]);
+				assertEquals("face " + f, 0, duck.vertexY[duck.faceIndices2[f]]);
+				assertEquals("face " + f, 0, duck.vertexY[duck.faceIndices3[f]]);
+			}
+			assertEquals(30, ripples);
+		}
+		finally
+		{
+			retro.close();
+		}
+	}
+
+	/** Every Misc Birds mesh but the duck is its 2005 self in live; {cache, mesh}. */
+	@Test
+	public void testTheCacheBackedBirdMeshesAreIdenticalInLive() throws Exception
+	{
+		File liveDir = RetroAssetGenerator.resolveLiveCacheDir();
+		assumeTrue("live cache not present", liveDir != null);
+		assumeTrue("2005 cache not present at " + RETRO_CACHE_DIR, RETRO_CACHE_DIR.exists());
+		assumeTrue("Nov-2005 cache not present at " + NOV_CACHE_DIR, NOV_CACHE_DIR.exists());
+
+		Object[][] meshes = {{RETRO_CACHE_DIR, 2850}, {RETRO_CACHE_DIR, 2861}, {RETRO_CACHE_DIR, 4836},
+			{NOV_CACHE_DIR, 5443}, {NOV_CACHE_DIR, 6205}, {NOV_CACHE_DIR, 9462}};
+		try (Store store = new Store(liveDir))
+		{
+			store.load();
+			for (Object[] row : meshes)
+			{
+				RetroCacheReader retro = new RetroCacheReader((File) row[0]);
+				assertTrue("could not open " + row[0], retro.init());
+				try
+				{
+					int id = (int) row[1];
+					ModelDefinition old = RetroAssetGenerator.decodeRetroModel(retro, id);
+					ModelDefinition live = loadLiveModel(store, id);
+					assertEquals("vertices " + id, old.vertexCount, live.vertexCount);
+					assertEquals("faces " + id, old.faceCount, live.faceCount);
+					assertArrayEquals("x " + id, old.vertexX, live.vertexX);
+					assertArrayEquals("y " + id, old.vertexY, live.vertexY);
+					assertArrayEquals("z " + id, old.vertexZ, live.vertexZ);
+					assertArrayEquals("colours " + id, old.faceColors, live.faceColors);
+					assertArrayEquals("rig " + id, old.getVertexGroups(), live.getVertexGroups());
+				}
+				finally
+				{
+					retro.close();
+				}
+			}
+
+			// The duck is not, which is why it is bundled
+			RetroCacheReader feb = new RetroCacheReader(RETRO_CACHE_DIR);
+			assertTrue(feb.init());
+			try
+			{
+				assertNotEquals(RetroAssetGenerator.decodeRetroModel(feb, 2847).vertexCount,
+					loadLiveModel(store, 2847).vertexCount);
+			}
+			finally
+			{
+				feb.close();
+			}
+		}
+	}
+
+	private static ModelDefinition loadLiveModel(Store store, int id) throws Exception
+	{
+		Archive archive = store.getIndex(IndexType.MODELS).getArchive(id);
+		assertNotNull("live archive " + id, archive);
+		return new ModelLoader().load(id, archive.decompress(store.getStorage().loadArchive(archive)));
+	}
+
+	/**
+	 * Duck seqs 7-9 are keyed under carriers chosen by frame count: the 8-frame walk takes seq 7 frame
+	 * for frame (24 cycles against 2005's 32, the closest carrier), 1014 takes seq 8 likewise, and
+	 * 3468 plays seq 9 once and holds.
+	 */
+	@Test
+	public void testDuckClipsMapOntoTheirCarriers() throws Exception
+	{
+		File liveDir = RetroAssetGenerator.resolveLiveCacheDir();
+		assumeTrue("live cache not present", liveDir != null);
+		assumeTrue("2005 cache not present at " + RETRO_CACHE_DIR, RETRO_CACHE_DIR.exists());
+
+		RetroCacheReader retro = new RetroCacheReader(RETRO_CACHE_DIR);
+		assertTrue("could not open the 2005 cache", retro.init());
+		try (Store store = new Store(liveDir))
+		{
+			store.load();
+			Map<Integer, RetroSeqDefinition> sequences = RetroAssetGenerator.decodeRetroSequences(retro);
+
+			int[] straight = {0, 1, 2, 3, 4, 5, 6, 7};
+			assertArrayEquals(straight, duckMapping(store, sequences, AnimationID.DUCK_REWORK_WALK, 7));
+			assertArrayEquals(new int[]{0, 1, 2, 3, 4, 5, 6, 7, 8, 9},
+				duckMapping(store, sequences, AnimationID.SEAGULL_DEFEND, 8));
+			assertArrayEquals(new int[]{0, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9},
+				duckMapping(store, sequences, AnimationID.SEAGULL_ATTACK, 8));
+
+			int[] death = duckMapping(store, sequences, AnimationID.DUCK_REWORK_DEATH, 9);
+			assertArrayEquals(straight, Arrays.copyOf(death, 8));
+			for (int i = 8; i < death.length; i++)
+			{
+				assertEquals("and then hold the corpse", 7, death[i]);
+			}
+		}
+		finally
+		{
+			retro.close();
+		}
+	}
+
+	private static int[] duckMapping(Store store, Map<Integer, RetroSeqDefinition> sequences, int liveId, int retroId)
+		throws Exception
+	{
+		SequenceDefinition live = RetroAssetGenerator.loadSequence(store, liveId);
+		RetroSeqDefinition old = sequences.get(retroId);
+		return RetroAssetGenerator.resample(live.frameLengths, old.getFrameLengths(), live.frameIDs.length,
+			old.getFrameCount());
 	}
 
 	/**
@@ -335,13 +536,113 @@ public class RetroAssetGeneratorTest
 		return true;
 	}
 
-	private static void assertClipPathsAgree(int[] sequenceIds) throws Exception
+	/**
+	 * What the Terrorbirds category rests on: nothing live plays 321-331 any more, but they still
+	 * hold the 2005 frames. Live framemap 345 appends five transforms the bird clips never use.
+	 */
+	@Test
+	public void testRetroAndLiveClipPathsAgreeOnTheTerrorbirds() throws Exception
+	{
+		assertClipPathsAgree(TERRORBIRD_SEQUENCES, true);
+		assertClipPathsAgree(MOUNTED_TERRORBIRD_SEQUENCES, false);
+	}
+
+	/** What the Wolves category rests on: nothing live plays 74-78 any more, but they hold the 2005 frames. */
+	@Test
+	public void testRetroAndLiveClipPathsAgreeOnTheWolves() throws Exception
+	{
+		assertClipPathsAgree(DOG_SEQUENCES);
+	}
+
+	/**
+	 * What the Werewolves category rests on. Live renumbered mesh 3557's vertex groups and moved its
+	 * clips to a rig of their own, so the paths cannot be compared op for op; the poses can.
+	 */
+	@Test
+	public void testLiveWerewolfClipsPoseTheMeshAsIn2005() throws Exception
 	{
 		File liveDir = RetroAssetGenerator.resolveLiveCacheDir();
 		assumeTrue("live cache not present", liveDir != null);
 		assumeTrue("2005 cache not present at " + RETRO_CACHE_DIR, RETRO_CACHE_DIR.exists());
 
 		RetroCacheReader retro = new RetroCacheReader(RETRO_CACHE_DIR);
+		assertTrue("could not open the 2005 cache", retro.init());
+
+		try (Store store = new Store(liveDir))
+		{
+			store.load();
+
+			RetroMesh retroMesh = RetroAssetGenerator.toMeshForTest(WEREWOLF_MESH,
+				RetroAssetGenerator.decodeRetroModel(retro, WEREWOLF_MESH));
+			RetroMesh liveMesh = RetroAssetGenerator.toMeshForTest(WEREWOLF_MESH,
+				loadLiveModel(store, WEREWOLF_MESH));
+			int count = retroMesh.getVerticesCount();
+			assertEquals("vertex count", count, liveMesh.getVerticesCount());
+			assertArrayEquals("rest x", retroMesh.getVerticesX(), liveMesh.getVerticesX(), 0f);
+			assertArrayEquals("rest y", retroMesh.getVerticesY(), liveMesh.getVerticesY(), 0f);
+			assertArrayEquals("rest z", retroMesh.getVerticesZ(), liveMesh.getVerticesZ(), 0f);
+
+			RetroFrameIndex frames = RetroFrameDecoder.decodeAll(retro);
+			Map<Integer, RetroSeqDefinition> sequences = RetroAssetGenerator.decodeRetroSequences(retro);
+			Map<Integer, RetroRig> rigs = new LinkedHashMap<>();
+			RetroSkinner skinner = new RetroSkinner();
+			float[][] was = new float[3][count];
+			float[][] now = new float[3][count];
+
+			for (int sequenceId : WEREWOLF_SEQUENCES)
+			{
+				RetroClip live = RetroAssetGenerator.buildClip(store, sequenceId, rigs);
+				RetroClip retroClip =
+					RetroAssetGenerator.buildRetroClip(store, sequenceId, frames, sequences, rigs);
+				assertNotNull("live clip " + sequenceId, live);
+				assertNotNull("2005 clip " + sequenceId, retroClip);
+				assertEquals("sequence " + sequenceId + " frame count",
+					live.getFrameCount(), retroClip.getFrameCount());
+
+				for (int frame = 0; frame < live.getFrameCount(); frame++)
+				{
+					String where = "sequence " + sequenceId + " frame " + frame;
+					assertTrue(where + " 2005 pose", skinner.pose(retroMesh, rigs.get(retroClip.getRigId()),
+						retroClip, frame, was[0], was[1], was[2]));
+					assertTrue(where + " live pose", skinner.pose(liveMesh, rigs.get(live.getRigId()),
+						live, frame, now[0], now[1], now[2]));
+					for (int axis = 0; axis < 3; axis++)
+					{
+						assertArrayEquals(where + " axis " + axis, was[axis], now[axis], 0f);
+					}
+				}
+			}
+		}
+		finally
+		{
+			retro.close();
+		}
+	}
+
+	private static void assertClipPathsAgree(int[] sequenceIds) throws Exception
+	{
+		assertClipPathsAgree(RETRO_CACHE_DIR, sequenceIds, false);
+	}
+
+	private static void assertClipPathsAgree(File cacheDir, int[] sequenceIds) throws Exception
+	{
+		assertClipPathsAgree(cacheDir, sequenceIds, false);
+	}
+
+	private static void assertClipPathsAgree(int[] sequenceIds, boolean liveRigMayAppend) throws Exception
+	{
+		assertClipPathsAgree(RETRO_CACHE_DIR, sequenceIds, liveRigMayAppend);
+	}
+
+	/** @param liveRigMayAppend the live rig may carry transforms past the end of the 2005 one */
+	private static void assertClipPathsAgree(File cacheDir, int[] sequenceIds, boolean liveRigMayAppend)
+		throws Exception
+	{
+		File liveDir = RetroAssetGenerator.resolveLiveCacheDir();
+		assumeTrue("live cache not present", liveDir != null);
+		assumeTrue("2005 cache not present at " + cacheDir, cacheDir.exists());
+
+		RetroCacheReader retro = new RetroCacheReader(cacheDir);
 		assertTrue("could not open the 2005 cache", retro.init());
 
 		try (Store store = new Store(liveDir))
@@ -365,9 +666,17 @@ public class RetroAssetGeneratorTest
 				// gets a synthetic one - but the transforms they address are the same rig
 				RetroRig liveRig = rigs.get(live.getRigId());
 				RetroRig retroRig = rigs.get(retroClip.getRigId());
-				assertEquals("sequence " + sequenceId + " transform count",
-					liveRig.getTransformCount(), retroRig.getTransformCount());
-				for (int t = 0; t < liveRig.getTransformCount(); t++)
+				if (liveRigMayAppend)
+				{
+					assertTrue("sequence " + sequenceId + " transform count",
+						liveRig.getTransformCount() >= retroRig.getTransformCount());
+				}
+				else
+				{
+					assertEquals("sequence " + sequenceId + " transform count",
+						liveRig.getTransformCount(), retroRig.getTransformCount());
+				}
+				for (int t = 0; t < retroRig.getTransformCount(); t++)
 				{
 					assertEquals("sequence " + sequenceId + " transform " + t + " type",
 						liveRig.getType(t), retroRig.getType(t));

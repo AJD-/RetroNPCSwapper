@@ -21,11 +21,18 @@ Each category can be toggled individually under **NPC Toggles** in the plugin co
 - **Giant Spiders**
 - **Small Spiders**
 - **Bears**
+- **Misc Birds** — Entrana firebird, Desert Phoenix, gulls, seagulls, crows, jungle birds and the Hunter birds
+- **Terrorbirds**
+- **Wolves**
+- **Werewolves** — All (includes attackable Canifis citizens), Werewolf Only or Modern
+- **Mummies**
 
 Also in **NPC Toggles**, gated behind *Use Converted 2005 Assets*:
 
 - **Giants** — Fire, Ice and Moss Giants
 - **Dragons** — chromatic/metallic/brutal, KBD
+- **Frost Dragons** — a 2005 metal dragon with the Ice Warrior's texture
+- **Lava Dragons** — a 2005 black dragon with lava accents
 - **Demons**
 - **Imps**
 - **Cyclopes**
@@ -39,7 +46,9 @@ Also in **NPC Toggles**, gated behind *Use Converted 2005 Assets*:
 - **Barbarians**
 - **Sheep**
 - **Unicorns** — unicorns, black unicorns and foals
-- **Chompy Birds** — chompy birds and their chicks (2005), jubbly birds (2006)
+- **Misc Birds** — ducks and ducklings
+- **Werewolves** — under All, the citizens of Canifis in their 2005 human forms
+- **Chompy Birds**
 - **Chatheads** — Swaps chatheads for NPCs with dialogue. Follows each NPC's own toggle.
 
 Under **Scenery**:
@@ -51,12 +60,13 @@ Under **Scenery**:
 - **Picnic benches**
 - **Dairy cows**
 - **Fishing spots** - Excluding sailing-specific spots
+- **Stone circle** — the henges and dolmen south of Varrock
 
 ![config](img/retronpcswapperconfig.png)
 
 ## Requirements
 
-**The `GPU`, `117 HD` or `Region Locker GPU` plugin must be enabled.** Models are substituted via their specific renderers,
+**The `GPU`, `GPU (experimental)`, `117 HD` or `Region Locker GPU` plugin must be enabled.** Models are substituted via their specific renderers,
 and the stock CPU renderer and 117 HD's optional **Legacy renderer** are not supported. The plugin will
 automatically detect this and stand down until a supported renderer holds the renderer slot.
 
@@ -99,15 +109,19 @@ the live objects around it. The Varrock retextures are not supported.
   of those settings back on yourself in the `Interact Highlight` config while retro compatibility is
   enabled hands the outlines straight back to the `Interact Highlight` plugin and unticks the
   compatibility checkbox in this plugin.
+- `Animation Smoothing` plugin compatibility: the **Compatibility** section also has a `Smooth retro
+  animations` checkbox, on by default. While RuneLite's `Animation Smoothing` plugin is enabled, it
+  blends retro NPC and scenery models between animation frames, following that plugin's own
+  exclusions. Dialogue chatheads are not blended.
 - **Nothing is downloaded.** For the categories in the first list, the plugin ships only a table of
   numeric model and animation IDs, and every asset it displays already comes from the live game
   cache.
 - **The injected categories ship their assets.** Dragons, demons, imps, guards, elves, the Knights
-  of the Round Table, the Varrock NPCs, the barbarians, sheep, unicorns, chompy and jubbly birds, the cave goblins, cows, scorpions, cyclops and the fire, ice and moss giant heads have no usable 2005 asset left in the
-  live cache, so `retro-assets.dat` (~334 KB) is bundled in the jar and carries their meshes, rigs and animation
-  clips, extracted from the February 2005 & November 2005 & December 2006 caches. The 2006 goblin
-  bodies need no bundle (their meshes and clips are currently unchanged in the live cache); only their chathead parts
-  are bundled.
+  of the Round Table, the Varrock NPCs, the barbarians, sheep, unicorns, the cave goblins, cows,
+  scorpions, cyclops, chompy and jubbly birds, and the fire, ice and moss giant heads have no usable 2005 asset left in the
+  live cache, so `retro-assets.dat` (~357 KB) is bundled in the jar and carries their meshes, rigs and animation
+  clips, extracted from the February 2005, November 2005, and December 2006 caches. NPCs that still exist in the cache
+  are rendered from the live cache to keep this bundle size down.
 - **Scenery is drawn by a stand-in.** Static scenery is baked into the renderer's geometry when the
   scene loads and never passes through a per-frame draw, so the plugin asks the renderer to leave
   the live object out and places a stand-in object in its spot, which the draw callback dresses in
@@ -115,7 +129,7 @@ the live objects around it. The Varrock retextures are not supported.
 - Safety settings (on by default) disable all swapping on PvP worlds and in the Wilderness.
 
 There is currently no sanctioned RuneLite API for overriding NPC models, which is why the plugin
-utilizes the GPU, 117 HD or Region Locker GPU renderer's draw callbacks.
+utilizes the GPU, GPU (experimental), 117 HD or Region Locker GPU renderer's draw callbacks.
 
 </details>
 
@@ -187,6 +201,10 @@ NPC's model, its animations nor its chathead. Every other NPC is swapped as usua
 `Fix Interact Highlight outlines` option can be on in this plugin or Custom Servants (or both): only one draws
 `Interact Highlight`'s NPC outlines at a time, each around whichever plugin's
 model is on screen.
+
+The **Personal Space** plugin _does not_ run alongside this plugin as it takes over the renderer slot that this
+plugin must hook into in order to swap the models. The maintainer of that plugin will need to create a compatibility
+patch in order for these plugins to work together.
 </details>
 
 ### If you'd like to report a bug or request a feature, please create an issue [here](https://github.com/AJD-/RetroNPCSwapper/issues)

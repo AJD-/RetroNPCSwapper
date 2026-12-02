@@ -328,6 +328,36 @@ public class Retro2006CacheReader
 	}
 
 	/**
+	 * One frame of a frame group on its framemap, null when either is absent. Frames and framemaps
+	 * are in the modern layout.
+	 */
+	FrameDefinition frame(int group, int file)
+	{
+		try
+		{
+			byte[] data = RetroAssetGenerator.loadFile(store, IndexType.ANIMATIONS, group, file);
+			if (data == null || data.length < 2)
+			{
+				return null;
+			}
+
+			int framemapId = ((data[0] & 0xFF) << 8) | (data[1] & 0xFF);
+			byte[] framemapData = RetroAssetGenerator.loadFile(store, IndexType.SKELETONS, framemapId, 0);
+			if (framemapData == null)
+			{
+				return null;
+			}
+
+			FramemapDefinition framemap = new FramemapLoader().load(framemapId, framemapData);
+			return new FrameLoader().load(framemap, file, data);
+		}
+		catch (IOException e)
+		{
+			throw new IllegalStateException("2006 frame " + group + "/" + file + " did not load", e);
+		}
+	}
+
+	/**
 	 * The unwrapped model bytes, null when the id has no archive.
 	 */
 	byte[] modelData(int id)

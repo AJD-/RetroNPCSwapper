@@ -43,7 +43,9 @@ final class RetroChangelog
 			new Release("2.8.1", "Added 2DScape compatibility, Region Locker GPU Plugin compatibility"),
 			new Release("2.9.0", "Added 'era' dropdown for Goblins, Added Barbarians, and split Spider Toggles"),
 			new Release("2.9.1", "Added Sheep, Unicorns, Souls Bane NPC overrides, Cave Goblins, and Brutal Dragons"),
-			new Release("2.9.2", "Added Chompy Birds")
+			new Release("2.9.2", "Added Terrorbirds, Misc Birds, GPU (Experimental) plugin compatibility, and animation smoothing"),
+			new Release("2.9.3", "Added Wolves, Werewolves, Frost Dragons, Lava Dragons, bugfix for KQ phase transition"),
+			new Release("2.9.4", "Added Mummies, Chompy/Jubbly Birds")
 	);
 
 	private final Release latest;
