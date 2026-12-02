@@ -364,6 +364,11 @@ public class RetroAssetGenerator
 				378, 471, 431,
 				393, 351, 356, 435, 414},
 			new int[]{808, 819, 836, 422, 424, 1078}),
+		// Dark wizards, Feb-2005 human kit: definitions 172 and 174, beard 251 or chin 246 under
+		// hood 208. 711 and 716-718 are the strike, confuse, weaken and curse casts
+		new Spec("Dark wizards", Source.RETRO, Source.RETRO,
+			new int[]{208, 181, 251, 246, 292, 170, 176, 265},
+			new int[]{808, 819, 836, 711, 716, 717, 718, 425}),
 		// The large scorpion's 2005 mesh 2967 is gone from the live cache (0% vertex overlap). Its
 		// 2005 sequences 244-248 (frame file 44) have been overwritten as well
 		new Spec("Scorpions", Source.RETRO, Source.RETRO, new int[]{2967},

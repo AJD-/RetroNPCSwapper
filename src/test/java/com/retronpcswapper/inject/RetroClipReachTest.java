@@ -99,7 +99,7 @@ public class RetroClipReachTest
 			386, 387, 388, 389, 390, 391, 392,
 			393, 394, 395, 396, 397, 398, 399,
 			400, 401, 402, 403, 404,
-			422, 423, 424, 711, 1078,
+			422, 423, 424, 711, 716, 717, 718, 1078,
 			813, 425, 426, 428, 429, 430, 431, 435, 436, 437, 438, 439, 440})
 		{
 			CLIP_FLOORS.put(humanClip, 60);
@@ -439,6 +439,19 @@ public class RetroClipReachTest
 		{819, 219, 252, 299, 173, 176, 274, 244, 185},
 		{808, 219, 252, 315, 173, 176, 274, 244, 185},
 		{819, 219, 252, 315, 173, 176, 274, 244, 185},
+		// Dark wizards, Feb-2005 definitions 172 and 174, on the four casts
+		{808, 208, 181, 251, 292, 170, 176, 265},
+		{819, 208, 181, 251, 292, 170, 176, 265},
+		{836, 208, 181, 251, 292, 170, 176, 265},
+		{425, 208, 181, 251, 292, 170, 176, 265},
+		{711, 208, 181, 251, 292, 170, 176, 265},
+		{716, 208, 181, 251, 292, 170, 176, 265},
+		{717, 208, 181, 251, 292, 170, 176, 265},
+		{718, 208, 181, 251, 292, 170, 176, 265},
+		{808, 208, 181, 246, 292, 170, 176, 265},
+		{819, 208, 181, 246, 292, 170, 176, 265},
+		{836, 208, 181, 246, 292, 170, 176, 265},
+		{711, 208, 181, 246, 292, 170, 176, 265},
 		// Canifis in human form, Feb-2005 definitions 1024-1029, with the transform 1078
 		{808, 217, 246, 292, 151, 176, 254, 181},
 		{819, 217, 246, 292, 151, 176, 254, 181},
@@ -832,7 +845,8 @@ public class RetroClipReachTest
 			RetroNpcMapping.GYPSY_ARIS, RetroNpcMapping.ROMEO, RetroNpcMapping.SIR_PRYSIN,
 			RetroNpcMapping.KING_ROALD, RetroNpcMapping.MUGGER, RetroNpcMapping.TRAMP,
 			RetroNpcMapping.BARBARIAN, RetroNpcMapping.BARBARIAN_WOMAN, RetroNpcMapping.GUNTHOR,
-			RetroNpcMapping.PEKSA, RetroNpcMapping.ATLAS};
+			RetroNpcMapping.PEKSA, RetroNpcMapping.ATLAS,
+			RetroNpcMapping.DARK_WIZARD_BEARDED, RetroNpcMapping.DARK_WIZARD_YOUNG};
 
 		assertEquals(NOV, RetroNpcMapping.JAIL_MUGGER.getAssetKeyBase());
 		assertResolves(bundle, RetroNpcMapping.JAIL_MUGGER, true);
