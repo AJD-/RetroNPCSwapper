@@ -91,6 +91,9 @@ public class RetroFrameDecoder
 	 */
 	public static final int RETRO_NOV_RIG_ID_BASE = 200_000;
 
+	/** Dec-2006 framemaps, at this plus their index 1 id, so none is mistaken for a live one. */
+	public static final int RETRO_2006_RIG_ID_BASE = 300_000;
+
 	private static final int TRAILER_BYTES = 8;
 
 	public static int rigId(int fileId)

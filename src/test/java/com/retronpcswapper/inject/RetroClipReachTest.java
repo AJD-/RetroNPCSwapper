@@ -260,6 +260,12 @@ public class RetroClipReachTest
 		// fully - 63-90%, with groups left orphaned - and all of hers
 		{6236, 3854}, {6235, 3854}, {6234, 3854}, {6237, 3854}, {6233, 3854}, {6270, 3854},
 		{1170, 3854}, {1178, 3854}, {1250, 3854}, {11813, 3854},
+		// The chompy bird, keyed by the modern CHOMPY_UPDATE sequences its 2005 frames fill
+		{6764, 3445}, {6765, 3445}, {6761, 3445}, {6763, 3445},
+		{6762, 3445}, {6768, 3445}, {6766, 3445}, {6767, 3445},
+		// The Dec-2006 Jubbly bird: its own ids, and JUBBLY_UPDATE for the clips live lost
+		{3463, 13435}, {3464, 13435}, {3465, 13435}, {3466, 13435},
+		{1011, 13435}, {6807, 13435}, {6805, 13435}, {6806, 13435},
 		// A full 2005 guard kit against the 2005 human rig. Measured against the LIVE rig these
 		// score 60-63%, which looks like a mismatch but is not: framemap 0 addresses 218 groups for
 		// every equipment slot, and a nine-part kit only ever uses the ~35 named in the javadoc.
@@ -794,15 +800,13 @@ public class RetroClipReachTest
 	public void testNovKitStaysInItsNamespace() throws Exception
 	{
 		RetroAssetBundle bundle = loadBundle();
-		int novRigBase = 200_000;
-
 		for (Map.Entry<Integer, RetroClip> entry : bundle.getClips().entrySet())
 		{
 			int key = entry.getKey();
 			int rigId = entry.getValue().getRigId();
 			boolean novKey = key >= NOV && key < RetroAssetBundle.GOBLIN_CHATHEAD_KEY_BASE;
 			assertEquals("clip " + key + " is keyed apart from the rig it is bound to (" + rigId + ")",
-				novKey, rigId >= novRigBase);
+				novKey, isNovRig(rigId));
 		}
 
 		// Every mesh and the idle, walk and death clip of every Nov elf resolve inside the namespace,
@@ -841,6 +845,32 @@ public class RetroClipReachTest
 		{
 			assertEquals(0, elf.getAssetKeyBase());
 			assertResolves(bundle, elf, false);
+		}
+	}
+
+	/** Every chompy and jubbly row resolves its five roles to bundled clips on the bird rig. */
+	@Test
+	public void testChompyBirdRowsResolve() throws Exception
+	{
+		RetroAssetBundle bundle = loadBundle();
+		RetroNpcData[] chompy = {RetroNpcMapping.CHOMPY_BIRD, RetroNpcMapping.CHOMPY_BIRD_DEAD,
+			RetroNpcMapping.CHOMPY_CHICK_POH, RetroNpcMapping.CHOMPY_CHICK_PET};
+		RetroNpcData[] jubbly = {RetroNpcMapping.JUBBLY_BIRD, RetroNpcMapping.JUBBLY_BIRD_DEAD,
+			RetroNpcMapping.JUBBLY_JIVE_BIRD};
+		for (RetroNpcData[] rows : new RetroNpcData[][]{chompy, jubbly})
+		{
+			int rig = rows == chompy ? 100228 : 300382;
+			for (RetroNpcData row : rows)
+			{
+				assertResolves(bundle, row, false);
+				for (int anim : new int[]{row.getIdleAnimationId(), row.getWalkAnimationId(),
+					row.getAttackAnimationId(), row.getDefendAnimationId(), row.getDeathAnimationId()})
+				{
+					RetroClip clip = bundle.getClip(row.getAssetKeyBase() + anim);
+					assertNotNull("clip " + anim + " is missing from the bundle", clip);
+					assertEquals("clip " + anim + " rig", rig, clip.getRigId());
+				}
+			}
 		}
 	}
 
@@ -890,18 +920,71 @@ public class RetroClipReachTest
 		}
 	}
 
+	/** The shipped chompy death: 14 Feb-2005 frames under 16 live ones, then the corpse. */
+	@Test
+	public void testTheChompyDeathPlaysOnceAndHolds() throws Exception
+	{
+		RetroClip death = loadBundle().getClip(6762);
+		assertNotNull(death);
+		assertEquals(16, death.getFrameCount());
+		for (int frame = 0; frame < 13; frame++)
+		{
+			assertFalse("frame " + frame + " repeats", sameFrame(death, frame, frame + 1));
+		}
+		for (int frame = 14; frame < 16; frame++)
+		{
+			assertTrue("frame " + frame + " leaves the corpse", sameFrame(death, frame, 13));
+		}
+	}
+
+	/** The shipped jubbly death, 2006 3466 under its own id, ends on the 2006 corpse 3467 (keyed 6807). */
+	@Test
+	public void testTheJubblyDeathEndsOnTheCorpse() throws Exception
+	{
+		RetroAssetBundle bundle = loadBundle();
+		RetroClip death = bundle.getClip(3466);
+		RetroClip corpse = bundle.getClip(6807);
+		assertNotNull(death);
+		assertNotNull(corpse);
+		assertEquals(18, death.getFrameCount());
+		assertEquals(2, corpse.getFrameCount());
+		assertEquals(300_382, death.getRigId());
+		assertEquals(300_382, corpse.getRigId());
+		assertTrue(sameFrame(corpse, 0, corpse, 1));
+		assertTrue("the death ends on the corpse", sameFrame(death, 17, corpse, 0));
+		for (int frame = 0; frame < 17; frame++)
+		{
+			assertFalse("frame " + frame + " is the corpse", sameFrame(death, frame, corpse, 0));
+		}
+
+		// The 2006 rig is the Feb chompy rig under its own id
+		RetroRig rig2006 = bundle.getRig(300_382);
+		RetroRig feb = bundle.getRig(100_228);
+		assertEquals(feb.getTransformCount(), rig2006.getTransformCount());
+		for (int t = 0; t < feb.getTransformCount(); t++)
+		{
+			assertEquals(feb.getType(t), rig2006.getType(t));
+			assertArrayEquals(feb.getGroups(t), rig2006.getGroups(t));
+		}
+	}
+
 	private static boolean sameFrame(RetroClip clip, int a, int b)
 	{
-		if (clip.getOpCount(a) != clip.getOpCount(b))
+		return sameFrame(clip, a, clip, b);
+	}
+
+	private static boolean sameFrame(RetroClip clip, int a, RetroClip other, int b)
+	{
+		if (clip.getOpCount(a) != other.getOpCount(b))
 		{
 			return false;
 		}
 		for (int op = 0; op < clip.getOpCount(a); op++)
 		{
-			if (clip.getTransform(a, op) != clip.getTransform(b, op)
-				|| clip.getDx(a, op) != clip.getDx(b, op)
-				|| clip.getDy(a, op) != clip.getDy(b, op)
-				|| clip.getDz(a, op) != clip.getDz(b, op))
+			if (clip.getTransform(a, op) != other.getTransform(b, op)
+				|| clip.getDx(a, op) != other.getDx(b, op)
+				|| clip.getDy(a, op) != other.getDy(b, op)
+				|| clip.getDz(a, op) != other.getDz(b, op))
 			{
 				return false;
 			}
@@ -922,8 +1005,14 @@ public class RetroClipReachTest
 			RetroClip clip = bundle.getClip(base + anim);
 			assertNotNull("clip " + (base + anim) + " is missing from the bundle", clip);
 			assertEquals("clip " + (base + anim) + " is on rig " + clip.getRigId(),
-				nov, clip.getRigId() >= 200_000);
+				nov, isNovRig(clip.getRigId()));
 		}
+	}
+
+	/** Nov-2005 rigs sit at 200000; Dec-2006 rigs at 300000 are not Nov. */
+	private static boolean isNovRig(int rigId)
+	{
+		return rigId >= 200_000 && rigId < 300_000;
 	}
 
 	private static RetroAssetBundle loadBundle() throws Exception

@@ -459,6 +459,26 @@ public class RetroCacheTest
 		assertNull(feb.get(1994));
 	}
 
+	/** The chompy bird and its dead stance are Feb-2005 definitions 1015 and 1016. */
+	@Test
+	public void testChompyBirdArchetypesAreTheir2005Definitions() throws Exception
+	{
+		assumeTrue("2005 cache not present at " + CACHE_DIR, CACHE_DIR.exists());
+
+		Map<Integer, RetroNpcDefinition> feb = NpcMappingGenerator.decodeDefinitions(CACHE_DIR);
+		// The mapping plays these on the modern chompy ids, so only kit and scale compare directly
+		for (int id : new int[]{1015, 1016})
+		{
+			assertArrayEquals("def " + id, RetroNpcMapping.CHOMPY_BIRD.getRetroModelIds(), feb.get(id).getModels());
+			assertEquals("def " + id, RetroNpcMapping.CHOMPY_BIRD.getScaleXZ(), feb.get(id).getScaleXZ());
+			assertEquals("def " + id, 180, feb.get(id).getScaleY());
+		}
+		assertEquals(1008, feb.get(1015).getStanceAnimation());
+		assertEquals(1007, feb.get(1015).getWalkAnimation());
+		assertEquals(1010, feb.get(1016).getStanceAnimation());
+		assertEquals(1010, feb.get(1016).getWalkAnimation());
+	}
+
 	private static final Object[][] CAVE_GOBLIN_NOV_DEFINITIONS = {
 		{1822, RetroNpcMapping.CAVE_GOBLINS.get(0)}, {1823, RetroNpcMapping.CAVE_GOBLINS.get(1)},
 		{1824, RetroNpcMapping.CAVE_GOBLINS.get(2)}, {1825, RetroNpcMapping.CAVE_GOBLINS.get(3)},

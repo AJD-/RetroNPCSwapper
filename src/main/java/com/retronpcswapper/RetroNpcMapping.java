@@ -1944,6 +1944,77 @@ public class RetroNpcMapping
 		.chatheadKeyBase(RetroAssetBundle.NOV_HUMAN_KEY_BASE)
 		.build();
 
+	// Chompy plays 2005 frames bundled under its live ids. The targets sit in their own sets, which
+	// onAnimationChanged's early return makes safe; fly 6766/6767 are bundled clips, not intercepted.
+	public static final Set<Integer> CHOMPY_MODERN_ATTACKS = Set.of(AnimationID.CHOMPY_UPDATE_ATTACK);
+	public static final Set<Integer> CHOMPY_MODERN_DEFENDS = Set.of(AnimationID.CHOMPY_UPDATE_DEFEND);
+	public static final Set<Integer> CHOMPY_MODERN_DEATHS = Set.of(AnimationID.CHOMPY_UPDATE_DEATH);
+
+	private static final int CHOMPY_BODY = 3445;
+
+	private static RetroNpcData.Builder chompy(int scale)
+	{
+		return RetroNpcData.builder()
+			.category(RetroNpcCategory.CHOMPY_BIRDS)
+			.retroModelIds(new int[]{CHOMPY_BODY})
+			.idleAnimationId(AnimationID.CHOMPY_UPDATE_READY_AND_EXTRA)
+			.walkAnimationId(AnimationID.CHOMPY_UPDATE_WALK)
+			.attackAnimationId(AnimationID.CHOMPY_UPDATE_ATTACK)
+			.defendAnimationId(AnimationID.CHOMPY_UPDATE_DEFEND)
+			.deathAnimationId(AnimationID.CHOMPY_UPDATE_DEATH)
+			.scaleXZ(scale)
+			.scaleY(scale)
+			.modernAttackAnims(CHOMPY_MODERN_ATTACKS)
+			.modernDefendAnims(CHOMPY_MODERN_DEFENDS)
+			.modernDeathAnims(CHOMPY_MODERN_DEATHS);
+	}
+
+	/** Feb-2005 definition 1015. */
+	public static final RetroNpcData CHOMPY_BIRD = chompy(180).build();
+
+	/** Feb-2005 definition 1016. */
+	public static final RetroNpcData CHOMPY_BIRD_DEAD = chompy(180)
+		.idleAnimationId(AnimationID.CHOMPY_UPDATE_PERMADEATH)
+		.walkAnimationId(AnimationID.CHOMPY_UPDATE_PERMADEATH).build();
+
+	// No 2005 chick def: 180 x live scale / live adult scale
+	public static final RetroNpcData CHOMPY_CHICK_POH = chompy(117).build();
+	public static final RetroNpcData CHOMPY_CHICK_PET = chompy(134).build();
+
+	public static final Set<Integer> JUBBLY_MODERN_ATTACKS = Set.of(AnimationID.JUBBLY_UPDATE_ATTACK);
+	public static final Set<Integer> JUBBLY_MODERN_DEFENDS = Set.of(AnimationID.JUBBLY_UPDATE_DEFEND);
+	public static final Set<Integer> JUBBLY_MODERN_DEATHS = Set.of(AnimationID.JUBBLY_UPDATE_DEATH);
+
+	private static final int JUBBLY_BODY = 13435;
+
+	private static RetroNpcData.Builder jubbly(int scale)
+	{
+		return RetroNpcData.builder()
+			.category(RetroNpcCategory.CHOMPY_BIRDS)
+			.retroModelIds(new int[]{JUBBLY_BODY})
+			.idleAnimationId(AnimationID._100_JUBBLY_READY)
+			.walkAnimationId(AnimationID._100_JUBBLY_WALK)
+			.attackAnimationId(AnimationID.CHOMPY_ATTACK) // 2006 attack is the shared 1011
+			.defendAnimationId(AnimationID._100_JUBBLY_DEFEND)
+			.deathAnimationId(AnimationID._100_JUBBLY_DEATH)
+			.scaleXZ(scale)
+			.scaleY(scale)
+			.modernAttackAnims(JUBBLY_MODERN_ATTACKS)
+			.modernDefendAnims(JUBBLY_MODERN_DEFENDS)
+			.modernDeathAnims(JUBBLY_MODERN_DEATHS);
+	}
+
+	/** Dec-2006 definition 3476. */
+	public static final RetroNpcData JUBBLY_BIRD = jubbly(128).build();
+
+	/** Dec-2006 definition 3477. */
+	public static final RetroNpcData JUBBLY_BIRD_DEAD = jubbly(128)
+		.idleAnimationId(AnimationID.JUBBLY_UPDATE_PERMADEATH)
+		.walkAnimationId(AnimationID.JUBBLY_UPDATE_PERMADEATH).build();
+
+	// No 2006 def: 128 x 64 / 128
+	public static final RetroNpcData JUBBLY_JIVE_BIRD = jubbly(64).build();
+
 	/**
 	 * The 2005 body every giant and the cyclops is built on. Preserved in the live cache - 177
 	 * vertices in both, 355 faces against 347 - so the cache-backed path can still load it.
@@ -3745,6 +3816,15 @@ public class RetroNpcMapping
 		registerMapping(BURNING_MUMMY_5, NpcID.DESERTTREASURE_MUMMY_5_ON_FIRE);
 		registerMapping(MUMMY_ASHES, NpcID.MUMMY_TURN_TO_ASH, NpcID.MUMMY_F_TURN_TO_ASH);
 		registerMapping(GUARDIAN_MUMMY, NpcID.NTK_MUMMY_GUARDIAN, NpcID.NTK_MUMMY_GUARDIAN_DUMMY);
+
+		// Chompy birds
+		registerMapping(CHOMPY_BIRD, NpcID.CHOMPYBIRD);
+		registerMapping(CHOMPY_BIRD_DEAD, NpcID.CHOMPYBIRD_DEAD);
+		registerMapping(CHOMPY_CHICK_POH, NpcID.POH_CHOMPYBIRD_PET);
+		registerMapping(CHOMPY_CHICK_PET, NpcID.CHOMPY_BIRD_PET);
+		registerMapping(JUBBLY_BIRD, NpcID._100_JUBBLY_BIRD);
+		registerMapping(JUBBLY_BIRD_DEAD, NpcID._100_JUBBLY_BIRD_DEAD);
+		registerMapping(JUBBLY_JIVE_BIRD, NpcID.SAILING_BT_JUBBLY_JIVE_BIRD);
 
 		// The giant family. All five are the same 2005 body with a variant head, so they share the
 		// animations and differ only in their parts and their 2005 recolor pairs.

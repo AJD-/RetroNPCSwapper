@@ -437,6 +437,25 @@ public class RetroAssetGenerator
 			new int[]{1176, 1178, 1250, 1179, 1182, 1181,
 				1170, 1178,
 				1250, 1250}),
+		// The Feb-2005 chompy bird; its 2005 clips were re-rigged, so they are keyed under CHOMPY_UPDATE
+		new Spec("Chompy birds", Source.RETRO, Source.RETRO, new int[]{3445},
+			new int[]{AnimationID.CHOMPY_UPDATE_READY_AND_EXTRA, AnimationID.CHOMPY_UPDATE_WALK,
+				AnimationID.CHOMPY_UPDATE_ATTACK, AnimationID.CHOMPY_UPDATE_DEFEND,
+				AnimationID.CHOMPY_UPDATE_DEATH, AnimationID.CHOMPY_UPDATE_PERMADEATH,
+				AnimationID.CHOMPY_UPDATE_FLY_DOWN, AnimationID.CHOMPY_UPDATE_FLY_UP},
+			new int[]{1008, 1007,
+				1011, 1012,
+				1009, 1010,
+				1014, 1015}),
+		// The Dec-2006 Jubbly bird under its own ids; only clips live lost are keyed onto JUBBLY_UPDATE
+		new Spec("Jubbly birds", Source.RETRO_2006, Source.RETRO_2006, new int[]{13435},
+			new int[]{AnimationID._100_JUBBLY_READY, AnimationID._100_JUBBLY_WALK,
+				AnimationID._100_JUBBLY_DEFEND, AnimationID._100_JUBBLY_DEATH, AnimationID.CHOMPY_ATTACK,
+				AnimationID.JUBBLY_UPDATE_PERMADEATH,
+				AnimationID.JUBBLY_UPDATE_FLY_DOWN, AnimationID.JUBBLY_UPDATE_FLY_UP},
+			new int[]{3463, 3464, 3465, 3466, 1011,
+				3467,
+				1014, 1015}),
 		// Scenery, not an NPC: the pentagram on the Mystical wall chart, object 908. The object id
 		// survives as today's Magical symbol and so does model id 2086, but the mesh behind it was
 		// overwritten in 2006 and is nowhere else in the live cache. Static - no rig, no clips -
@@ -524,7 +543,10 @@ public class RetroAssetGenerator
 		 * {@link RetroFrameDecoder#RETRO_NOV_RIG_ID_BASE}.
 		 */
 		RETRO_NOV,
-		/** The Dec-2006 cache. Meshes only: its clips use the modern frame format. */
+		/**
+		 * The Dec-2006 cache. Its clips are read with the modern loaders onto rig ids of their own, see
+		 * {@link RetroFrameDecoder#RETRO_2006_RIG_ID_BASE}.
+		 */
 		RETRO_2006
 	}
 
@@ -560,7 +582,7 @@ public class RetroAssetGenerator
 		}
 
 		Retro2006CacheReader retro2006 = null;
-		if (SPECS.stream().anyMatch(spec -> spec.source == Source.RETRO_2006))
+		if (SPECS.stream().anyMatch(spec -> spec.source == Source.RETRO_2006 || spec.clipSource == Source.RETRO_2006))
 		{
 			File retro2006Dir = Retro2006CacheReader.resolveDir();
 			retro2006 = Retro2006CacheReader.open(retro2006Dir);
@@ -619,6 +641,28 @@ public class RetroAssetGenerator
 			novSequences = decodeRetroSequences(retroNov);
 			System.out.println("Nov-2005 animations: " + novFrames.getFrameCount() + " frames in "
 				+ novFrames.getGroups().size() + " groups, " + novSequences.size() + " sequences");
+		}
+
+		RetroFrameIndex frames2006 = null;
+		Map<Integer, RetroSeqDefinition> sequences2006 = null;
+		if (SPECS.stream().anyMatch(spec -> spec.clipSource == Source.RETRO_2006 && spec.sequenceIds.length > 0))
+		{
+			sequences2006 = retro2006.sequences();
+			List<RetroSeqDefinition> wanted = new ArrayList<>();
+			for (Spec spec : SPECS)
+			{
+				for (int seq = 0; spec.clipSource == Source.RETRO_2006 && seq < spec.sequenceIds.length; seq++)
+				{
+					RetroSeqDefinition def = sequences2006.get(spec.retroSequenceIds[seq]);
+					if (def != null)
+					{
+						wanted.add(def);
+					}
+				}
+			}
+			frames2006 = retro2006.frames(wanted);
+			System.out.println("Dec-2006 animations: " + frames2006.getFrameCount() + " frames on "
+				+ frames2006.getGroups().size() + " framemaps, " + sequences2006.size() + " sequences");
 		}
 
 		// Which spec first claimed a shared id, so a second spec asking for it from the other cache
@@ -747,7 +791,10 @@ public class RetroAssetGenerator
 							novFrames, novSequences, rigs);
 						break;
 					case RETRO_2006:
-						throw new IllegalStateException(spec.label + ": 2006 clips are not decoded (modern frame format)");
+						sourceSequences = sequences2006;
+						clip = buildRetroClip(store, sequenceId, retroSequenceId, key,
+							frames2006, sequences2006, rigs);
+						break;
 					case LIVE:
 						sourceSequences = null;
 						clip = buildClip(store, sequenceId, rigs);
