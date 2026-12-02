@@ -263,6 +263,12 @@ public class RetroClipReachTest
 		// The chompy bird, keyed by the modern CHOMPY_UPDATE sequences its 2005 frames fill
 		{6764, 3445}, {6765, 3445}, {6761, 3445}, {6763, 3445},
 		{6762, 3445}, {6768, 3445}, {6766, 3445}, {6767, 3445},
+		// The Nov-2005 cave bug, keyed by the modern MONALISK sequences
+		{NOV + 6078, NOV + 5780}, {NOV + 6077, NOV + 5780}, {NOV + 6079, NOV + 5780}, {NOV + 6080, NOV + 5780},
+		{NOV + 6082, NOV + 5780},
+		// The Nov-2005 Dark Beast, keyed by the Temple guardian sequences its clips are cut from
+		{NOV + 17, NOV + 2934}, {NOV + 16, NOV + 2934}, {NOV + 18, NOV + 2934}, {NOV + 19, NOV + 2934},
+		{NOV + 20, NOV + 2934},
 		// The Dec-2006 Jubbly bird: its own ids, and JUBBLY_UPDATE for the clips live lost
 		{3463, 13435}, {3464, 13435}, {3465, 13435}, {3466, 13435},
 		{1011, 13435}, {6807, 13435}, {6805, 13435}, {6806, 13435},
@@ -845,6 +851,32 @@ public class RetroClipReachTest
 		{
 			assertEquals(0, elf.getAssetKeyBase());
 			assertResolves(bundle, elf, false);
+		}
+	}
+
+	/** Every cave bug and dark beast row resolves its five roles to bundled clips on its Nov-2005 rig. */
+	@Test
+	public void testCaveBugAndDarkBeastRowsResolve() throws Exception
+	{
+		RetroAssetBundle bundle = loadBundle();
+		RetroNpcData[] bugs = {RetroNpcMapping.CAVE_BUG, RetroNpcMapping.GIANT_CAVE_BUG};
+		RetroNpcData[] beasts = {RetroNpcMapping.DARK_BEAST, RetroNpcMapping.CRYSTALLINE_DARK_BEAST,
+			RetroNpcMapping.CORRUPTED_DARK_BEAST, RetroNpcMapping.NIGHT_BEAST};
+		for (RetroNpcData[] rows : new RetroNpcData[][]{bugs, beasts})
+		{
+			int rig = rows == bugs ? 200454 : 200070;
+			for (RetroNpcData row : rows)
+			{
+				assertEquals(NOV, row.getAssetKeyBase());
+				assertResolves(bundle, row, true);
+				for (int anim : new int[]{row.getIdleAnimationId(), row.getWalkAnimationId(),
+					row.getAttackAnimationId(), row.getDefendAnimationId(), row.getDeathAnimationId()})
+				{
+					RetroClip clip = bundle.getClip(NOV + anim);
+					assertNotNull("clip " + anim + " is missing from the bundle", clip);
+					assertEquals("clip " + anim + " rig", rig, clip.getRigId());
+				}
+			}
 		}
 	}
 

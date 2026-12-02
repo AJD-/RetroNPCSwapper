@@ -91,7 +91,10 @@ public enum RetroNpcCategory
 	// The plain mummies: only the bundle holds their 2006 emerge
 	MUMMIES(RetroNpcConfig::swapMummies, Geometry.BUNDLE_PREFERRED, Trait.ID_ONLY),
 	// Shares the Mummies toggle: on fire, ashes and the Guardian
-	OTHER_MUMMIES(RetroNpcConfig::swapMummies, Geometry.CACHE, Trait.ID_ONLY);
+	OTHER_MUMMIES(RetroNpcConfig::swapMummies, Geometry.CACHE, Trait.ID_ONLY),
+	CAVE_BUGS(RetroNpcConfig::swapCaveBugs, Geometry.BUNDLE_ONLY, Trait.ID_ONLY),
+	// The bundle holds the 2005 cuts of the Temple guardian clips the cache path plays whole
+	DARK_BEASTS(RetroNpcConfig::swapDarkBeasts, Geometry.BUNDLE_PREFERRED, Trait.ID_ONLY);
 
 	/** Where a category's 2005 geometry and clips come from. */
 	enum Geometry

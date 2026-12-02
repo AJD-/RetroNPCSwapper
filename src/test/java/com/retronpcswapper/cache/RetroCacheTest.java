@@ -479,6 +479,58 @@ public class RetroCacheTest
 		assertEquals(1010, feb.get(1016).getWalkAnimation());
 	}
 
+	/** Neither is in Feb-2005; the Dark Beast is the Temple guardian mesh at 165. */
+	@Test
+	public void testCaveBugAndDarkBeastArchetypesAreTheirNov2005Definitions() throws Exception
+	{
+		assumeTrue("2005 cache not present at " + CACHE_DIR, CACHE_DIR.exists());
+		assumeTrue("Nov-2005 cache not present at " + NOV_CACHE_DIR, NOV_CACHE_DIR.exists());
+
+		Map<Integer, RetroNpcDefinition> feb = NpcMappingGenerator.decodeDefinitions(CACHE_DIR);
+		for (RetroNpcDefinition def : feb.values())
+		{
+			String name = def.getName() == null ? "" : def.getName().toLowerCase();
+			assertFalse(def.getId() + " " + name, name.equals("cave bug") || name.equals("dark beast"));
+		}
+
+		Map<Integer, RetroNpcDefinition> nov = NpcMappingGenerator.decodeDefinitions(NOV_CACHE_DIR);
+		// Both play under other ids, so only kit, colours and scale compare directly
+		RetroNpcDefinition bug = nov.get(1832);
+		assertEquals("Cave Bug", bug.getName());
+		assertArrayEquals(bug.getModels(), RetroNpcMapping.CAVE_BUG.getRetroModelIds());
+		assertArrayEquals(bug.getOriginalColors(), RetroNpcMapping.CAVE_BUG.getOriginalColors());
+		assertArrayEquals(bug.getReplacementColors(), RetroNpcMapping.CAVE_BUG.getReplacementColors());
+		assertEquals(bug.getScaleXZ(), RetroNpcMapping.CAVE_BUG.getScaleXZ());
+		assertEquals(bug.getScaleY(), RetroNpcMapping.CAVE_BUG.getScaleY());
+		assertEquals(1776, bug.getStanceAnimation());
+		assertEquals(1774, bug.getWalkAnimation());
+
+		RetroNpcDefinition beast = nov.get(2783);
+		assertEquals("Dark Beast", beast.getName());
+		assertArrayEquals(beast.getModels(), RetroNpcMapping.DARK_BEAST.getRetroModelIds());
+		assertEquals(165, beast.getScaleXZ());
+		assertEquals(beast.getScaleXZ(), RetroNpcMapping.DARK_BEAST.getScaleXZ());
+		assertEquals(beast.getScaleY(), RetroNpcMapping.DARK_BEAST.getScaleY());
+		assertEquals(2729, beast.getStanceAnimation());
+		assertEquals(2731, beast.getWalkAnimation());
+		// The def lists its pairs in another order than the mapping's slots
+		short[] find = beast.getOriginalColors();
+		short[] replace = beast.getReplacementColors();
+		short[] slots = RetroNpcMapping.DARK_BEAST.getOriginalColors();
+		assertEquals(slots.length, find.length);
+		for (int pair = 0; pair < find.length; pair++)
+		{
+			int slot = -1;
+			for (int i = 0; i < slots.length; i++)
+			{
+				slot = slots[i] == find[pair] ? i : slot;
+			}
+			assertTrue("colour " + find[pair], slot >= 0);
+			assertEquals("colour " + find[pair], replace[pair],
+				RetroNpcMapping.DARK_BEAST.getReplacementColors()[slot]);
+		}
+	}
+
 	private static final Object[][] CAVE_GOBLIN_NOV_DEFINITIONS = {
 		{1822, RetroNpcMapping.CAVE_GOBLINS.get(0)}, {1823, RetroNpcMapping.CAVE_GOBLINS.get(1)},
 		{1824, RetroNpcMapping.CAVE_GOBLINS.get(2)}, {1825, RetroNpcMapping.CAVE_GOBLINS.get(3)},

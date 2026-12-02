@@ -460,6 +460,18 @@ public class RetroNpcMapping
 		AnimationID.NPC_NATURE_SPIRIT_WOLF_SPAWN, AnimationID.NPC_NATURE_SPIRIT_WOLF_DESPAWN
 	);
 
+	// Cave bugs play their modern ids, which the bundle fills with Nov-2005 frames
+	public static final Set<Integer> CAVE_BUG_MODERN_ATTACKS = Set.of(AnimationID.MONALISK_CAVE_BUG_ATTACK);
+	public static final Set<Integer> CAVE_BUG_MODERN_DEFENDS = Set.of(AnimationID.MONALISK_CAVE_BUG_DEFEND);
+	public static final Set<Integer> CAVE_BUG_MODERN_DEATHS = Set.of(
+		AnimationID.MONALISK_MINI_CAVE_BUG_DEATH, AnimationID.MONALISK_GIANT_CAVE_BUG_DEATH,
+		AnimationID.MONALISK_GIANT_CAVE_BUG_EXPLODE
+	);
+
+	public static final Set<Integer> DARK_BEAST_MODERN_ATTACKS = Set.of(AnimationID.DARK_BEAST_UPDATE_ATTACK);
+	public static final Set<Integer> DARK_BEAST_MODERN_DEFENDS = Set.of(AnimationID.DARK_BEAST_UPDATE_DEFEND);
+	public static final Set<Integer> DARK_BEAST_MODERN_DEATHS = Set.of(AnimationID.DARK_BEAST_UPDATE_DEATH);
+
 	// Kalphites play their modern ids, which the bundle fills with 2005 frames. The ground family
 	// (workers, soldiers, guardians, larvae, crawling queen) and the airborne queen ride different
 	// 2005 rigs, so each set only names ids whose clips fit that family's meshes. That includes the
@@ -2959,6 +2971,66 @@ public class RetroNpcMapping
 	public static final RetroNpcData ICE_WOLF_LARGE = wolf(90, 111).scaleXZ(160).scaleY(160).build();
 	public static final RetroNpcData ICE_WOLF_LONG = wolf(90, 111).scaleXZ(145).scaleY(140).build();
 
+	private static RetroNpcData.Builder caveBug(int scale)
+	{
+		return RetroNpcData.builder()
+			.category(RetroNpcCategory.CAVE_BUGS)
+			.assetKeyBase(RetroAssetBundle.NOV_HUMAN_KEY_BASE)
+			.retroModelIds(new int[]{5780})
+			.idleAnimationId(AnimationID.MONALISK_CAVE_BUG_READY)
+			.walkAnimationId(AnimationID.MONALISK_CAVE_BUG_WALK)
+			.attackAnimationId(AnimationID.MONALISK_CAVE_BUG_ATTACK)
+			.defendAnimationId(AnimationID.MONALISK_CAVE_BUG_DEFEND)
+			.deathAnimationId(AnimationID.MONALISK_MINI_CAVE_BUG_DEATH)
+			.miscAnimationId(AnimationID.MONALISK_CAVE_BUG_READY)
+			.scaleXZ(scale)
+			.scaleY(scale)
+			.recolors(new short[]{1585, 431, 551, 8088}, new short[]{1699, 4766, 545, 7062})
+			.modernAttackAnims(CAVE_BUG_MODERN_ATTACKS)
+			.modernDefendAnims(CAVE_BUG_MODERN_DEFENDS)
+			.modernDeathAnims(CAVE_BUG_MODERN_DEATHS);
+	}
+
+	// Nov-2005 def 1832
+	public static final RetroNpcData CAVE_BUG = caveBug(128).build();
+
+	// No 2005 def: def 1832 at the live giant's size
+	public static final RetroNpcData GIANT_CAVE_BUG = caveBug(250).build();
+
+	// Body, claws, eyes and head accent of the Temple guardian mesh
+	private static final short[] DARK_BEAST_COLOR_SLOTS = {7070, 10363, 127, 912};
+
+	private static RetroNpcData.Builder darkBeast(short[] colors, int scale)
+	{
+		return RetroNpcData.builder()
+			.category(RetroNpcCategory.DARK_BEASTS)
+			.assetKeyBase(RetroAssetBundle.NOV_HUMAN_KEY_BASE)
+			.retroModelIds(new int[]{2934})
+			.idleAnimationId(AnimationID.DM_READY)
+			.walkAnimationId(AnimationID.DM_WALK)
+			.attackAnimationId(AnimationID.DM_ATTACK)
+			.defendAnimationId(AnimationID.DM_BLOCK)
+			.deathAnimationId(AnimationID.DM_DEATH)
+			.miscAnimationId(AnimationID.DM_READY)
+			.scaleXZ(scale)
+			.scaleY(scale)
+			.recolors(DARK_BEAST_COLOR_SLOTS, colors)
+			.modernAttackAnims(DARK_BEAST_MODERN_ATTACKS)
+			.modernDefendAnims(DARK_BEAST_MODERN_DEFENDS)
+			.modernDeathAnims(DARK_BEAST_MODERN_DEATHS);
+	}
+
+	// Nov-2005 def 2783
+	public static final RetroNpcData DARK_BEAST = darkBeast(new short[]{7062, 5392, 5392, 939}, 165).build();
+
+	// No 2005 defs: def 2783 in the live colours
+	public static final RetroNpcData CRYSTALLINE_DARK_BEAST =
+		darkBeast(new short[]{31393, 32200, 29526, 29526}, 165).build();
+	public static final RetroNpcData CORRUPTED_DARK_BEAST = darkBeast(new short[]{274, 712, 945, 945}, 165).build();
+	// A third larger, as live
+	public static final RetroNpcData NIGHT_BEAST =
+		darkBeast(new short[]{-22386, -32463, 31661, 31661}, 220).build();
+
 	// Def 98
 	public static final RetroNpcData DOG = canine(RetroNpcCategory.DOGS, 2935).build();
 
@@ -3816,6 +3888,15 @@ public class RetroNpcMapping
 		registerMapping(BURNING_MUMMY_5, NpcID.DESERTTREASURE_MUMMY_5_ON_FIRE);
 		registerMapping(MUMMY_ASHES, NpcID.MUMMY_TURN_TO_ASH, NpcID.MUMMY_F_TURN_TO_ASH);
 		registerMapping(GUARDIAN_MUMMY, NpcID.NTK_MUMMY_GUARDIAN, NpcID.NTK_MUMMY_GUARDIAN_DUMMY);
+
+		// Cave bugs and dark beasts, by id only. The larva is still its 2005 self
+		registerMapping(CAVE_BUG, NpcID.SWAMP_CAVE_BUG);
+		registerMapping(GIANT_CAVE_BUG, NpcID.MOLANISK_GIANT_CAVE_BUG);
+		registerMapping(DARK_BEAST, NpcID.MOURNING_DARK_BEAST, NpcID.KOUREND_DARK_BEAST);
+		registerMapping(CRYSTALLINE_DARK_BEAST, NpcID.CRYSTAL_DARK_BEAST);
+		registerMapping(CORRUPTED_DARK_BEAST, NpcID.CRYSTAL_DARK_BEAST_HM);
+		registerMapping(NIGHT_BEAST, NpcID.SUPERIOR_DARK_BEAST, NpcID.DEADMAN_BREACH_SUPERIOR_DARK_BEAST,
+			NpcID.LEAGUE_SUPERIOR_DARK_BEAST);
 
 		// Chompy birds
 		registerMapping(CHOMPY_BIRD, NpcID.CHOMPYBIRD);

@@ -447,6 +447,20 @@ public class RetroAssetGenerator
 				1011, 1012,
 				1009, 1010,
 				1014, 1015}),
+		// Nov-2005 def 1832. Mesh 5780, its rig and sequences 1774-1778 are all gone from live
+		Spec.keyed("Cave bugs", RetroAssetBundle.NOV_HUMAN_KEY_BASE, Source.RETRO_NOV, new int[]{5780},
+			new int[]{AnimationID.MONALISK_CAVE_BUG_READY, AnimationID.MONALISK_CAVE_BUG_WALK,
+				AnimationID.MONALISK_CAVE_BUG_ATTACK, AnimationID.MONALISK_CAVE_BUG_DEFEND,
+				AnimationID.MONALISK_MINI_CAVE_BUG_DEATH},
+			new int[]{1776, 1774, 1777, 1775, 1778}),
+		// Nov-2005 def 2783, on the Temple guardian mesh live still holds. Its clips are cuts of the
+		// guardian's 16-20, which the cache path plays, so they are keyed there: live 2729-2733 are
+		// the modern beast's
+		Spec.keyed("Dark beasts", RetroAssetBundle.NOV_HUMAN_KEY_BASE, Source.RETRO_NOV, new int[]{2934},
+			new int[]{AnimationID.DM_READY, AnimationID.DM_WALK, AnimationID.DM_ATTACK,
+				AnimationID.DM_BLOCK, AnimationID.DM_DEATH},
+			// ready, walk, attack, block, death
+			new int[]{2729, 2731, 2733, 2730, 2732}),
 		// The Dec-2006 Jubbly bird under its own ids; only clips live lost are keyed onto JUBBLY_UPDATE
 		new Spec("Jubbly birds", Source.RETRO_2006, Source.RETRO_2006, new int[]{13435},
 			new int[]{AnimationID._100_JUBBLY_READY, AnimationID._100_JUBBLY_WALK,
@@ -1912,6 +1926,13 @@ public class RetroAssetGenerator
 			int[] sequenceIds)
 		{
 			return new Spec(label, keyBase, source, clipSource, modelIds, sequenceIds, sequenceIds);
+		}
+
+		/** A keyed spec whose clips take their frames from other sequences of the same retro cache. */
+		static Spec keyed(String label, int keyBase, Source source, int[] modelIds, int[] sequenceIds,
+			int[] retroSequenceIds)
+		{
+			return new Spec(label, keyBase, source, source, modelIds, sequenceIds, retroSequenceIds);
 		}
 
 		/** The source sequence whose frames fill the clip keyed by this live sequence. */

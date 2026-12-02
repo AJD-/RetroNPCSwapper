@@ -352,6 +352,13 @@ public class RetroAssetGeneratorTest
 		}
 	}
 
+	/** What Dark Beasts falls back on with the bundle off: live still plays the Temple guardian's 2005 frames. */
+	@Test
+	public void testRetroAndLiveClipPathsAgreeOnTheTempleGuardian() throws Exception
+	{
+		assertClipPathsAgree(NOV_CACHE_DIR, new int[]{16, 17, 18, 19, 20});
+	}
+
 	/** Every Misc Birds mesh but the duck is its 2005 self in live; {cache, mesh}. */
 	@Test
 	public void testTheCacheBackedBirdMeshesAreIdenticalInLive() throws Exception
@@ -362,7 +369,9 @@ public class RetroAssetGeneratorTest
 		assumeTrue("Nov-2005 cache not present at " + NOV_CACHE_DIR, NOV_CACHE_DIR.exists());
 
 		Object[][] meshes = {{RETRO_CACHE_DIR, 2850}, {RETRO_CACHE_DIR, 2861}, {RETRO_CACHE_DIR, 4836},
-			{NOV_CACHE_DIR, 5443}, {NOV_CACHE_DIR, 6205}, {NOV_CACHE_DIR, 9462}};
+			{NOV_CACHE_DIR, 5443}, {NOV_CACHE_DIR, 6205}, {NOV_CACHE_DIR, 9462},
+			// The Temple guardian, which the Dark Beast wears
+			{NOV_CACHE_DIR, 2934}};
 		try (Store store = new Store(liveDir))
 		{
 			store.load();
