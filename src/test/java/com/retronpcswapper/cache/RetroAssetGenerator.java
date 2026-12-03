@@ -332,15 +332,17 @@ public class RetroAssetGenerator
 			// Mordred fights with sword 513 and shield 541
 			new int[]{808, 813, 819, 836, 390, 1156}),
 		// Varrock, Feb-2005 human kit: definitions 882 Gypsy, 639 Romeo, 883 Sir Prysin, 648 King
-		// Roald, 175 Mugger and 641 Tramp. The muggers and Surok's Roald fight unarmed
+		// Roald, 175 Mugger, 641 Tramp and 546 Zaff. The muggers and Surok's Roald fight unarmed;
+		// Zaff casts on the dark wizards' 711
 		new Spec("Varrock", Source.RETRO, Source.RETRO,
 			new int[]{378, 471, 348, 353, 431, 358,
 				217, 246, 292, 170, 176, 254, 181, 201,
 				218, 306, 156, 185,
 				215, 192, 323, 326,
 				230, 310, 167, 275, 243,
-				214, 249, 151},
-			new int[]{808, 819, 836, 422, 423, 424}),
+				214, 249, 151,
+				251, 265, 553},
+			new int[]{808, 813, 819, 836, 422, 423, 424}),
 		// The jail mugger is Nov-2005 definition 2697, whose angry stance 2701 Feb does not have
 		Spec.keyed("Jail mugger (Nov 2005)", RetroAssetBundle.NOV_HUMAN_KEY_BASE,
 			Source.RETRO_NOV, Source.RETRO_NOV,

@@ -396,7 +396,7 @@ public interface RetroNpcConfig extends Config
 		keyName = "swapVarrockNpcs",
 		name = "Varrock NPCs",
 		description = "<html><body style='width:170px'>Swap Gypsy Aris, Romeo, Sir Prysin, King Roald, "
-			+ "the muggers and the tramps to their 2004/2005 retro models and animations.<br><br>Needs "
+			+ "the muggers, the tramps and Zaff to their 2004/2005 retro models and animations.<br><br>Needs "
 			+ "<b>Use Converted 2005 Assets</b>, which is on by default.</body></html>",
 		section = npcTogglesSection,
 		position = 22

@@ -217,7 +217,8 @@ public class RetroCacheTest
 
 	private static final Object[][] VARROCK_DEFINITIONS = {
 		{882, RetroNpcMapping.GYPSY_ARIS}, {639, RetroNpcMapping.ROMEO}, {883, RetroNpcMapping.SIR_PRYSIN},
-		{648, RetroNpcMapping.KING_ROALD}, {175, RetroNpcMapping.MUGGER}, {641, RetroNpcMapping.TRAMP}};
+		{648, RetroNpcMapping.KING_ROALD}, {175, RetroNpcMapping.MUGGER}, {641, RetroNpcMapping.TRAMP},
+		{546, RetroNpcMapping.ZAFF}};
 
 	/** Varrock's NPCs are each their own 2005 definition; the jail mugger's is Nov's 2697. */
 	@Test
