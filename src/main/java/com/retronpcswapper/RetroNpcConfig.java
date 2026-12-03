@@ -206,8 +206,9 @@ public interface RetroNpcConfig extends Config
 	@ConfigItem(
 		keyName = SWAP_DEMONS,
 		name = "Demons",
-		description = "<html><body style='width:170px'>Swap modern Lesser, Greater and Black Demon "
-			+ "models and animations to their 2004/2005 retro variants.<br><br>Needs <b>Use "
+		description = "<html><body style='width:170px'>Swap modern Lesser, Greater and Black Demon, "
+			+ "Jungle Demon and Agrith Naar models and animations to their 2004/2005 retro variants."
+			+ "<br><br>Needs <b>Use "
 			+ "Converted 2005 Assets</b>, which is on by default.</body></html>",
 		section = npcTogglesSection,
 		position = 8
@@ -562,12 +563,26 @@ public interface RetroNpcConfig extends Config
 	}
 
 	@ConfigItem(
+		keyName = "swapDarkWizards",
+		name = "Dark Wizards",
+		description = "<html><body style='width:170px'>Swap dark wizards, Invrigar the Necromancer and "
+			+ "Melzar the Mad to their 2004/2005 retro models and animations.<br><br>Needs <b>Use "
+			+ "Converted 2005 Assets</b>, which is on by default.</body></html>",
+		section = npcTogglesSection,
+		position = 33
+	)
+	default boolean swapDarkWizards()
+	{
+		return true;
+	}
+
+	@ConfigItem(
 		keyName = "swapCaveBugs",
 		name = "Cave Bugs",
 		description = "<html><body style='width:170px'>Swap cave bugs to their 2005 retro model and "
 			+ "animations.<br><br>Needs <b>Use Converted 2005 Assets</b>, which is on by default.</body></html>",
 		section = npcTogglesSection,
-		position = 33
+		position = 34
 	)
 	default boolean swapCaveBugs()
 	{
@@ -581,7 +596,7 @@ public interface RetroNpcConfig extends Config
 			+ "animations. Night beasts and the crystalline and corrupted dark beasts are drawn as "
 			+ "recoloured 2005 dark beasts</body></html>",
 		section = npcTogglesSection,
-		position = 34
+		position = 35
 	)
 	default boolean swapDarkBeasts()
 	{
@@ -597,7 +612,7 @@ public interface RetroNpcConfig extends Config
 					+ "others.<br><br>Follows each NPC's own toggle, and needs <b>Use Converted 2005 Assets</b>, "
 					+ "which is on by default.</body></html>",
 			section = npcTogglesSection,
-			position = 35
+			position = 36
 	)
 	default boolean swapChatheads()
 	{

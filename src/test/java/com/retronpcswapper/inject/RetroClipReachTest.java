@@ -99,7 +99,7 @@ public class RetroClipReachTest
 			386, 387, 388, 389, 390, 391, 392,
 			393, 394, 395, 396, 397, 398, 399,
 			400, 401, 402, 403, 404,
-			422, 423, 424, 711, 1078,
+			422, 423, 424, 711, 716, 717, 718, 1078,
 			813, 425, 426, 428, 429, 430, 431, 435, 436, 437, 438, 439, 440})
 		{
 			CLIP_FLOORS.put(humanClip, 60);
@@ -150,6 +150,8 @@ public class RetroClipReachTest
 		{81, 2853, 2855}, {82, 2853, 2855}, {83, 2853, 2855}, {84, 2853, 2855},
 		{63, 2943}, {64, 2943}, {65, 2943}, {66, 2943}, {67, 2943}, {69, 2943},
 		{68, 2942},
+		// Agrith Naar's Nov mesh on the Feb demon clips
+		{63, 9990}, {64, 9990}, {65, 9990}, {66, 9990}, {67, 9990}, {68, 9990}, {69, 9990},
 		{168, 2887}, {169, 2887}, {170, 2887}, {171, 2887}, {172, 2887},
 		{21, 2998}, {25, 2998}, {26, 2998}, {27, 2998}, {28, 2998},
 		// The giant family: one shared body, a variant head, and props on the fire and moss giants
@@ -445,6 +447,19 @@ public class RetroClipReachTest
 		{819, 219, 252, 299, 173, 176, 274, 244, 185},
 		{808, 219, 252, 315, 173, 176, 274, 244, 185},
 		{819, 219, 252, 315, 173, 176, 274, 244, 185},
+		// Dark wizards, Feb-2005 definitions 172 and 174, on the four casts
+		{808, 208, 181, 251, 292, 170, 176, 265},
+		{819, 208, 181, 251, 292, 170, 176, 265},
+		{836, 208, 181, 251, 292, 170, 176, 265},
+		{425, 208, 181, 251, 292, 170, 176, 265},
+		{711, 208, 181, 251, 292, 170, 176, 265},
+		{716, 208, 181, 251, 292, 170, 176, 265},
+		{717, 208, 181, 251, 292, 170, 176, 265},
+		{718, 208, 181, 251, 292, 170, 176, 265},
+		{808, 208, 181, 246, 292, 170, 176, 265},
+		{819, 208, 181, 246, 292, 170, 176, 265},
+		{836, 208, 181, 246, 292, 170, 176, 265},
+		{711, 208, 181, 246, 292, 170, 176, 265},
 		// Canifis in human form, Feb-2005 definitions 1024-1029, with the transform 1078
 		{808, 217, 246, 292, 151, 176, 254, 181},
 		{819, 217, 246, 292, 151, 176, 254, 181},
@@ -838,7 +853,8 @@ public class RetroClipReachTest
 			RetroNpcMapping.GYPSY_ARIS, RetroNpcMapping.ROMEO, RetroNpcMapping.SIR_PRYSIN,
 			RetroNpcMapping.KING_ROALD, RetroNpcMapping.MUGGER, RetroNpcMapping.TRAMP,
 			RetroNpcMapping.BARBARIAN, RetroNpcMapping.BARBARIAN_WOMAN, RetroNpcMapping.GUNTHOR,
-			RetroNpcMapping.PEKSA, RetroNpcMapping.ATLAS};
+			RetroNpcMapping.PEKSA, RetroNpcMapping.ATLAS,
+			RetroNpcMapping.DARK_WIZARD_BEARDED, RetroNpcMapping.DARK_WIZARD_YOUNG};
 
 		assertEquals(NOV, RetroNpcMapping.JAIL_MUGGER.getAssetKeyBase());
 		assertResolves(bundle, RetroNpcMapping.JAIL_MUGGER, true);

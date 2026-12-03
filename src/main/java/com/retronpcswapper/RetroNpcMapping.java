@@ -545,6 +545,42 @@ public class RetroNpcMapping
 		.modernDeathAnims(DEMON_MODERN_DEATHS)
 		.build();
 
+	// Feb-2005 def 1472
+	private static final short[] JUNGLE_DEMON_FIND = {918, 115, 898, 929, 900, 0};
+	private static final short[] JUNGLE_DEMON_REPLACE = {14746, 9034, 9034, 14622, 9034, 555};
+
+	public static final RetroNpcData JUNGLE_DEMON = RetroNpcData.builder()
+		.category(RetroNpcCategory.GREATER_DEMONS)
+		.retroModelIds(new int[]{2942})
+		.idleAnimationId(AnimationID.DEMON_READY)
+		.walkAnimationId(AnimationID.DEMON_WALK)
+		.attackAnimationId(AnimationID.DEMON_ATTACK)
+		.defendAnimationId(AnimationID.DEMON_BLOCK)
+		.deathAnimationId(AnimationID.DEMON_DEATH)
+		.scaleXZ(150)
+		.scaleY(140)
+		.recolors(JUNGLE_DEMON_FIND, JUNGLE_DEMON_REPLACE)
+		.modernAttackAnims(DEMON_MODERN_ATTACKS)
+		.modernDefendAnims(DEMON_MODERN_DEFENDS)
+		.modernDeathAnims(DEMON_MODERN_DEATHS)
+		.build();
+
+	// Nov-2005 def 2919; mesh 9990 is bundle-only, on the Feb demon clips
+	public static final RetroNpcData AGRITH_NAAR = RetroNpcData.builder()
+		.category(RetroNpcCategory.GREATER_DEMONS)
+		.retroModelIds(new int[]{9990})
+		.idleAnimationId(AnimationID.DEMON_READY)
+		.walkAnimationId(AnimationID.DEMON_WALK)
+		.attackAnimationId(AnimationID.DEMON_ATTACK)
+		.defendAnimationId(AnimationID.DEMON_BLOCK)
+		.deathAnimationId(AnimationID.DEMON_DEATH)
+		.scaleXZ(190)
+		.scaleY(190)
+		.modernAttackAnims(DEMON_MODERN_ATTACKS)
+		.modernDefendAnims(DEMON_MODERN_DEFENDS)
+		.modernDeathAnims(DEMON_MODERN_DEATHS)
+		.build();
+
 	// Retro mesh 2998 carries no color of its own - its whole palette (0, 41, 61, 127) is
 	// saturation 0, a greyscale ramp - so the 2005 client gave each dragon its color by
 	// recoloring one index. Index 61 is 57% of the mesh; the rest is black, shadow and highlight
@@ -1539,6 +1575,34 @@ public class RetroNpcMapping
 		new int[]{219, 252, 315, 173, 176, 274, 244, 185}, AnimationID.HUMAN_READY,
 		new short[]{25238, 61, 6798, 8741, -22464},
 		new short[]{10508, 8741, 7289, 10508, 4550}).chathead(57, 84).build();
+
+	// Live casts on the walk-merge copies; block 425 and death 836 are the 2005 ids already
+	public static final Set<Integer> DARK_WIZARD_MODERN_ATTACKS = Set.of(AnimationID.HUMAN_CASTSTRIKE_WALKMERGE);
+
+	/** Plain Feb-2005 human kit under hood 208. */
+	private static RetroNpcData darkWizard(int... parts)
+	{
+		return RetroNpcData.builder()
+			.category(RetroNpcCategory.DARK_WIZARDS)
+			.retroModelIds(parts)
+			.idleAnimationId(AnimationID.HUMAN_READY)
+			.walkAnimationId(AnimationID.HUMAN_WALK_F)
+			.attackAnimationId(AnimationID.HUMAN_CASTSTRIKE)
+			.attackAnimationOverride(AnimationID.HUMAN_CASTCONFUSE, AnimationID.HUMAN_CASTCONFUSE_WALKMERGE)
+			.attackAnimationOverride(AnimationID.HUMAN_CASTWEAKEN, AnimationID.HUMAN_CASTWEAKEN_WALKMERGE)
+			.attackAnimationOverride(AnimationID.HUMAN_CASTCURSE, AnimationID.HUMAN_CASTCURSE_WALKMERGE)
+			.defendAnimationId(AnimationID.HUMAN_UNARMED_DEF)
+			.deathAnimationId(AnimationID.HUMAN_DEATH)
+			.modernAttackAnims(DARK_WIZARD_MODERN_ATTACKS)
+			.recolors(new short[]{25238, 8741, 6798}, new short[]{10508, 10508, 10508})
+			.build();
+	}
+
+	/** Feb-2005 definition 172, level 20. Invrigar 173 and Melzar 753 wear the same kit. */
+	public static final RetroNpcData DARK_WIZARD_BEARDED = darkWizard(208, 181, 251, 292, 170, 176, 265);
+
+	/** Feb-2005 definition 174, level 7. */
+	public static final RetroNpcData DARK_WIZARD_YOUNG = darkWizard(208, 181, 246, 292, 170, 176, 265);
 
 	// Live shorn sheep stand on the goat set
 	public static final Set<Integer> SHEEP_MODERN_ATTACKS = Set.of(
@@ -3384,6 +3448,10 @@ public class RetroNpcMapping
 			NpcID.DT2_SCAR_BLACK_DEMON_1
 		);
 
+		// Jungle Demon and Agrith Naar, by id only
+		registerMapping(JUNGLE_DEMON, NpcID.MM_DEMON, NpcID.NZONE_MM_DEMON_HARD, NpcID.NZONE_MM_DEMON_NORMAL);
+		registerMapping(AGRITH_NAAR, NpcID.AGRITH_NAAR, NpcID.NZONE_AGRITH_NAAR_HARD, NpcID.NZONE_AGRITH_NAAR_NORMAL);
+
 		// Imps
 		NAME_MAPPINGS.put("imp", IMP_DEFAULT);
 		registerMapping(IMP_DEFAULT, NpcID.IMP, NpcID.GODWARS_ANCIENT_IMP, NpcID.CASTLEWARS_IMP);
@@ -3817,6 +3885,14 @@ public class RetroNpcMapping
 		registerMapping(GUNTHOR, NpcID.GUNTHOR_THE_BRAVE);
 		registerMapping(PEKSA, NpcID.PEKSA);
 		registerMapping(ATLAS, NpcID.BIM_ATLAS);
+
+		// Dark wizards: the level 20 and up take the bearded definition, the rest the young one.
+		// QIP_DS_YOUNG_DARK_WIZARD3 and 4 are level 20. The Kourend ones are left alone
+		registerMapping(DARK_WIZARD_BEARDED, NpcID.BEARDED_DARK_WIZARD, NpcID.INVRIGAR_THE_NECROMANCER,
+			NpcID.MELZAR_THE_MAD, NpcID.FAI_DARK_WIZARD_OLD_1, NpcID.FAI_DARK_WIZARD_OLD_2,
+			NpcID.QIP_DS_YOUNG_DARK_WIZARD3, NpcID.QIP_DS_YOUNG_DARK_WIZARD4);
+		registerMapping(DARK_WIZARD_YOUNG, NpcID.YOUNG_DARK_WIZARD, NpcID.FAI_DARK_WIZARD_YOUNG_1,
+			NpcID.FAI_DARK_WIZARD_YOUNG_2, NpcID.QIP_DS_YOUNG_DARK_WIZARD1, NpcID.QIP_DS_YOUNG_DARK_WIZARD2);
 
 		// Sheep, by face: live's black, grey (G) and light (W). The shaggy ones have no 2005 look.
 		// Rams are left alone: live still draws their 2006 model

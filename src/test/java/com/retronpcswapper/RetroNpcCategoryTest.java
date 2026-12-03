@@ -211,6 +211,101 @@ public class RetroNpcCategoryTest
 		assertFalse(blackDemon.isDeathAnimation(AnimationID.DEMON_DEATH));
 	}
 
+	/** Feb-2005 def 1472: the greater demon mesh, resized and recoloured. */
+	@Test
+	public void testJungleDemon()
+	{
+		for (int id : new int[]{NpcID.MM_DEMON, NpcID.NZONE_MM_DEMON_HARD, NpcID.NZONE_MM_DEMON_NORMAL})
+		{
+			RetroNpcData demon = RetroNpcMapping.get(id, "Jungle Demon");
+			assertSame("Jungle Demon ID " + id, RetroNpcMapping.JUNGLE_DEMON, demon);
+			assertSame(RetroNpcMapping.JUNGLE_DEMON, RetroNpcMapping.get(id, null));
+		}
+
+		RetroNpcData demon = RetroNpcMapping.JUNGLE_DEMON;
+		assertEquals(RetroNpcCategory.GREATER_DEMONS, demon.getCategory());
+		assertArrayEquals(new int[]{2942}, demon.getRetroModelIds());
+		assertArrayEquals(new int[]{2942}, demon.getInjectedModelIds());
+		assertEquals(150, demon.getScaleXZ());
+		assertEquals(140, demon.getScaleY());
+		assertArrayEquals(new short[]{918, 115, 898, 929, 900, 0}, demon.getOriginalColors());
+		assertArrayEquals(new short[]{14746, 9034, 9034, 14622, 9034, 555}, demon.getReplacementColors());
+		assertFalse(demon.hasChathead());
+		assertDemonAnimations(demon);
+
+		// Not reachable by name
+		assertNull(RetroNpcMapping.get(99995, "Jungle Demon"));
+		assertGreaterDemonUnchanged();
+	}
+
+	/** Nov-2005 def 2919: its own mesh 9990 on the demon clips. */
+	@Test
+	public void testAgrithNaar()
+	{
+		for (int id : new int[]{NpcID.AGRITH_NAAR, NpcID.NZONE_AGRITH_NAAR_HARD, NpcID.NZONE_AGRITH_NAAR_NORMAL})
+		{
+			RetroNpcData agrith = RetroNpcMapping.get(id, "Agrith Naar");
+			assertSame("Agrith Naar ID " + id, RetroNpcMapping.AGRITH_NAAR, agrith);
+			assertSame(RetroNpcMapping.AGRITH_NAAR, RetroNpcMapping.get(id, null));
+		}
+
+		RetroNpcData agrith = RetroNpcMapping.AGRITH_NAAR;
+		assertEquals(RetroNpcCategory.GREATER_DEMONS, agrith.getCategory());
+		assertArrayEquals(new int[]{9990}, agrith.getRetroModelIds());
+		assertArrayEquals(new int[]{9990}, agrith.getInjectedModelIds());
+		assertEquals(0, agrith.getAssetKeyBase());
+		assertEquals(190, agrith.getScaleXZ());
+		assertEquals(190, agrith.getScaleY());
+		assertFalse(agrith.hasRecolors());
+		assertFalse(agrith.hasChathead());
+		assertDemonAnimations(agrith);
+
+		// Live stands and walks on the update rig; the 2005 idle and walk replace them outright
+		assertNotEquals(AnimationID.DEMON_UPDATE_READY, agrith.getIdleAnimationId());
+		assertNotEquals(AnimationID.DEMON_UPDATE_WALK, agrith.getWalkAnimationId());
+
+		assertNull(RetroNpcMapping.get(99995, "Agrith Naar"));
+		assertGreaterDemonUnchanged();
+	}
+
+	private static void assertDemonAnimations(RetroNpcData demon)
+	{
+		assertEquals(AnimationID.DEMON_READY, demon.getIdleAnimationId());
+		assertEquals(AnimationID.DEMON_WALK, demon.getWalkAnimationId());
+		assertEquals(AnimationID.DEMON_ATTACK, demon.getAttackAnimationId());
+		assertEquals(AnimationID.DEMON_BLOCK, demon.getDefendAnimationId());
+		assertEquals(AnimationID.DEMON_DEATH, demon.getDeathAnimationId());
+		for (int anim : RetroNpcMapping.DEMON_MODERN_ATTACKS)
+		{
+			assertTrue("attack " + anim, demon.isAttackAnimation(anim));
+		}
+		for (int anim : RetroNpcMapping.DEMON_MODERN_DEFENDS)
+		{
+			assertTrue("defend " + anim, demon.isDefendAnimation(anim));
+		}
+		for (int anim : RetroNpcMapping.DEMON_MODERN_DEATHS)
+		{
+			assertTrue("death " + anim, demon.isDeathAnimation(anim));
+		}
+		assertFalse(demon.isAttackAnimation(AnimationID.DEMON_ATTACK));
+		assertFalse(demon.isDefendAnimation(AnimationID.DEMON_BLOCK));
+		assertFalse(demon.isDeathAnimation(AnimationID.DEMON_DEATH));
+	}
+
+	/** The plain greater demon keeps its name row's 110 scale and no recolours. */
+	private static void assertGreaterDemonUnchanged()
+	{
+		RetroNpcData greater = RetroNpcMapping.get(NpcID.GREATER_DEMON, "Greater demon");
+		assertNotNull(greater);
+		assertNotSame(RetroNpcMapping.JUNGLE_DEMON, greater);
+		assertNotSame(RetroNpcMapping.AGRITH_NAAR, greater);
+		assertEquals(RetroNpcCategory.GREATER_DEMONS, greater.getCategory());
+		assertArrayEquals(new int[]{2942}, greater.getRetroModelIds());
+		assertEquals(110, greater.getScaleXZ());
+		assertEquals(110, greater.getScaleY());
+		assertFalse(greater.hasRecolors());
+	}
+
 	@Test
 	public void testDragonsCategory()
 	{
@@ -1072,6 +1167,63 @@ public class RetroNpcCategoryTest
 
 		assertEquals(AnimationID.HUMAN_UNARMEDPUNCH, RetroNpcMapping.MUGGER.getAttackAnimationId());
 		assertEquals(AnimationID.HUMAN_UNARMEDBLOCK, RetroNpcMapping.JAIL_MUGGER.getDefendAnimationId());
+	}
+
+	@Test
+	public void testDarkWizardsCategory()
+	{
+		Object[][] registered = {
+			{RetroNpcMapping.DARK_WIZARD_BEARDED, new int[]{NpcID.BEARDED_DARK_WIZARD,
+				NpcID.INVRIGAR_THE_NECROMANCER, NpcID.MELZAR_THE_MAD, NpcID.FAI_DARK_WIZARD_OLD_1,
+				NpcID.FAI_DARK_WIZARD_OLD_2, NpcID.QIP_DS_YOUNG_DARK_WIZARD3, NpcID.QIP_DS_YOUNG_DARK_WIZARD4}},
+			{RetroNpcMapping.DARK_WIZARD_YOUNG, new int[]{NpcID.YOUNG_DARK_WIZARD,
+				NpcID.FAI_DARK_WIZARD_YOUNG_1, NpcID.FAI_DARK_WIZARD_YOUNG_2, NpcID.QIP_DS_YOUNG_DARK_WIZARD1,
+				NpcID.QIP_DS_YOUNG_DARK_WIZARD2}}};
+		for (Object[] row : registered)
+		{
+			RetroNpcData data = (RetroNpcData) row[0];
+			assertEquals(RetroNpcCategory.DARK_WIZARDS, data.getCategory());
+			assertEquals(0, data.getAssetKeyBase());
+			// Neither 2005 definition could be talked to
+			assertFalse(data.hasChathead());
+			for (int id : (int[]) row[1])
+			{
+				assertSame("npc " + id, data, RetroNpcMapping.get(id, null));
+			}
+		}
+
+		assertTrue(RetroNpcMapping.requiresInjectedGeometry(RetroNpcCategory.DARK_WIZARDS));
+
+		// By registered id only: the Kourend wizards share the name
+		assertNull(RetroNpcMapping.get(0, "Dark wizard"));
+		for (int id : new int[]{NpcID.ZEAH_DOCK_DARK_WIZARD, NpcID.ARCEUUS_DARKWIZARD_READING,
+			NpcID.ARCEUUS_DARKWIZARD_READING_NOTALK, NpcID.QIP_DS_DARK_WIZARD_DENATH, NpcID.NECROMANCER,
+			NpcID.DORGESH_DARK_WIZARD, NpcID.SANCTUARY_DARK_WIZARD})
+		{
+			assertNull("npc " + id + " must not be swapped", RetroNpcMapping.get(id, "Dark wizard"));
+		}
+
+		// The two differ by one part: beard 251 or chin 246
+		int[] young = RetroNpcMapping.DARK_WIZARD_BEARDED.getInjectedModelIds();
+		young[2] = 246;
+		assertArrayEquals(young, RetroNpcMapping.DARK_WIZARD_YOUNG.getInjectedModelIds());
+
+		// Live casts on the walk-merge copies, each to its own 2005 spell
+		RetroNpcData wizard = RetroNpcMapping.DARK_WIZARD_BEARDED;
+		assertEquals(AnimationID.HUMAN_READY, wizard.getIdleAnimationId());
+		assertEquals(AnimationID.HUMAN_WALK_F, wizard.getWalkAnimationId());
+		assertEquals(AnimationID.HUMAN_CASTSTRIKE, wizard.getAttackAnimationId());
+		assertEquals(AnimationID.HUMAN_CASTSTRIKE,
+			wizard.getAttackAnimationFor(AnimationID.HUMAN_CASTSTRIKE_WALKMERGE));
+		assertEquals(AnimationID.HUMAN_CASTCONFUSE,
+			wizard.getAttackAnimationFor(AnimationID.HUMAN_CASTCONFUSE_WALKMERGE));
+		assertEquals(AnimationID.HUMAN_CASTWEAKEN,
+			wizard.getAttackAnimationFor(AnimationID.HUMAN_CASTWEAKEN_WALKMERGE));
+		assertEquals(AnimationID.HUMAN_CASTCURSE,
+			wizard.getAttackAnimationFor(AnimationID.HUMAN_CASTCURSE_WALKMERGE));
+		assertTrue(wizard.isRetroAttackAnimation(AnimationID.HUMAN_CASTWEAKEN));
+		assertEquals(AnimationID.HUMAN_UNARMED_DEF, wizard.getDefendAnimationId());
+		assertEquals(AnimationID.HUMAN_DEATH, wizard.getDeathAnimationId());
 	}
 
 	@Test
@@ -4178,6 +4330,7 @@ public class RetroNpcCategoryTest
 		assertEquals("werewolfMode must default to All", WerewolfMode.ALL, config.werewolfMode());
 		assertEquals("frostDragons must default to Variant 1", FrostDragonLook.VARIANT_1, config.frostDragons());
 		assertTrue("swapLavaDragons must default to true", config.swapLavaDragons());
+		assertTrue("swapDarkWizards must default to true", config.swapDarkWizards());
 		assertTrue("swapCaveBugs must default to true", config.swapCaveBugs());
 		assertTrue("swapDarkBeasts must default to true", config.swapDarkBeasts());
 

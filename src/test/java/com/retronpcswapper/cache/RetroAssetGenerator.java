@@ -167,6 +167,8 @@ public class RetroAssetGenerator
 			new int[]{2853, 2855}, new int[]{79, 80, 81, 82, 83, 84, 89, 90, 91, 92}),
 		new Spec("Lesser demons", Source.RETRO, Source.RETRO, new int[]{2943}, new int[]{63, 64, 65, 66, 67, 69}),
 		new Spec("Greater and black demons", Source.RETRO, Source.RETRO, new int[]{2942}, new int[]{63, 64, 65, 66, 67, 68, 69}),
+		// Nov-2005 mesh, gone from live; Nov's 63-69 are the Feb clips
+		new Spec("Agrith Naar", Source.RETRO_NOV, Source.RETRO, new int[]{9990}, new int[]{63, 64, 65, 66, 67, 68, 69}),
 		// The imp mesh survived the 2006 update untouched - only its frames were re-authored. The
 		// geometry still comes from 2005, because identical geometry is no guarantee of an identical
 		// rig, and it is the vertex groups that have to match the 2005 framemap.
@@ -364,6 +366,11 @@ public class RetroAssetGenerator
 				378, 471, 431,
 				393, 351, 356, 435, 414},
 			new int[]{808, 819, 836, 422, 424, 1078}),
+		// Dark wizards, Feb-2005 human kit: definitions 172 and 174, beard 251 or chin 246 under
+		// hood 208. 711 and 716-718 are the strike, confuse, weaken and curse casts
+		new Spec("Dark wizards", Source.RETRO, Source.RETRO,
+			new int[]{208, 181, 251, 246, 292, 170, 176, 265},
+			new int[]{808, 819, 836, 711, 716, 717, 718, 425}),
 		// The large scorpion's 2005 mesh 2967 is gone from the live cache (0% vertex overlap). Its
 		// 2005 sequences 244-248 (frame file 44) have been overwritten as well
 		new Spec("Scorpions", Source.RETRO, Source.RETRO, new int[]{2967},
