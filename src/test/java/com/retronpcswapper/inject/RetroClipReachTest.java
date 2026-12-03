@@ -431,6 +431,10 @@ public class RetroClipReachTest
 		{836, 230, 246, 310, 167, 176, 275, 185, 243},
 		{808, 214, 249, 310, 151, 176, 275, 181},
 		{819, 214, 249, 310, 151, 176, 275, 181},
+		// Zaff, on the staff stance and the cast
+		{813, 215, 181, 251, 292, 170, 176, 265, 553},
+		{819, 215, 181, 251, 292, 170, 176, 265, 553},
+		{711, 215, 181, 251, 292, 170, 176, 265, 553},
 		// Barbarian Village, Feb-2005 kit: the barbarian and Gunthor on the axe family, Gunthor's
 		// shield block, the barbarian woman on the spear family, Peksa, and Atlas on bare torso 315
 		{808, 219, 252, 311, 173, 176, 274, 242, 185, 550},
@@ -853,7 +857,7 @@ public class RetroClipReachTest
 			RetroNpcMapping.SIR_PELLEAS, RetroNpcMapping.SIR_LUCAN, RetroNpcMapping.SIR_PALOMEDES,
 			RetroNpcMapping.SIR_PERCIVAL, RetroNpcMapping.KING_PERCIVAL, RetroNpcMapping.RENEGADE_KNIGHT,
 			RetroNpcMapping.GYPSY_ARIS, RetroNpcMapping.ROMEO, RetroNpcMapping.SIR_PRYSIN,
-			RetroNpcMapping.KING_ROALD, RetroNpcMapping.MUGGER, RetroNpcMapping.TRAMP,
+			RetroNpcMapping.KING_ROALD, RetroNpcMapping.MUGGER, RetroNpcMapping.TRAMP, RetroNpcMapping.ZAFF,
 			RetroNpcMapping.BARBARIAN, RetroNpcMapping.BARBARIAN_WOMAN, RetroNpcMapping.GUNTHOR,
 			RetroNpcMapping.PEKSA, RetroNpcMapping.ATLAS,
 			RetroNpcMapping.DARK_WIZARD_BEARDED, RetroNpcMapping.DARK_WIZARD_YOUNG};

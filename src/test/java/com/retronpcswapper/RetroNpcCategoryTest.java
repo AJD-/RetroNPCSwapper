@@ -1118,7 +1118,8 @@ public class RetroNpcCategoryTest
 				NpcID.NZONE_SUROK_KING_HARD, NpcID.NZONE_SUROK_KING_NORMAL}},
 			{RetroNpcMapping.MUGGER, new int[]{NpcID.MUGGER, NpcID.ZEAH_MUGGER}},
 			{RetroNpcMapping.JAIL_MUGGER, new int[]{NpcID.JAIL_MUGGER}},
-			{RetroNpcMapping.TRAMP, new int[]{NpcID.TRAMP, NpcID.TRAMPPG}}};
+			{RetroNpcMapping.TRAMP, new int[]{NpcID.TRAMP, NpcID.TRAMPPG}},
+			{RetroNpcMapping.ZAFF, new int[]{NpcID.ZAFF, NpcID.SUROK_ZAFF}}};
 		for (Object[] row : registered)
 		{
 			RetroNpcData data = (RetroNpcData) row[0];
@@ -1147,6 +1148,11 @@ public class RetroNpcCategoryTest
 		assertNull(RetroNpcMapping.get(0, "Mugger"));
 		assertNull(RetroNpcMapping.get(0, "Tramp"));
 		assertNull(RetroNpcMapping.get(0, "Aris"));
+		assertNull(RetroNpcMapping.get(0, "Zaff"));
+
+		// Zaff's cast on Surok
+		assertEquals(AnimationID.HUMAN_CASTSTRIKE,
+			RetroNpcMapping.ZAFF.getAttackAnimationFor(AnimationID.SUROK_ZAFF_SPELL_CASTING));
 
 		for (int id : new int[]{
 			NpcID.HUNDRED_ARIS, NpcID.HUNDRED_ARIS2, NpcID.VMQ1_KING_ROALD_CUTSCENE, NpcID.JAIL_MUGGER_NOOP,
@@ -5349,6 +5355,7 @@ public class RetroNpcCategoryTest
 		assertChathead(NpcID.SIR_PRYSIN, null, 0, 56);
 		assertChathead(NpcID.KING_ROALD, null, 0, 53, 35);
 		assertChathead(NpcID.TRAMPPG, null, 0, 52, 81);
+		assertChathead(NpcID.SUROK_ZAFF, null, 0, 53, 83);
 		assertChathead(NpcID.FAI_BARBARIAN_9, null, 0, 57, 84, 75);
 		assertChathead(NpcID.FAI_BARBARIAN_FEMALE_1, null, 0, 113, 101);
 		assertChathead(NpcID.GUNTHOR_THE_BRAVE, null, 0, 57, 83, 75);

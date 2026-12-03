@@ -1513,6 +1513,18 @@ public class RetroNpcMapping
 		new short[]{25238, 6798},
 		new short[]{5652, 4913}).chathead(52, 81).build();
 
+	// What Lies Below: his cast on Surok
+	public static final Set<Integer> ZAFF_MODERN_ATTACKS = Set.of(AnimationID.SUROK_ZAFF_SPELL_CASTING);
+
+	/** Feb-2005 definition 546. */
+	public static final RetroNpcData ZAFF = varrock(
+		new int[]{215, 181, 251, 292, 170, 176, 265, 553}, AnimationID.HUMAN_STAFFREADY,
+		new short[]{25238, 8741, 6798, 4550},
+		new short[]{-26684, -26684, 10508, 6806})
+		.attackAnimationId(AnimationID.HUMAN_CASTSTRIKE)
+		.modernAttackAnims(ZAFF_MODERN_ATTACKS)
+		.chathead(53, 83).build();
+
 	// Seeded from gameval names around the live stances
 	public static final Set<Integer> BARBARIAN_MODERN_ATTACKS = Set.of(
 		AnimationID.BARROW_DHAROK_SLASH, AnimationID.BARROW_DHAROK_CRUSH,
@@ -3976,6 +3988,7 @@ public class RetroNpcMapping
 		registerMapping(MUGGER, NpcID.MUGGER, NpcID.ZEAH_MUGGER);
 		registerMapping(JAIL_MUGGER, NpcID.JAIL_MUGGER);
 		registerMapping(TRAMP, NpcID.TRAMP, NpcID.TRAMPPG);
+		registerMapping(ZAFF, NpcID.ZAFF, NpcID.SUROK_ZAFF);
 
 		// Barbarian Village. 2005 had one male and one female barbarian, so the crowd is uniform.
 		registerMapping(BARBARIAN, NpcID.FAI_BARBARIAN_1, NpcID.FAI_BARBARIAN_2, NpcID.FAI_BARBARIAN_3,
