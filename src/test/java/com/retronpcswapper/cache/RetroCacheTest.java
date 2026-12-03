@@ -6,6 +6,7 @@ import java.io.File;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 
@@ -477,6 +478,36 @@ public class RetroCacheTest
 		assertEquals(1007, feb.get(1015).getWalkAnimation());
 		assertEquals(1010, feb.get(1016).getStanceAnimation());
 		assertEquals(1010, feb.get(1016).getWalkAnimation());
+	}
+
+	/** Jungle Demon is def 1472 in both 2005 caches; Agrith Naar is Nov's 2919 alone. */
+	@Test
+	public void testJungleDemonAndAgrithNaarAreTheir2005Definitions() throws Exception
+	{
+		assumeTrue("2005 cache not present at " + CACHE_DIR, CACHE_DIR.exists());
+		assumeTrue("Nov-2005 cache not present at " + NOV_CACHE_DIR, NOV_CACHE_DIR.exists());
+
+		Map<Integer, RetroNpcDefinition> feb = NpcMappingGenerator.decodeDefinitions(CACHE_DIR);
+		Map<Integer, RetroNpcDefinition> nov = NpcMappingGenerator.decodeDefinitions(NOV_CACHE_DIR);
+
+		for (Map<Integer, RetroNpcDefinition> defs : Arrays.asList(feb, nov))
+		{
+			RetroNpcDefinition jungle = defs.get(1472);
+			assertEquals("Jungle Demon", jungle.getName());
+			assertSheepDefinition(jungle, RetroNpcMapping.JUNGLE_DEMON);
+		}
+
+		RetroNpcDefinition agrith = nov.get(2919);
+		assertEquals("Agrith Naar", agrith.getName());
+		assertSheepDefinition(agrith, RetroNpcMapping.AGRITH_NAAR);
+		// Its opcode 60 head, deliberately not carried
+		assertArrayEquals(new int[]{9978}, agrith.getAdditionalModels());
+
+		for (RetroNpcDefinition def : feb.values())
+		{
+			String name = def.getName() == null ? "" : def.getName().toLowerCase();
+			assertFalse(name, name.contains("agrith"));
+		}
 	}
 
 	private static final Object[][] CAVE_GOBLIN_NOV_DEFINITIONS = {

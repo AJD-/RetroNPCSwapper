@@ -533,6 +533,42 @@ public class RetroNpcMapping
 		.modernDeathAnims(DEMON_MODERN_DEATHS)
 		.build();
 
+	// Feb-2005 def 1472
+	private static final short[] JUNGLE_DEMON_FIND = {918, 115, 898, 929, 900, 0};
+	private static final short[] JUNGLE_DEMON_REPLACE = {14746, 9034, 9034, 14622, 9034, 555};
+
+	public static final RetroNpcData JUNGLE_DEMON = RetroNpcData.builder()
+		.category(RetroNpcCategory.GREATER_DEMONS)
+		.retroModelIds(new int[]{2942})
+		.idleAnimationId(AnimationID.DEMON_READY)
+		.walkAnimationId(AnimationID.DEMON_WALK)
+		.attackAnimationId(AnimationID.DEMON_ATTACK)
+		.defendAnimationId(AnimationID.DEMON_BLOCK)
+		.deathAnimationId(AnimationID.DEMON_DEATH)
+		.scaleXZ(150)
+		.scaleY(140)
+		.recolors(JUNGLE_DEMON_FIND, JUNGLE_DEMON_REPLACE)
+		.modernAttackAnims(DEMON_MODERN_ATTACKS)
+		.modernDefendAnims(DEMON_MODERN_DEFENDS)
+		.modernDeathAnims(DEMON_MODERN_DEATHS)
+		.build();
+
+	// Nov-2005 def 2919; mesh 9990 is bundle-only, on the Feb demon clips
+	public static final RetroNpcData AGRITH_NAAR = RetroNpcData.builder()
+		.category(RetroNpcCategory.GREATER_DEMONS)
+		.retroModelIds(new int[]{9990})
+		.idleAnimationId(AnimationID.DEMON_READY)
+		.walkAnimationId(AnimationID.DEMON_WALK)
+		.attackAnimationId(AnimationID.DEMON_ATTACK)
+		.defendAnimationId(AnimationID.DEMON_BLOCK)
+		.deathAnimationId(AnimationID.DEMON_DEATH)
+		.scaleXZ(190)
+		.scaleY(190)
+		.modernAttackAnims(DEMON_MODERN_ATTACKS)
+		.modernDefendAnims(DEMON_MODERN_DEFENDS)
+		.modernDeathAnims(DEMON_MODERN_DEATHS)
+		.build();
+
 	// Retro mesh 2998 carries no color of its own - its whole palette (0, 41, 61, 127) is
 	// saturation 0, a greyscale ramp - so the 2005 client gave each dragon its color by
 	// recoloring one index. Index 61 is 57% of the mesh; the rest is black, shadow and highlight
@@ -3312,6 +3348,10 @@ public class RetroNpcMapping
 			NpcID.WILD_CAVE_BLACK_DEMON, NpcID.WILD_CAVE_BLACK_DEMON2, NpcID.WILD_CAVE_BLACK_DEMON3,
 			NpcID.DT2_SCAR_BLACK_DEMON_1
 		);
+
+		// Jungle Demon and Agrith Naar, by id only
+		registerMapping(JUNGLE_DEMON, NpcID.MM_DEMON, NpcID.NZONE_MM_DEMON_HARD, NpcID.NZONE_MM_DEMON_NORMAL);
+		registerMapping(AGRITH_NAAR, NpcID.AGRITH_NAAR, NpcID.NZONE_AGRITH_NAAR_HARD, NpcID.NZONE_AGRITH_NAAR_NORMAL);
 
 		// Imps
 		NAME_MAPPINGS.put("imp", IMP_DEFAULT);

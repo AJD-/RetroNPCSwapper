@@ -206,8 +206,9 @@ public interface RetroNpcConfig extends Config
 	@ConfigItem(
 		keyName = SWAP_DEMONS,
 		name = "Demons",
-		description = "<html><body style='width:170px'>Swap modern Lesser, Greater and Black Demon "
-			+ "models and animations to their 2004/2005 retro variants.<br><br>Needs <b>Use "
+		description = "<html><body style='width:170px'>Swap modern Lesser, Greater and Black Demon, "
+			+ "Jungle Demon and Agrith Naar models and animations to their 2004/2005 retro variants."
+			+ "<br><br>Needs <b>Use "
 			+ "Converted 2005 Assets</b>, which is on by default.</body></html>",
 		section = npcTogglesSection,
 		position = 8
