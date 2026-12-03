@@ -317,7 +317,7 @@ public class RetroMeshMergerTest
 		assertEquals(8, coords.length - mapped);
 
 		for (int meshId : new int[]{233, 246, 151, 176, 254, 185, 519, 541, 550, 2870, 2944,
-			4986, 5022, 4987, 2855})
+			4986, 5022, 4987, 2855, 9990})
 		{
 			RetroMesh mesh = bundle.getMesh(meshId);
 			assertNotNull("mesh " + meshId + " is missing from the bundle", mesh);

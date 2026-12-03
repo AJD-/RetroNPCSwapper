@@ -45,7 +45,7 @@ final class RetroChangelog
 			new Release("2.9.1", "Added Sheep, Unicorns, Souls Bane NPC overrides, Cave Goblins, and Brutal Dragons"),
 			new Release("2.9.2", "Added Terrorbirds, Misc Birds, GPU (Experimental) plugin compatibility, and animation smoothing"),
 			new Release("2.9.3", "Added Wolves, Werewolves, Frost Dragons, Lava Dragons, bugfix for KQ phase transition"),
-			new Release("2.9.4", "Added Mummies, Chompy/Jubbly Birds, Dark Wizards")
+			new Release("2.9.4", "Added Mummies, Chompy/Jubbly Birds, Dark Wizards, Jungle Demon, Agrith Naar")
 	);
 
 	private final Release latest;

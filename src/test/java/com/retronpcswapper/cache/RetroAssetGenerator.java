@@ -167,6 +167,8 @@ public class RetroAssetGenerator
 			new int[]{2853, 2855}, new int[]{79, 80, 81, 82, 83, 84, 89, 90, 91, 92}),
 		new Spec("Lesser demons", Source.RETRO, Source.RETRO, new int[]{2943}, new int[]{63, 64, 65, 66, 67, 69}),
 		new Spec("Greater and black demons", Source.RETRO, Source.RETRO, new int[]{2942}, new int[]{63, 64, 65, 66, 67, 68, 69}),
+		// Nov-2005 mesh, gone from live; Nov's 63-69 are the Feb clips
+		new Spec("Agrith Naar", Source.RETRO_NOV, Source.RETRO, new int[]{9990}, new int[]{63, 64, 65, 66, 67, 68, 69}),
 		// The imp mesh survived the 2006 update untouched - only its frames were re-authored. The
 		// geometry still comes from 2005, because identical geometry is no guarantee of an identical
 		// rig, and it is the vertex groups that have to match the 2005 framemap.

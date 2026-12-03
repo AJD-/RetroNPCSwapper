@@ -33,7 +33,7 @@ Also in **NPC Toggles**, gated behind *Use Converted 2005 Assets*:
 - **Dragons** — chromatic/metallic/brutal, KBD
 - **Frost Dragons** — a 2005 metal dragon with the Ice Warrior's texture
 - **Lava Dragons** — a 2005 black dragon with lava accents
-- **Demons**
+- **Demons** — lesser/greater/black, quest demons
 - **Imps**
 - **Cyclopes**
 - **Guards**
