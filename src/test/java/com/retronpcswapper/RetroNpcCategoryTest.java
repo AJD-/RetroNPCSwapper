@@ -1493,6 +1493,137 @@ public class RetroNpcCategoryTest
 	}
 
 	@Test
+	public void testCaveBugs()
+	{
+		// archetype, scale, live id
+		Object[][] rows = {
+			{RetroNpcMapping.CAVE_BUG, 128, NpcID.SWAMP_CAVE_BUG},
+			{RetroNpcMapping.GIANT_CAVE_BUG, 250, NpcID.MOLANISK_GIANT_CAVE_BUG}};
+
+		// Every live sequence on framemap 1393, the modern cave bug rig, and the giant's explosion
+		int[] modern = {6077, 6078, 6079, 6080, 6081, 6082, AnimationID.MONALISK_GIANT_CAVE_BUG_EXPLODE};
+
+		for (Object[] row : rows)
+		{
+			RetroNpcData data = (RetroNpcData) row[0];
+			assertEquals(RetroNpcCategory.CAVE_BUGS, data.getCategory());
+			assertArrayEquals(new int[]{5780}, data.getRetroModelIds());
+			assertArrayEquals(new short[]{1585, 431, 551, 8088}, data.getOriginalColors());
+			assertArrayEquals(new short[]{1699, 4766, 545, 7062}, data.getReplacementColors());
+			assertEquals((int) row[1], data.getScaleXZ());
+			assertEquals((int) row[1], data.getScaleY());
+			assertFalse(data.hasChathead());
+
+			// The modern ids, which the bundle fills with Nov-2005 frames
+			assertEquals(AnimationID.MONALISK_CAVE_BUG_READY, data.getIdleAnimationId());
+			assertEquals(AnimationID.MONALISK_CAVE_BUG_WALK, data.getWalkAnimationId());
+			assertEquals(AnimationID.MONALISK_CAVE_BUG_ATTACK, data.getAttackAnimationId());
+			assertEquals(AnimationID.MONALISK_CAVE_BUG_DEFEND, data.getDefendAnimationId());
+			assertEquals(AnimationID.MONALISK_MINI_CAVE_BUG_DEATH, data.getDeathAnimationId());
+
+			for (int clip : modern)
+			{
+				int claims = (data.isAttackAnimation(clip) ? 1 : 0) + (data.isDefendAnimation(clip) ? 1 : 0)
+					+ (data.isDeathAnimation(clip) ? 1 : 0) + (data.isMiscAnimation(clip) ? 1 : 0);
+				boolean stance = clip == AnimationID.MONALISK_CAVE_BUG_READY
+					|| clip == AnimationID.MONALISK_CAVE_BUG_WALK;
+				assertEquals("modern " + clip, stance ? 0 : 1, claims);
+			}
+
+			assertSame(data, RetroNpcMapping.get((int) row[2], "Cave bug"));
+		}
+
+		// The giant's two ways of dying both play the one 2005 death
+		assertTrue(RetroNpcMapping.GIANT_CAVE_BUG.isDeathAnimation(AnimationID.MONALISK_GIANT_CAVE_BUG_DEATH));
+		assertTrue(RetroNpcMapping.GIANT_CAVE_BUG.isDeathAnimation(AnimationID.MONALISK_GIANT_CAVE_BUG_EXPLODE));
+
+		assertTrue(RetroNpcMapping.requiresInjectedGeometry(RetroNpcCategory.CAVE_BUGS));
+
+		// By registered id only, and the larva is still its 2005 self
+		assertNull(RetroNpcMapping.get(0, "Cave bug"));
+		assertNull(RetroNpcMapping.get(NpcID.CAVE_LITTLEBUG, "Cave bug larva"));
+	}
+
+	@Test
+	public void testDarkBeasts()
+	{
+		// archetype, replacement colours, scale, live ids, live name
+		Object[][] rows = {
+			{RetroNpcMapping.DARK_BEAST, new short[]{7062, 5392, 5392, 939}, 165,
+				new int[]{NpcID.MOURNING_DARK_BEAST, NpcID.KOUREND_DARK_BEAST}, "Dark beast"},
+			{RetroNpcMapping.CRYSTALLINE_DARK_BEAST, new short[]{31393, 32200, 29526, 29526}, 185,
+				new int[]{NpcID.CRYSTAL_DARK_BEAST}, "Crystalline Dark Beast"},
+			{RetroNpcMapping.CORRUPTED_DARK_BEAST, new short[]{274, 712, 945, 945}, 185,
+				new int[]{NpcID.CRYSTAL_DARK_BEAST_HM}, "Corrupted Dark Beast"},
+			{RetroNpcMapping.NIGHT_BEAST, new short[]{-22386, -32463, 31661, 31661}, 240,
+				new int[]{NpcID.SUPERIOR_DARK_BEAST, NpcID.DEADMAN_BREACH_SUPERIOR_DARK_BEAST,
+					NpcID.LEAGUE_SUPERIOR_DARK_BEAST}, "Night beast"}};
+
+		// Every live sequence on framemap 1503, the modern dark beast rig
+		int[] modern = {2729, 2730, 2731, 2732, 2733};
+
+		int registered = 0;
+		for (Object[] row : rows)
+		{
+			RetroNpcData data = (RetroNpcData) row[0];
+			assertEquals(RetroNpcCategory.DARK_BEASTS, data.getCategory());
+			assertArrayEquals(new int[]{2934}, data.getRetroModelIds());
+			// Each variant repaints the bare mesh, not the 2005 beast
+			assertArrayEquals(new short[]{7070, 10363, 127, 912}, data.getOriginalColors());
+			assertArrayEquals((short[]) row[1], data.getReplacementColors());
+			assertEquals((int) row[2], data.getScaleXZ());
+			assertEquals((int) row[2], data.getScaleY());
+			assertFalse(data.hasChathead());
+
+			// The Temple guardian's ids, where the bundle keys the 2005 beast's own cuts
+			assertEquals(AnimationID.DM_READY, data.getIdleAnimationId());
+			assertEquals(AnimationID.DM_WALK, data.getWalkAnimationId());
+			assertEquals(AnimationID.DM_ATTACK, data.getAttackAnimationId());
+			assertEquals(AnimationID.DM_BLOCK, data.getDefendAnimationId());
+			assertEquals(AnimationID.DM_DEATH, data.getDeathAnimationId());
+
+			for (int clip : modern)
+			{
+				int claims = (data.isAttackAnimation(clip) ? 1 : 0) + (data.isDefendAnimation(clip) ? 1 : 0)
+					+ (data.isDeathAnimation(clip) ? 1 : 0) + (data.isMiscAnimation(clip) ? 1 : 0);
+				boolean stance = clip == AnimationID.DARK_BEAST_UPDATE_READY
+					|| clip == AnimationID.DARK_BEAST_UPDATE_WALK;
+				assertEquals("modern " + clip, stance ? 0 : 1, claims);
+			}
+
+			for (int id : (int[]) row[3])
+			{
+				assertSame("npc " + id, data, RetroNpcMapping.get(id, (String) row[4]));
+				registered++;
+			}
+		}
+		assertEquals(7, registered);
+
+		// Mesh 2934 stands 145 tall; live models 26395, 38577 and 32933 stand 188, 210 and 272
+		assertEquals(188, 145 * RetroNpcMapping.DARK_BEAST.getScaleY() / 128, 2);
+		assertEquals(210, 145 * RetroNpcMapping.CRYSTALLINE_DARK_BEAST.getScaleY() / 128, 2);
+		assertEquals(272, 145 * RetroNpcMapping.NIGHT_BEAST.getScaleY() / 128, 2);
+
+		// Live moved the roles between ids: 2731 was the 2005 walk and is the modern attack
+		RetroNpcData beast = RetroNpcMapping.DARK_BEAST;
+		assertEquals(AnimationID.DM_ATTACK, beast.getAttackAnimationFor(AnimationID.DARK_BEAST_UPDATE_ATTACK));
+		assertTrue(beast.isDefendAnimation(AnimationID.DARK_BEAST_UPDATE_DEFEND));
+		assertTrue(beast.isDeathAnimation(AnimationID.DARK_BEAST_UPDATE_DEATH));
+		assertEquals(16, AnimationID.DM_WALK);
+		assertEquals(20, AnimationID.DM_DEATH);
+
+		// Bundle when the pipeline is on, cache otherwise
+		assertFalse(RetroNpcMapping.requiresInjectedGeometry(RetroNpcCategory.DARK_BEASTS));
+		assertTrue(RetroNpcMapping.usesInjectedGeometry(RetroNpcCategory.DARK_BEASTS));
+
+		// By registered id only; the revenant and its Deadman copy keep their modern look
+		assertNull(RetroNpcMapping.get(0, "Dark beast"));
+		assertNull(RetroNpcMapping.get(0, "Night beast"));
+		assertNull(RetroNpcMapping.get(NpcID.WILD_CAVE_DARKBEAST, "Revenant dark beast"));
+		assertNull(RetroNpcMapping.get(NpcID.WILD_CAVE_DARKBEAST_DEADMAN, "Revenant dark beast"));
+	}
+
+	@Test
 	public void testChompyBirds()
 	{
 		// archetype, kit, scale, live id, live name
@@ -4200,6 +4331,8 @@ public class RetroNpcCategoryTest
 		assertEquals("frostDragons must default to Variant 1", FrostDragonLook.VARIANT_1, config.frostDragons());
 		assertTrue("swapLavaDragons must default to true", config.swapLavaDragons());
 		assertTrue("swapDarkWizards must default to true", config.swapDarkWizards());
+		assertTrue("swapCaveBugs must default to true", config.swapCaveBugs());
+		assertTrue("swapDarkBeasts must default to true", config.swapDarkBeasts());
 
 		assertFalse("overrideInteractHighlight must default to false",
 			config.overrideInteractHighlight());

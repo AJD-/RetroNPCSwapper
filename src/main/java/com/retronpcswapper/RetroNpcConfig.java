@@ -95,7 +95,7 @@ public interface RetroNpcConfig extends Config
 			+ "plugin owns rather than handing the client's own model to the renderer.<br><br>"
 			+ "This is what restores meshes and animation that no longer exist anywhere in the live "
 			+ "game cache. Turn it off and only Chickens, Goblins (not cave goblins), Skeletons, Zombies, Hill Giants, "
-			+ "Ghosts, Hellhounds, Giant Rats, Spiders, Bears, Mummies, Terrorbirds, Wolves, Werewolves, Fishing Spots, "
+			+ "Ghosts, Hellhounds, Giant Rats, Spiders, Bears, Mummies, Terrorbirds, Wolves, Werewolves, Dark Beasts, Fishing Spots, "
 			+ "and small Scorpions will swap to their retro assets. "
             + "Hill Giants will wear a Jogre head.</body></html>",
 		position = 1
@@ -577,6 +577,33 @@ public interface RetroNpcConfig extends Config
 	}
 
 	@ConfigItem(
+		keyName = "swapCaveBugs",
+		name = "Cave Bugs",
+		description = "<html><body style='width:170px'>Swap cave bugs to their 2005 retro model and "
+			+ "animations.<br><br>Needs <b>Use Converted 2005 Assets</b>, which is on by default.</body></html>",
+		section = npcTogglesSection,
+		position = 34
+	)
+	default boolean swapCaveBugs()
+	{
+		return true;
+	}
+
+	@ConfigItem(
+		keyName = "swapDarkBeasts",
+		name = "Dark Beasts",
+		description = "<html><body style='width:170px'>Swap dark beasts to their 2005 retro model and "
+			+ "animations. Night beasts and the crystalline and corrupted dark beasts are drawn as "
+			+ "recoloured 2005 dark beasts</body></html>",
+		section = npcTogglesSection,
+		position = 35
+	)
+	default boolean swapDarkBeasts()
+	{
+		return true;
+	}
+
+	@ConfigItem(
 			keyName = "swapChatheads",
 			name = "Chatheads",
 			description = "<html><body style='width:170px'>Show a swapped NPC's 2004/2005 dialogue head in "
@@ -585,7 +612,7 @@ public interface RetroNpcConfig extends Config
 					+ "others.<br><br>Follows each NPC's own toggle, and needs <b>Use Converted 2005 Assets</b>, "
 					+ "which is on by default.</body></html>",
 			section = npcTogglesSection,
-			position = 34
+			position = 36
 	)
 	default boolean swapChatheads()
 	{
