@@ -126,7 +126,7 @@ public class Retro2006CacheTest
 		}
 	}
 
-	/** The 2006 rams are the kits live 1261-1265 still draw, so there is nothing to swap. */
+	/** By December the rams are the kits live 1261-1265 still draw; the swap is September's. */
 	@Test
 	public void testRamsAreAlreadyTheir2006Models() throws Exception
 	{
@@ -431,7 +431,7 @@ public class Retro2006CacheTest
 		}
 	}
 
-	/** The 2006 angry bears and giant rats are the kits live still draws, so there is nothing to swap. */
+	/** By December the angry bears and giant rats are the kits live still draws; the swap is September's. */
 	@Test
 	public void testAngryBearsAndRatsAreAlreadyTheir2006Models() throws Exception
 	{

@@ -205,6 +205,8 @@ public class RetroAssetGenerator
 			new int[]{AnimationID.DUCK_REWORK_WALK, AnimationID.SEAGULL_ATTACK, AnimationID.SEAGULL_DEFEND,
 				AnimationID.DUCK_REWORK_DEATH},
 			new int[]{7, 8, 8, 9}),
+		// The small bat. Live 3782 gained a ground shadow and lost its pivot; the clips are unchanged
+		new Spec("Bats", Source.RETRO, Source.LIVE, new int[]{3782}, new int[]{29, 30, 31, 35, 36}),
 		// The dog family. Live keeps every mesh and clip as 2005 had them; bundled only so the one
 		// no-bone vertex each dog mesh carries is bound, which the death otherwise tears. 6503 is the
 		// Nov-2005 jackal and 14106 the Dec-2006 house-dog collar, both unchanged in live

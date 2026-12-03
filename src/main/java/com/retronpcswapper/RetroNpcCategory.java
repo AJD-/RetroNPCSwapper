@@ -71,6 +71,8 @@ public enum RetroNpcCategory
 	VARROCK(RetroNpcConfig::swapVarrockNpcs, Geometry.BUNDLE_ONLY, Trait.ID_ONLY),
 	BARBARIANS(RetroNpcConfig::swapBarbarians, Geometry.BUNDLE_ONLY, Trait.ID_ONLY),
 	SHEEP(RetroNpcConfig::swapSheep, Geometry.BUNDLE_ONLY, Trait.ID_ONLY),
+	// Shares the Sheep toggle; the Sep-2006 ram survives in live
+	RAMS(RetroNpcConfig::swapSheep, Geometry.CACHE, Trait.ID_ONLY),
 	UNICORNS(RetroNpcConfig::swapUnicorns, Geometry.BUNDLE_ONLY, Trait.ID_ONLY),
 	// Shares the Unicorns toggle
 	ANGRY_UNICORNS(RetroNpcConfig::swapUnicorns, Geometry.CACHE, Trait.ID_ONLY),
@@ -95,7 +97,10 @@ public enum RetroNpcCategory
 	DARK_WIZARDS(RetroNpcConfig::swapDarkWizards, Geometry.BUNDLE_ONLY, Trait.ID_ONLY),
 	CAVE_BUGS(RetroNpcConfig::swapCaveBugs, Geometry.BUNDLE_ONLY, Trait.ID_ONLY),
 	// The bundle holds the 2005 cuts of the Temple guardian clips the cache path plays whole
-	DARK_BEASTS(RetroNpcConfig::swapDarkBeasts, Geometry.BUNDLE_PREFERRED, Trait.ID_ONLY);
+	DARK_BEASTS(RetroNpcConfig::swapDarkBeasts, Geometry.BUNDLE_PREFERRED, Trait.ID_ONLY),
+	BATS(RetroNpcConfig::swapBats, Geometry.CACHE, Trait.ID_ONLY),
+	// Shares the Bats toggle; live 3782 gained a shadow and lost its pivot
+	SMALL_BATS(RetroNpcConfig::swapBats, Geometry.BUNDLE_PREFERRED, Trait.ID_ONLY);
 
 	/** Where a category's 2005 geometry and clips come from. */
 	enum Geometry

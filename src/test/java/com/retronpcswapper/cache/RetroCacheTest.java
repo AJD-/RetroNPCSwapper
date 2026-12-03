@@ -317,6 +317,28 @@ public class RetroCacheTest
 		{2377, RetroNpcMapping.DYED_SHEEP_RED}, {2378, RetroNpcMapping.DYED_SHEEP_GREEN},
 		{2379, RetroNpcMapping.DYED_SHEEP_BLUE}, {2380, RetroNpcMapping.DYED_SHEEP_YELLOW}};
 
+	/** Bat 412, Giant bat 78 and 1005, Death wing 79. */
+	@Test
+	public void testBatArchetypesAreTheir2005Definitions() throws Exception
+	{
+		assumeTrue("2005 cache not present at " + CACHE_DIR, CACHE_DIR.exists());
+
+		Map<Integer, RetroNpcDefinition> feb = NpcMappingGenerator.decodeDefinitions(CACHE_DIR);
+		Object[][] rows = {{412, "Bat", RetroNpcMapping.BAT}, {78, "Giant bat", RetroNpcMapping.GIANT_BAT},
+			{1005, "Giant bat", RetroNpcMapping.GIANT_BAT}, {79, "Death wing", RetroNpcMapping.DEATH_WING}};
+		for (Object[] row : rows)
+		{
+			assertEquals(row[1], feb.get((int) row[0]).getName());
+			assertSheepDefinition(feb.get((int) row[0]), (RetroNpcData) row[2]);
+		}
+
+		// No albino bat until 2006
+		for (RetroNpcDefinition def : feb.values())
+		{
+			assertFalse("Albino bat".equalsIgnoreCase(def.getName()));
+		}
+	}
+
 	/** Every sheep is its own 2005 definition; the face shades and the dyed sheep are Nov's. */
 	@Test
 	public void testSheepArchetypesAreTheir2005Definitions() throws Exception

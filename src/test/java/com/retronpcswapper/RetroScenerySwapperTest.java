@@ -254,9 +254,9 @@ public class RetroScenerySwapperTest
 		}
 	}
 
-	/** The recoloured wardrobes on the same live meshes are left alone, like the later wells. */
+	/** The recolored wardrobes on the same live meshes are left alone, like the later wells. */
 	@Test
-	public void testRecolouredWardrobesAreLeftAlone()
+	public void testRecoloredWardrobesAreLeftAlone()
 	{
 		for (int id : new int[]{ObjectID.DRAYNOR_WARDROBE, ObjectID.DRAYNOR_WARDROBE_OPEN,
 			ObjectID.DRAYNOR_WARDROBE_OPEN_SKELETON, ObjectID.SITHIKS_WARDROBE,
@@ -299,9 +299,9 @@ public class RetroScenerySwapperTest
 		assertTrue(RetroScenerySwapper.shouldHide(gameObject(ObjectID.SARIM_PICNICBENCH, config(10, 0)), ALL));
 	}
 
-	/** The recoloured benches on the same live mesh are left alone, like the later wells. */
+	/** The recolored benches on the same live mesh are left alone, like the later wells. */
 	@Test
-	public void testRecolouredPicnicBenchesAreLeftAlone()
+	public void testRecoloredPicnicBenchesAreLeftAlone()
 	{
 		for (int id : new int[]{ObjectID.GARDEN_PICNICBENCH, ObjectID.PIRATETREASURE_PICNICBENCH,
 			ObjectID.FAI_FALADOR_PICNICBENCH, ObjectID.CLANWARS_TOURNAMENT_TABLE_SUPPLIES})
