@@ -1170,6 +1170,63 @@ public class RetroNpcCategoryTest
 	}
 
 	@Test
+	public void testDarkWizardsCategory()
+	{
+		Object[][] registered = {
+			{RetroNpcMapping.DARK_WIZARD_BEARDED, new int[]{NpcID.BEARDED_DARK_WIZARD,
+				NpcID.INVRIGAR_THE_NECROMANCER, NpcID.MELZAR_THE_MAD, NpcID.FAI_DARK_WIZARD_OLD_1,
+				NpcID.FAI_DARK_WIZARD_OLD_2, NpcID.QIP_DS_YOUNG_DARK_WIZARD3, NpcID.QIP_DS_YOUNG_DARK_WIZARD4}},
+			{RetroNpcMapping.DARK_WIZARD_YOUNG, new int[]{NpcID.YOUNG_DARK_WIZARD,
+				NpcID.FAI_DARK_WIZARD_YOUNG_1, NpcID.FAI_DARK_WIZARD_YOUNG_2, NpcID.QIP_DS_YOUNG_DARK_WIZARD1,
+				NpcID.QIP_DS_YOUNG_DARK_WIZARD2}}};
+		for (Object[] row : registered)
+		{
+			RetroNpcData data = (RetroNpcData) row[0];
+			assertEquals(RetroNpcCategory.DARK_WIZARDS, data.getCategory());
+			assertEquals(0, data.getAssetKeyBase());
+			// Neither 2005 definition could be talked to
+			assertFalse(data.hasChathead());
+			for (int id : (int[]) row[1])
+			{
+				assertSame("npc " + id, data, RetroNpcMapping.get(id, null));
+			}
+		}
+
+		assertTrue(RetroNpcMapping.requiresInjectedGeometry(RetroNpcCategory.DARK_WIZARDS));
+
+		// By registered id only: the Kourend wizards share the name
+		assertNull(RetroNpcMapping.get(0, "Dark wizard"));
+		for (int id : new int[]{NpcID.ZEAH_DOCK_DARK_WIZARD, NpcID.ARCEUUS_DARKWIZARD_READING,
+			NpcID.ARCEUUS_DARKWIZARD_READING_NOTALK, NpcID.QIP_DS_DARK_WIZARD_DENATH, NpcID.NECROMANCER,
+			NpcID.DORGESH_DARK_WIZARD, NpcID.SANCTUARY_DARK_WIZARD})
+		{
+			assertNull("npc " + id + " must not be swapped", RetroNpcMapping.get(id, "Dark wizard"));
+		}
+
+		// The two differ by one part: beard 251 or chin 246
+		int[] young = RetroNpcMapping.DARK_WIZARD_BEARDED.getInjectedModelIds();
+		young[2] = 246;
+		assertArrayEquals(young, RetroNpcMapping.DARK_WIZARD_YOUNG.getInjectedModelIds());
+
+		// Live casts on the walk-merge copies, each to its own 2005 spell
+		RetroNpcData wizard = RetroNpcMapping.DARK_WIZARD_BEARDED;
+		assertEquals(AnimationID.HUMAN_READY, wizard.getIdleAnimationId());
+		assertEquals(AnimationID.HUMAN_WALK_F, wizard.getWalkAnimationId());
+		assertEquals(AnimationID.HUMAN_CASTSTRIKE, wizard.getAttackAnimationId());
+		assertEquals(AnimationID.HUMAN_CASTSTRIKE,
+			wizard.getAttackAnimationFor(AnimationID.HUMAN_CASTSTRIKE_WALKMERGE));
+		assertEquals(AnimationID.HUMAN_CASTCONFUSE,
+			wizard.getAttackAnimationFor(AnimationID.HUMAN_CASTCONFUSE_WALKMERGE));
+		assertEquals(AnimationID.HUMAN_CASTWEAKEN,
+			wizard.getAttackAnimationFor(AnimationID.HUMAN_CASTWEAKEN_WALKMERGE));
+		assertEquals(AnimationID.HUMAN_CASTCURSE,
+			wizard.getAttackAnimationFor(AnimationID.HUMAN_CASTCURSE_WALKMERGE));
+		assertTrue(wizard.isRetroAttackAnimation(AnimationID.HUMAN_CASTWEAKEN));
+		assertEquals(AnimationID.HUMAN_UNARMED_DEF, wizard.getDefendAnimationId());
+		assertEquals(AnimationID.HUMAN_DEATH, wizard.getDeathAnimationId());
+	}
+
+	@Test
 	public void testBarbariansCategory()
 	{
 		Object[][] registered = {
@@ -4142,6 +4199,7 @@ public class RetroNpcCategoryTest
 		assertEquals("werewolfMode must default to All", WerewolfMode.ALL, config.werewolfMode());
 		assertEquals("frostDragons must default to Variant 1", FrostDragonLook.VARIANT_1, config.frostDragons());
 		assertTrue("swapLavaDragons must default to true", config.swapLavaDragons());
+		assertTrue("swapDarkWizards must default to true", config.swapDarkWizards());
 
 		assertFalse("overrideInteractHighlight must default to false",
 			config.overrideInteractHighlight());

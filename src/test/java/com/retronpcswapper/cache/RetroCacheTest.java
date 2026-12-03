@@ -159,6 +159,10 @@ public class RetroCacheTest
 		{
 			assertChathead(feb, (int) row[0], (RetroNpcData) row[1]);
 		}
+		for (Object[] row : DARK_WIZARD_DEFINITIONS)
+		{
+			assertChathead(feb, (int) row[0], (RetroNpcData) row[1]);
+		}
 		assertChathead(feb, 9, RetroNpcMapping.GUARD_DEFAULT);
 
 		Map<Integer, RetroNpcDefinition> nov = NpcMappingGenerator.decodeDefinitions(NOV_CACHE_DIR);
@@ -273,6 +277,27 @@ public class RetroCacheTest
 		Map<Integer, RetroNpcDefinition> feb = NpcMappingGenerator.decodeDefinitions(CACHE_DIR);
 		Map<Integer, RetroNpcDefinition> nov = NpcMappingGenerator.decodeDefinitions(NOV_CACHE_DIR);
 		for (Object[] row : BARBARIAN_DEFINITIONS)
+		{
+			assertDefinition(feb.get((int) row[0]), (RetroNpcData) row[1]);
+			assertDefinition(nov.get((int) row[0]), (RetroNpcData) row[1]);
+		}
+	}
+
+	// 173 Invrigar and 753 Melzar wear the bearded kit
+	private static final Object[][] DARK_WIZARD_DEFINITIONS = {
+		{172, RetroNpcMapping.DARK_WIZARD_BEARDED}, {173, RetroNpcMapping.DARK_WIZARD_BEARDED},
+		{753, RetroNpcMapping.DARK_WIZARD_BEARDED}, {174, RetroNpcMapping.DARK_WIZARD_YOUNG}};
+
+	/** The dark wizards are Feb-2005 definitions 172 and 174; Nov's are identical. */
+	@Test
+	public void testDarkWizardArchetypesAreTheir2005Definitions() throws Exception
+	{
+		assumeTrue("2005 cache not present at " + CACHE_DIR, CACHE_DIR.exists());
+		assumeTrue("Nov-2005 cache not present at " + NOV_CACHE_DIR, NOV_CACHE_DIR.exists());
+
+		Map<Integer, RetroNpcDefinition> feb = NpcMappingGenerator.decodeDefinitions(CACHE_DIR);
+		Map<Integer, RetroNpcDefinition> nov = NpcMappingGenerator.decodeDefinitions(NOV_CACHE_DIR);
+		for (Object[] row : DARK_WIZARD_DEFINITIONS)
 		{
 			assertDefinition(feb.get((int) row[0]), (RetroNpcData) row[1]);
 			assertDefinition(nov.get((int) row[0]), (RetroNpcData) row[1]);

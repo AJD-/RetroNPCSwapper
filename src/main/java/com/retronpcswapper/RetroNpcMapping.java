@@ -1564,6 +1564,34 @@ public class RetroNpcMapping
 		new short[]{25238, 61, 6798, 8741, -22464},
 		new short[]{10508, 8741, 7289, 10508, 4550}).chathead(57, 84).build();
 
+	// Live casts on the walk-merge copies; block 425 and death 836 are the 2005 ids already
+	public static final Set<Integer> DARK_WIZARD_MODERN_ATTACKS = Set.of(AnimationID.HUMAN_CASTSTRIKE_WALKMERGE);
+
+	/** Plain Feb-2005 human kit under hood 208. */
+	private static RetroNpcData darkWizard(int... parts)
+	{
+		return RetroNpcData.builder()
+			.category(RetroNpcCategory.DARK_WIZARDS)
+			.retroModelIds(parts)
+			.idleAnimationId(AnimationID.HUMAN_READY)
+			.walkAnimationId(AnimationID.HUMAN_WALK_F)
+			.attackAnimationId(AnimationID.HUMAN_CASTSTRIKE)
+			.attackAnimationOverride(AnimationID.HUMAN_CASTCONFUSE, AnimationID.HUMAN_CASTCONFUSE_WALKMERGE)
+			.attackAnimationOverride(AnimationID.HUMAN_CASTWEAKEN, AnimationID.HUMAN_CASTWEAKEN_WALKMERGE)
+			.attackAnimationOverride(AnimationID.HUMAN_CASTCURSE, AnimationID.HUMAN_CASTCURSE_WALKMERGE)
+			.defendAnimationId(AnimationID.HUMAN_UNARMED_DEF)
+			.deathAnimationId(AnimationID.HUMAN_DEATH)
+			.modernAttackAnims(DARK_WIZARD_MODERN_ATTACKS)
+			.recolors(new short[]{25238, 8741, 6798}, new short[]{10508, 10508, 10508})
+			.build();
+	}
+
+	/** Feb-2005 definition 172, level 20. Invrigar 173 and Melzar 753 wear the same kit. */
+	public static final RetroNpcData DARK_WIZARD_BEARDED = darkWizard(208, 181, 251, 292, 170, 176, 265);
+
+	/** Feb-2005 definition 174, level 7. */
+	public static final RetroNpcData DARK_WIZARD_YOUNG = darkWizard(208, 181, 246, 292, 170, 176, 265);
+
 	// Live shorn sheep stand on the goat set
 	public static final Set<Integer> SHEEP_MODERN_ATTACKS = Set.of(
 		AnimationID.SHEEP_UPDATE_ATTACK, AnimationID.GOAT_UPDATE_ATTACK);
@@ -3786,6 +3814,14 @@ public class RetroNpcMapping
 		registerMapping(GUNTHOR, NpcID.GUNTHOR_THE_BRAVE);
 		registerMapping(PEKSA, NpcID.PEKSA);
 		registerMapping(ATLAS, NpcID.BIM_ATLAS);
+
+		// Dark wizards: the level 20 and up take the bearded definition, the rest the young one.
+		// QIP_DS_YOUNG_DARK_WIZARD3 and 4 are level 20. The Kourend ones are left alone
+		registerMapping(DARK_WIZARD_BEARDED, NpcID.BEARDED_DARK_WIZARD, NpcID.INVRIGAR_THE_NECROMANCER,
+			NpcID.MELZAR_THE_MAD, NpcID.FAI_DARK_WIZARD_OLD_1, NpcID.FAI_DARK_WIZARD_OLD_2,
+			NpcID.QIP_DS_YOUNG_DARK_WIZARD3, NpcID.QIP_DS_YOUNG_DARK_WIZARD4);
+		registerMapping(DARK_WIZARD_YOUNG, NpcID.YOUNG_DARK_WIZARD, NpcID.FAI_DARK_WIZARD_YOUNG_1,
+			NpcID.FAI_DARK_WIZARD_YOUNG_2, NpcID.QIP_DS_YOUNG_DARK_WIZARD1, NpcID.QIP_DS_YOUNG_DARK_WIZARD2);
 
 		// Sheep, by face: live's black, grey (G) and light (W). The shaggy ones have no 2005 look.
 		// Rams are left alone: live still draws their 2006 model
