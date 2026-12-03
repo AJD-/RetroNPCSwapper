@@ -409,6 +409,17 @@ public class RetroNpcMapping
 		AnimationID.BEAR_REWORK_READY_GRIZZLY, AnimationID.BEAR_REWORK_READY_CUB_GRIZZLY
 	);
 
+	// BAT_* (29-36) are the surviving 2005 seqs. OLAF2_GIANT_BAT plays the firebat set
+	public static final Set<Integer> BAT_MODERN_ATTACKS = Set.of(
+		AnimationID.BAT_REWORK_ATTACK, AnimationID.FIREBAT_ATTACK
+	);
+	public static final Set<Integer> BAT_MODERN_DEFENDS = Set.of(
+		AnimationID.BAT_REWORK_DEFEND, AnimationID.FIREBAT_DEFEND
+	);
+	public static final Set<Integer> BAT_MODERN_DEATHS = Set.of(
+		AnimationID.BAT_REWORK_DEATH, AnimationID.BAT_REWORK_DEATH_SMALL, AnimationID.FIREBAT_DEATH
+	);
+
 	// Every modern terrorbird clip is on framemap 1533, which none of the retro rigs fit
 	public static final Set<Integer> TERRORBIRD_MODERN_ATTACKS = Set.of(AnimationID.POG_TERROR_BIRD_ATTACK);
 	public static final Set<Integer> TERRORBIRD_MODERN_DEFENDS = Set.of(AnimationID.POG_TERROR_BIRD_DEFEND);
@@ -1679,6 +1690,28 @@ public class RetroNpcMapping
 	public static final RetroNpcData DYED_SHEEP_YELLOW = sheep(SHEEP_WOOLLY_KIT)
 		.recolors(new short[]{SHEEP_FLEECE, SHEEP_SKIN}, new short[]{10809, 11179}).build();
 
+	// Sep-2006 ram 14322 and its fleece 3784 survive in live, with the head-butt clips
+	private static RetroNpcData.Builder ram(int... kit)
+	{
+		return RetroNpcData.builder()
+			.category(RetroNpcCategory.RAMS)
+			.retroModelIds(kit)
+			.idleAnimationId(AnimationID.SHEEP_READY)
+			.walkAnimationId(AnimationID.SHEEP_WALK)
+			.attackAnimationId(AnimationID.RAM_HEAD_ATTACK)
+			.defendAnimationId(AnimationID.RAM_HEAD_DEFEND)
+			.deathAnimationId(AnimationID.SHEEP_DEATH)
+			.modernAttackAnims(SHEEP_MODERN_ATTACKS)
+			.modernDefendAnims(SHEEP_MODERN_DEFENDS)
+			.modernDeathAnims(SHEEP_MODERN_DEATHS);
+	}
+
+	// Sep-2006 def 3672
+	public static final RetroNpcData RAM_SHEARED = ram(14322).build();
+
+	// Sep-2006 def 3673
+	public static final RetroNpcData RAM_WOOLLY = ram(14322, 3784).build();
+
 	/** Dec-2006 definition 3579. Live replaced both meshes at the same ids; its clips survive. */
 	public static final RetroNpcData THE_THING = RetroNpcData.builder()
 		.category(RetroNpcCategory.SHEEP)
@@ -2580,6 +2613,12 @@ public class RetroNpcMapping
 	public static final RetroNpcData JUNGLE_SCORPION = scorpion(
 		new short[]{3627, 3738}, new short[]{268, 272}, 32);
 
+	// No 2005 defs: the scorpion in the live Gauntlet models' main colours
+	public static final RetroNpcData CRYSTALLINE_SCORPION = scorpion(
+		new short[]{3627, 3738}, new short[]{31271, 29518}, 128);
+	public static final RetroNpcData CORRUPTED_SCORPION = scorpion(
+		new short[]{3627, 3738}, new short[]{720, 406}, 128);
+
 	// The small 2005 scorpions (defs 109 Pit, 385-387 Kharid, 493 Grave) survive in the modern cache
 	public static final RetroNpcData SMALL_SCORPION = RetroNpcData.builder()
 		.category(RetroNpcCategory.SMALL_SCORPIONS)
@@ -2627,6 +2666,21 @@ public class RetroNpcMapping
 	// Light gray Lumbridge rat - just a recolor of the base rat
 	public static final RetroNpcData GIANT_RAT_GRAY = giantRat()
 		.recolors(new short[]{-22237}, new short[]{70})
+		.build();
+
+	// No 2005 defs: the giant rat in the live Gauntlet models' main colours
+	private static final short[] GIANT_RAT_COLOR_SLOTS = {-22237, 189, 61};
+	public static final RetroNpcData CRYSTALLINE_RAT = giantRat()
+		.recolors(GIANT_RAT_COLOR_SLOTS, new short[]{31271, 31192, 31151})
+		.build();
+	public static final RetroNpcData CORRUPTED_RAT = giantRat()
+		.recolors(GIANT_RAT_COLOR_SLOTS, new short[]{274, 582, 286})
+		.build();
+
+	// Sep-2006 defs 3647 and 3662
+	public static final RetroNpcData ANGRY_GIANT_RAT = giantRat()
+		.retroModelIds(new int[]{GIANT_RAT_BODY, ANGER_AURA})
+		.recolors(new short[]{189, 187, 61, -22237, 935}, new short[]{4824, 1730, 3024, 970, 127})
 		.build();
 
 	// The 2005 spiders are four meshes on two rigs, all of which exist in the live cache.
@@ -2797,6 +2851,57 @@ public class RetroNpcMapping
 		.recolors(new short[]{BEAR_BASE, 3377}, new short[]{3486, 3373})
 		.scaleXZ(64)
 		.scaleY(64)
+		.build();
+
+	// Sep-2006 defs 3645 and 3664
+	public static final RetroNpcData ANGRY_BEAR = bear()
+		.retroModelIds(new int[]{BEAR_BODY, ANGER_AURA})
+		.recolors(new short[]{3346, BEAR_BASE, 3377, -22498, 0}, new short[]{6084, 4032, 1984, 960, 11200})
+		.build();
+
+	// Giant bat 2941 and Death wing 2940 survive in live with clips 29-36. Live 3782, the small
+	// bat, was edited, so the bundle holds the 2005 copy
+	private static final int BAT_BODY = 3782;
+	private static final int GIANT_BAT_BODY = 2941;
+	private static final short[] BAT_COLOR_SLOTS = {24, 2337, 2225};
+
+	private static RetroNpcData.Builder bat(RetroNpcCategory category, int mesh)
+	{
+		return RetroNpcData.builder()
+			.category(category)
+			.retroModelIds(new int[]{mesh})
+			.idleAnimationId(AnimationID.BAT_READY)
+			.walkAnimationId(AnimationID.BAT_WALK)
+			.attackAnimationId(AnimationID.BAT_ATTACK)
+			.defendAnimationId(AnimationID.BAT_PARRY)
+			.deathAnimationId(AnimationID.BAT_DEATH)
+			.modernAttackAnims(BAT_MODERN_ATTACKS)
+			.modernDefendAnims(BAT_MODERN_DEFENDS)
+			.modernDeathAnims(BAT_MODERN_DEATHS);
+	}
+
+	// Def 412. Cob has no 2005 def
+	public static final RetroNpcData BAT = bat(RetroNpcCategory.SMALL_BATS, BAT_BODY).build();
+
+	// Defs 78 and 1005
+	public static final RetroNpcData GIANT_BAT = bat(RetroNpcCategory.BATS, GIANT_BAT_BODY).build();
+
+	// Def 79. The pairs chain: the reds go to black, then every black to grey
+	public static final RetroNpcData DEATH_WING = bat(RetroNpcCategory.BATS, 2940)
+		.recolors(new short[]{931, 935, 0, 914}, new short[]{0, 0, 20, 20})
+		.build();
+
+	// Sep-2006 def 4345
+	public static final RetroNpcData ALBINO_BAT = bat(RetroNpcCategory.BATS, GIANT_BAT_BODY)
+		.recolors(new short[]{2225, 24, 2337, 127}, new short[]{103, 78, 2262, 935})
+		.build();
+
+	// No 2005 defs: the giant bat in the live models' main colours
+	public static final RetroNpcData CRYSTALLINE_BAT = bat(RetroNpcCategory.BATS, GIANT_BAT_BODY)
+		.recolors(BAT_COLOR_SLOTS, new short[]{31271, 31393, 29526})
+		.build();
+	public static final RetroNpcData CORRUPTED_BAT = bat(RetroNpcCategory.BATS, GIANT_BAT_BODY)
+		.recolors(BAT_COLOR_SLOTS, new short[]{576, 697, 960})
 		.build();
 
 	// Meshes 3011-3013 and clips 321-331 survive in the live cache unchanged, unused by any live NPC.
@@ -3895,7 +4000,6 @@ public class RetroNpcMapping
 			NpcID.FAI_DARK_WIZARD_YOUNG_2, NpcID.QIP_DS_YOUNG_DARK_WIZARD1, NpcID.QIP_DS_YOUNG_DARK_WIZARD2);
 
 		// Sheep, by face: live's black, grey (G) and light (W). The shaggy ones have no 2005 look.
-		// Rams are left alone: live still draws their 2006 model
 		registerMapping(SHEEP_SHORN_BLACK, NpcID.SHEEPSHEERED, NpcID.SHEEPSHEERED2, NpcID.SHEEPSHEERED3,
 			NpcID.FAIRY_SHEEPSHEERED);
 		registerMapping(SHEEP_WOOLLY_BLACK, NpcID.SHEEPUNSHEERED, NpcID.SHEEPUNSHEERED2, NpcID.SHEEPUNSHEERED3,
@@ -3919,6 +4023,10 @@ public class RetroNpcMapping
 		registerMapping(DYED_SHEEP_BLUE, NpcID.MOURNING_PLAGUESHEEP_3);
 		registerMapping(DYED_SHEEP_YELLOW, NpcID.MOURNING_PLAGUESHEEP_4);
 		registerMapping(THE_THING, NpcID.SHEEP_SHEARER_THE_THING);
+		// The rams, by fleece. Sep-2006 has no colored or shaggy ram
+		registerMapping(RAM_SHEARED, NpcID.RAMSHEERED);
+		registerMapping(RAM_WOOLLY, NpcID.RAMUNSHEERED, NpcID.RAMUNSHEERED2, NpcID.RAMUNSHEERED3,
+			NpcID.RAMUNSHEEREDSHAGGY);
 
 		// Unicorns
 		registerMapping(UNICORN, NpcID.UNICORN, NpcID.UNICORN_LOWWANDER, NpcID.UNICORN_UPASS_VIS);
@@ -4182,6 +4290,8 @@ public class RetroNpcMapping
 		);
 		// Named plain "Scorpion", so only its id reaches the jungle variant
 		registerMapping(JUNGLE_SCORPION, NpcID.MM_JUNGLE_SCORPION);
+		registerMapping(CRYSTALLINE_SCORPION, NpcID.CRYSTAL_SCORPION);
+		registerMapping(CORRUPTED_SCORPION, NpcID.CRYSTAL_SCORPION_HM);
 
 		// Small scorpions
 		NAME_MAPPINGS.put("pit scorpion", SMALL_SCORPION);
@@ -4194,9 +4304,10 @@ public class RetroNpcMapping
 		);
 
 		// Giant rats. The three Lumbridge gray variants need the ids registered for the recolor.
-		// Deliberately not registered: the angry giant rats (Soul's Bane). Live still draws their
-		// 2006 model
 		NAME_MAPPINGS.put("giant rat", GIANT_RAT_DEFAULT);
+		registerMapping(ANGRY_GIANT_RAT, NpcID.SOULBANE_ANGER_RAT, NpcID.SOULBANE_RAT, NpcID.SOULBANE_RAT2);
+		registerMapping(CRYSTALLINE_RAT, NpcID.CRYSTAL_RAT);
+		registerMapping(CORRUPTED_RAT, NpcID.CRYSTAL_RAT_HM);
 		registerMapping(GIANT_RAT_DEFAULT,
 			NpcID.GIANTRAT, NpcID.GIANTRAT2, NpcID.GIANTRAT3,
 			NpcID.GIANTRAT1, NpcID.GIANTRAT1_2, NpcID.GIANTRAT1_3,
@@ -4263,6 +4374,17 @@ public class RetroNpcMapping
 		NAME_MAPPINGS.put("bear cub", BEAR_CUB_1);
 		registerMapping(BEAR_CUB_1, NpcID.BROWNBEAR_CUB_1, NpcID.PRIF_GEE);
 		registerMapping(BEAR_CUB_2, NpcID.BROWNBEAR_CUB_2);
+		registerMapping(ANGRY_BEAR, NpcID.SOULBANE_ANGER_BEAR, NpcID.SOULBANE_BEAR);
+
+		// Bats, by id only. The names are shared by the raids, Sepulchre and pet bats
+		registerMapping(BAT, NpcID.SMALL_BAT, NpcID.SMALL_BAT_OUTDOORS, NpcID.SMALL_BAT_OUTDOORS_LOWWANDER,
+			NpcID.COB_THE_BAT);
+		registerMapping(GIANT_BAT, NpcID.BAT, NpcID.NON_COMBAT_BAT, NpcID.AGILITYARENA_NON_COMBAT_BAT,
+			NpcID.BAT_UNAGGRESSIVE, NpcID.OLAF2_GIANT_BAT);
+		registerMapping(DEATH_WING, NpcID.DEATHWING);
+		registerMapping(ALBINO_BAT, NpcID.HARMLESS_ISLAND_ALBINO_BAT);
+		registerMapping(CRYSTALLINE_BAT, NpcID.CRYSTAL_BAT);
+		registerMapping(CORRUPTED_BAT, NpcID.CRYSTAL_BAT_HM);
 
 		// Terrorbirds, by id only. The name would also take the Terrorbird Guards and the Mutated and
 		// Warped Terrorbirds

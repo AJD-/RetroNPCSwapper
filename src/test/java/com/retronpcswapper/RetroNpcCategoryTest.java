@@ -211,7 +211,7 @@ public class RetroNpcCategoryTest
 		assertFalse(blackDemon.isDeathAnimation(AnimationID.DEMON_DEATH));
 	}
 
-	/** Feb-2005 def 1472: the greater demon mesh, resized and recoloured. */
+	/** Feb-2005 def 1472: the greater demon mesh, resized and recolored. */
 	@Test
 	public void testJungleDemon()
 	{
@@ -1407,13 +1407,166 @@ public class RetroNpcCategoryTest
 		assertNull(RetroNpcMapping.get(0, "Sheep"));
 		assertNull(RetroNpcMapping.get(0, "Golden sheep"));
 
-		// Rams already wear their 2006 model; lambs and the monkey's sheep have no 2005 counterpart
-		for (int id : new int[]{1261, 1262, 1263, 1264, 1265, 1176, 1177, 10594})
+		// Lambs and the monkey's sheep have no 2005 counterpart
+		for (int id : new int[]{1176, 1177, 10594})
 		{
 			assertNull("npc " + id + " must not be swapped", RetroNpcMapping.get(id, null));
 		}
-		assertNull(RetroNpcMapping.get(1261, "Ram"));
 		assertNull(RetroNpcMapping.get(10594, "Sheep"));
+	}
+
+	/** The Sep-2006 rams, on meshes and clips the live cache still holds. */
+	@Test
+	public void testRams()
+	{
+		// archetype, parts, live ids
+		Object[][] rows = {
+			{RetroNpcMapping.RAM_SHEARED, new int[]{14322}, new int[]{NpcID.RAMSHEERED}},
+			{RetroNpcMapping.RAM_WOOLLY, new int[]{14322, 3784}, new int[]{NpcID.RAMUNSHEERED,
+				NpcID.RAMUNSHEERED2, NpcID.RAMUNSHEERED3, NpcID.RAMUNSHEEREDSHAGGY}}};
+
+		int[] modern = {AnimationID.SHEEP_UPDATE_ATTACK, AnimationID.SHEEP_UPDATE_DEFEND,
+			AnimationID.SHEEP_UPDATE_DEATH, AnimationID.GOAT_UPDATE_ATTACK, AnimationID.GOAT_UPDATE_DEFEND,
+			AnimationID.GOAT_UPDATE_DEATH, AnimationID.SHEEP_UPDATE_SHAGGY_DEFEND};
+
+		int registered = 0;
+		for (Object[] row : rows)
+		{
+			RetroNpcData data = (RetroNpcData) row[0];
+			assertEquals(RetroNpcCategory.RAMS, data.getCategory());
+			assertArrayEquals((int[]) row[1], data.getRetroModelIds());
+			assertFalse(data.hasRecolors());
+			assertEquals(128, data.getScaleXZ());
+			assertEquals(128, data.getScaleY());
+			assertFalse(data.hasChathead());
+
+			assertEquals(AnimationID.SHEEP_READY, data.getIdleAnimationId());
+			assertEquals(AnimationID.SHEEP_WALK, data.getWalkAnimationId());
+			assertEquals(AnimationID.RAM_HEAD_ATTACK, data.getAttackAnimationId());
+			assertEquals(AnimationID.RAM_HEAD_DEFEND, data.getDefendAnimationId());
+			assertEquals(AnimationID.SHEEP_DEATH, data.getDeathAnimationId());
+
+			for (int clip : modern)
+			{
+				int claims = (data.isAttackAnimation(clip) ? 1 : 0) + (data.isDefendAnimation(clip) ? 1 : 0)
+					+ (data.isDeathAnimation(clip) ? 1 : 0);
+				assertEquals("modern " + clip, 1, claims);
+			}
+			for (int retro : new int[]{AnimationID.SHEEP_WALK, AnimationID.SHEEP_READY, AnimationID.SHEEP_DEATH,
+				AnimationID.RAM_HEAD_ATTACK, AnimationID.RAM_HEAD_DEFEND})
+			{
+				assertFalse(data.isAttackAnimation(retro));
+				assertFalse(data.isDefendAnimation(retro));
+				assertFalse(data.isDeathAnimation(retro));
+			}
+
+			for (int id : (int[]) row[2])
+			{
+				assertSame("npc " + id, data, RetroNpcMapping.get(id, "Ram"));
+				registered++;
+			}
+		}
+		assertEquals(5, registered);
+
+		// Cache path, unlike the sheep
+		assertFalse(RetroNpcMapping.requiresInjectedGeometry(RetroNpcCategory.RAMS));
+		assertFalse(RetroNpcMapping.usesInjectedGeometry(RetroNpcCategory.RAMS));
+		assertNull(RetroNpcMapping.get(0, "Ram"));
+	}
+
+	/** One toggle, two categories: the giant bat meshes survive in live, the small bat's does not. */
+	@Test
+	public void testBats()
+	{
+		short[] slots = {24, 2337, 2225};
+		// archetype, category, mesh, recolour find, recolour replace, live ids, live name
+		Object[][] rows = {
+			{RetroNpcMapping.BAT, RetroNpcCategory.SMALL_BATS, 3782, null, null,
+				new int[]{2827, 10888, 14042}, "Bat"},
+			{RetroNpcMapping.BAT, RetroNpcCategory.SMALL_BATS, 3782, null, null, new int[]{7063}, "Cob"},
+			{RetroNpcMapping.GIANT_BAT, RetroNpcCategory.BATS, 2941, null, null,
+				new int[]{4504, 4562, 2834, 5791, 6824}, "Giant bat"},
+			{RetroNpcMapping.DEATH_WING, RetroNpcCategory.BATS, 2940,
+				new short[]{931, 935, 0, 914}, new short[]{0, 0, 20, 20}, new int[]{509}, "Death wing"},
+			{RetroNpcMapping.ALBINO_BAT, RetroNpcCategory.BATS, 2941,
+				new short[]{2225, 24, 2337, 127}, new short[]{103, 78, 2262, 935}, new int[]{1039}, "Albino bat"},
+			{RetroNpcMapping.CRYSTALLINE_BAT, RetroNpcCategory.BATS, 2941,
+				slots, new short[]{31271, 31393, 29526}, new int[]{9028}, "Crystalline Bat"},
+			{RetroNpcMapping.CORRUPTED_BAT, RetroNpcCategory.BATS, 2941,
+				slots, new short[]{576, 697, 960}, new int[]{9042}, "Corrupted Bat"}};
+
+		int[] modern = {AnimationID.BAT_REWORK_ATTACK, AnimationID.BAT_REWORK_DEFEND, AnimationID.BAT_REWORK_DEATH,
+			AnimationID.BAT_REWORK_DEATH_SMALL, AnimationID.FIREBAT_ATTACK, AnimationID.FIREBAT_DEFEND,
+			AnimationID.FIREBAT_DEATH};
+
+		int registered = 0;
+		for (Object[] row : rows)
+		{
+			RetroNpcData data = (RetroNpcData) row[0];
+			assertEquals(row[1], data.getCategory());
+			assertArrayEquals(new int[]{(int) row[2]}, data.getRetroModelIds());
+			assertEquals(row[3] != null, data.hasRecolors());
+			if (row[3] != null)
+			{
+				assertArrayEquals((short[]) row[3], data.getOriginalColors());
+				assertArrayEquals((short[]) row[4], data.getReplacementColors());
+			}
+			assertEquals(128, data.getScaleXZ());
+			assertEquals(128, data.getScaleY());
+			assertFalse(data.hasChathead());
+
+			assertEquals(AnimationID.BAT_READY, data.getIdleAnimationId());
+			assertEquals(AnimationID.BAT_WALK, data.getWalkAnimationId());
+			assertEquals(AnimationID.BAT_ATTACK, data.getAttackAnimationId());
+			assertEquals(AnimationID.BAT_PARRY, data.getDefendAnimationId());
+			assertEquals(AnimationID.BAT_DEATH, data.getDeathAnimationId());
+
+			for (int clip : modern)
+			{
+				int claims = (data.isAttackAnimation(clip) ? 1 : 0) + (data.isDefendAnimation(clip) ? 1 : 0)
+					+ (data.isDeathAnimation(clip) ? 1 : 0) + (data.isMiscAnimation(clip) ? 1 : 0);
+				assertEquals("modern " + clip, 1, claims);
+			}
+			// The retro clips are left to play: the raids bats still use them
+			for (int retro = AnimationID.BAT_WALK; retro <= AnimationID.BAT_DEATH; retro++)
+			{
+				assertFalse(data.isAttackAnimation(retro));
+				assertFalse(data.isDefendAnimation(retro));
+				assertFalse(data.isDeathAnimation(retro));
+				assertFalse(data.isMiscAnimation(retro));
+			}
+
+			for (int id : (int[]) row[5])
+			{
+				assertSame("npc " + id, data, RetroNpcMapping.get(id, (String) row[6]));
+				registered++;
+			}
+		}
+		assertEquals(13, registered);
+
+		assertEquals(2827, NpcID.SMALL_BAT);
+		assertEquals(7063, NpcID.COB_THE_BAT);
+		assertEquals(4504, NpcID.OLAF2_GIANT_BAT);
+		assertEquals(9028, NpcID.CRYSTAL_BAT);
+		assertEquals(9042, NpcID.CRYSTAL_BAT_HM);
+
+		// The giant bat meshes take the cache path; the small bat prefers the bundle's 2005 copy
+		assertFalse(RetroNpcMapping.requiresInjectedGeometry(RetroNpcCategory.BATS));
+		assertFalse(RetroNpcMapping.usesInjectedGeometry(RetroNpcCategory.BATS));
+		assertFalse(RetroNpcMapping.requiresInjectedGeometry(RetroNpcCategory.SMALL_BATS));
+		assertTrue(RetroNpcMapping.usesInjectedGeometry(RetroNpcCategory.SMALL_BATS));
+
+		// By registered id only
+		for (String name : new String[]{"Bat", "Giant bat", "Death wing", "Albino bat", "Cob"})
+		{
+			assertNull(name, RetroNpcMapping.get(0, name));
+		}
+
+		// Batt Mellamy, the raids bats (already on 3782), the Sepulchre, fruit and dire bats
+		for (int id : new int[]{7061, 7587, 7588, 7589, 7590, 7591, 7592, 7593, 9641, 9642, 15428, 15757})
+		{
+			assertNull("npc " + id + " must not be swapped", RetroNpcMapping.get(id, null));
+		}
 	}
 
 	@Test
@@ -4327,6 +4480,7 @@ public class RetroNpcCategoryTest
 		assertTrue("swapUnicorns must default to true", config.swapUnicorns());
 		assertTrue("swapTerrorbirds must default to true", config.swapTerrorbirds());
 		assertTrue("swapWolves must default to true", config.swapWolves());
+		assertTrue("swapBats must default to true", config.swapBats());
 		assertEquals("werewolfMode must default to All", WerewolfMode.ALL, config.werewolfMode());
 		assertEquals("frostDragons must default to Variant 1", FrostDragonLook.VARIANT_1, config.frostDragons());
 		assertTrue("swapLavaDragons must default to true", config.swapLavaDragons());
@@ -4627,10 +4781,49 @@ public class RetroNpcCategoryTest
 		assertFalse(RetroNpcMapping.requiresInjectedGeometry(RetroNpcCategory.GIANT_RATS));
 		assertFalse(RetroNpcMapping.usesInjectedGeometry(RetroNpcCategory.GIANT_RATS));
 
-		// The angry giant rats already wear their 2006 model and are left alone
-		assertNull(RetroNpcMapping.get(NpcID.SOULBANE_ANGER_RAT, "Angry giant rat"));
-		assertNull(RetroNpcMapping.get(NpcID.SOULBANE_RAT, "Angry giant rat"));
-		assertNull(RetroNpcMapping.get(NpcID.SOULBANE_RAT2, "Angry giant rat"));
+		// The Gauntlet rats and scorpions: the 2005 mesh in the live models' colours
+		Object[][] gauntlet = {
+			{RetroNpcMapping.CRYSTALLINE_RAT, 9026, "Crystalline Rat", RetroNpcMapping.GIANT_RAT_DEFAULT,
+				new short[]{-22237, 189, 61}, new short[]{31271, 31192, 31151}},
+			{RetroNpcMapping.CORRUPTED_RAT, 9040, "Corrupted Rat", RetroNpcMapping.GIANT_RAT_DEFAULT,
+				new short[]{-22237, 189, 61}, new short[]{274, 582, 286}},
+			{RetroNpcMapping.CRYSTALLINE_SCORPION, 9030, "Crystalline Scorpion", RetroNpcMapping.SCORPION_DEFAULT,
+				new short[]{3627, 3738}, new short[]{31271, 29518}},
+			{RetroNpcMapping.CORRUPTED_SCORPION, 9044, "Corrupted Scorpion", RetroNpcMapping.SCORPION_DEFAULT,
+				new short[]{3627, 3738}, new short[]{720, 406}}};
+		for (Object[] row : gauntlet)
+		{
+			RetroNpcData data = (RetroNpcData) row[0];
+			RetroNpcData plain = (RetroNpcData) row[3];
+			assertSame((String) row[2], data, RetroNpcMapping.get((int) row[1], (String) row[2]));
+			assertEquals(plain.getCategory(), data.getCategory());
+			assertArrayEquals(plain.getRetroModelIds(), data.getRetroModelIds());
+			assertArrayEquals((short[]) row[4], data.getOriginalColors());
+			assertArrayEquals((short[]) row[5], data.getReplacementColors());
+			assertEquals(128, data.getScaleXZ());
+			assertEquals(plain.getIdleAnimationId(), data.getIdleAnimationId());
+			assertEquals(plain.getWalkAnimationId(), data.getWalkAnimationId());
+			assertEquals(plain.getAttackAnimationId(), data.getAttackAnimationId());
+			assertEquals(plain.getDefendAnimationId(), data.getDefendAnimationId());
+			assertEquals(plain.getDeathAnimationId(), data.getDeathAnimationId());
+		}
+		assertEquals(9026, NpcID.CRYSTAL_RAT);
+		assertEquals(9040, NpcID.CRYSTAL_RAT_HM);
+		assertEquals(9030, NpcID.CRYSTAL_SCORPION);
+		assertEquals(9044, NpcID.CRYSTAL_SCORPION_HM);
+
+		// Sep-2006 defs 3647 and 3662
+		RetroNpcData angry = RetroNpcMapping.ANGRY_GIANT_RAT;
+		assertEquals(RetroNpcCategory.GIANT_RATS, angry.getCategory());
+		assertArrayEquals(new int[]{2959, 14288}, angry.getRetroModelIds());
+		assertArrayEquals(new short[]{189, 187, 61, -22237, 935}, angry.getOriginalColors());
+		assertArrayEquals(new short[]{4824, 1730, 3024, 970, 127}, angry.getReplacementColors());
+		assertEquals(128, angry.getScaleXZ());
+		assertEquals(RetroNpcMapping.GIANT_RAT_DEFAULT.getAttackAnimationId(), angry.getAttackAnimationId());
+		for (int id : new int[]{NpcID.SOULBANE_ANGER_RAT, NpcID.SOULBANE_RAT, NpcID.SOULBANE_RAT2})
+		{
+			assertSame("npc " + id, angry, RetroNpcMapping.get(id, "Angry giant rat"));
+		}
 	}
 
 	/**
@@ -4851,9 +5044,18 @@ public class RetroNpcCategoryTest
 		assertFalse(RetroNpcMapping.requiresInjectedGeometry(RetroNpcCategory.BEARS));
 		assertFalse(RetroNpcMapping.usesInjectedGeometry(RetroNpcCategory.BEARS));
 
-		// The bears outside the list are left alone; the angry ones already wear their 2006 model
-		assertNull(RetroNpcMapping.get(NpcID.SOULBANE_ANGER_BEAR, "Angry bear"));
-		assertNull(RetroNpcMapping.get(NpcID.SOULBANE_BEAR, "Angry bear"));
+		// Sep-2006 defs 3645 and 3664
+		RetroNpcData angry = RetroNpcMapping.ANGRY_BEAR;
+		assertEquals(RetroNpcCategory.BEARS, angry.getCategory());
+		assertArrayEquals(new int[]{2966, 14288}, angry.getRetroModelIds());
+		assertArrayEquals(new short[]{3346, 3491, 3377, -22498, 0}, angry.getOriginalColors());
+		assertArrayEquals(new short[]{6084, 4032, 1984, 960, 11200}, angry.getReplacementColors());
+		assertEquals(128, angry.getScaleXZ());
+		assertEquals(RetroNpcMapping.BEAR_BROWN.getAttackAnimationId(), angry.getAttackAnimationId());
+		assertSame(angry, RetroNpcMapping.get(NpcID.SOULBANE_ANGER_BEAR, "Angry bear"));
+		assertSame(angry, RetroNpcMapping.get(NpcID.SOULBANE_BEAR, "Angry bear"));
+
+		// The bears outside the list are left alone
 		assertNull(RetroNpcMapping.get(NpcID.ARCEUUS_REANIMATED_BEAR, "Reanimated bear"));
 	}
 

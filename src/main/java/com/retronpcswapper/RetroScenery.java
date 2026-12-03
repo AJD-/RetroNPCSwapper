@@ -61,7 +61,7 @@ enum RetroScenery
 	 * that carries its texture-26 panel as a second model, 5531; the 2005 mesh has the panel
 	 * built in, so hiding the object hides both. Fenkenstrain's broom cupboard was the same mesh
 	 * on a 1x2 footprint in 2005 (def 5156), and the untinted Dragon Slayer and broom cupboard
-	 * copies follow it. The recoloured copies - Draynor village, Sithik, the Grim witch's house,
+	 * copies follow it. The recolored copies - Draynor village, Sithik, the Grim witch's house,
 	 * Kourend, Mistmyst - are left alone, for the same reason as the later wells.
 	 */
 	WARDROBE(Placement.GAME_OBJECT, 1951, 0, 0, ObjectID.SPOOKYWARDROBE,
@@ -72,7 +72,7 @@ enum RetroScenery
 		ObjectID.DRAGONSLAYER_SPOOKYWARDROBE_OPEN, ObjectID.FENK_BROOMCUPBOARD_OPEN,
 		ObjectID.DEAL_BROOMCUPBOARD_OPEN),
 
-	/** 2005 def 390, mesh 1949: opened, with the skeleton inside. Its only copy is recoloured. */
+	/** 2005 def 390, mesh 1949: opened, with the skeleton inside. Its only copy is recolored. */
 	WARDROBE_OPEN_SKELETON(Placement.GAME_OBJECT, 1949, 0, 0, ObjectID.SPOOKYWARDROBE_OPEN_SKELETON),
 
 	/**

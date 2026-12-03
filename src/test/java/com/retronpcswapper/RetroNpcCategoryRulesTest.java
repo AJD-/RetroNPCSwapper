@@ -54,7 +54,7 @@ public class RetroNpcCategoryRulesTest
 		RetroNpcConfig::swapUnicorns, RetroNpcConfig::swapMiscBirds, RetroNpcConfig::swapTerrorbirds,
 		RetroNpcConfig::swapWolves, RetroNpcConfig::swapLavaDragons, RetroNpcConfig::swapUnicorns,
 		RetroNpcConfig::swapMummies, RetroNpcConfig::swapChompyBirds, RetroNpcConfig::swapCaveBugs,
-		RetroNpcConfig::swapDarkBeasts, RetroNpcConfig::swapDarkWizards);
+		RetroNpcConfig::swapDarkBeasts, RetroNpcConfig::swapDarkWizards, RetroNpcConfig::swapBats);
 
 	/** Every toggle stubbed on: a bare mock answers false, and a null era reads as not Modern. */
 	private static RetroNpcConfig allOn()
@@ -130,7 +130,7 @@ public class RetroNpcCategoryRulesTest
 		assertOwns(RetroNpcConfig::swapRoundTable, ROUND_TABLE);
 		assertOwns(RetroNpcConfig::swapVarrockNpcs, VARROCK);
 		assertOwns(RetroNpcConfig::swapBarbarians, BARBARIANS);
-		assertOwns(RetroNpcConfig::swapSheep, SHEEP);
+		assertOwns(RetroNpcConfig::swapSheep, SHEEP, RAMS);
 		assertOwns(RetroNpcConfig::swapUnicorns, UNICORNS, ANGRY_UNICORNS);
 		assertOwns(RetroNpcConfig::swapChompyBirds, CHOMPY_BIRDS);
 		assertOwns(RetroNpcConfig::swapMiscBirds, MISC_BIRDS, MISC_BIRD_DUCKS);
@@ -142,6 +142,7 @@ public class RetroNpcCategoryRulesTest
 		assertOwns(RetroNpcConfig::swapDarkWizards, DARK_WIZARDS);
 		assertOwns(RetroNpcConfig::swapCaveBugs, CAVE_BUGS);
 		assertOwns(RetroNpcConfig::swapDarkBeasts, DARK_BEASTS);
+		assertOwns(RetroNpcConfig::swapBats, BATS, SMALL_BATS);
 	}
 
 	@Test
@@ -202,6 +203,7 @@ public class RetroNpcCategoryRulesTest
 		bundlePreferred.add(MUMMIES);
 		bundlePreferred.add(DOGS);
 		bundlePreferred.add(DARK_BEASTS);
+		bundlePreferred.add(SMALL_BATS);
 
 		for (RetroNpcCategory category : RetroNpcCategory.values())
 		{
@@ -229,7 +231,9 @@ public class RetroNpcCategoryRulesTest
 		Set<RetroNpcCategory> idOnly = EnumSet.of(GUARDS, ELVES, ROUND_TABLE, VARROCK, BARBARIANS, SHEEP,
 			UNICORNS, ANGRY_UNICORNS, CAVE_GOBLINS, MISC_BIRDS, MISC_BIRD_DUCKS, TERRORBIRDS, WOLVES, DOGS,
 			WEREWOLVES, CANIFIS_CITIZENS, FROST_DRAGONS, LAVA_DRAGONS, MUMMIES, OTHER_MUMMIES, CHOMPY_BIRDS,
-			DARK_WIZARDS, CAVE_BUGS, DARK_BEASTS);
+			DARK_WIZARDS, CAVE_BUGS, DARK_BEASTS,
+
+			RAMS, BATS, SMALL_BATS);
 
 		for (RetroNpcCategory category : RetroNpcCategory.values())
 		{

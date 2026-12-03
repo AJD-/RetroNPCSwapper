@@ -507,7 +507,7 @@ public class RetroModelCache
 		return injectedModel;
 	}
 
-	/** Hides each face whose unrecoloured colour is one of {@code hidden}. */
+	/** Hides each face whose unrecolored colour is one of {@code hidden}. */
 	static void hideColors(short[] baseColors, short[] hidden, int[] colors3)
 	{
 		for (int face = 0; face < colors3.length; face++)

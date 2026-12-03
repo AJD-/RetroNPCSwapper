@@ -805,7 +805,7 @@ public class RetroScenerySwapper implements RenderCallback
 
 	/**
 	 * A scenery's 2005 mesh: its one part, or its parts merged the way the client merges a
-	 * definition's models, recoloured as its definition asks. Null when the bundle lacks a part.
+	 * definition's models, recolored as its definition asks. Null when the bundle lacks a part.
 	 */
 	private static RetroMesh mesh(RetroAssetBundle bundle, RetroScenery scenery)
 	{

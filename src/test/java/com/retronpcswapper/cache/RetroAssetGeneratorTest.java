@@ -10,6 +10,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
+import com.retronpcswapper.RetroNpcMapping;
 import com.retronpcswapper.inject.*;
 import net.runelite.api.gameval.AnimationID;
 import net.runelite.cache.IndexType;
@@ -53,6 +54,9 @@ public class RetroAssetGeneratorTest
 
 	private static final int WEREWOLF_MESH = 3557;
 	private static final int[] WEREWOLF_SEQUENCES = {1079, 1080, 1081, 1082, 1083};
+
+	/** BAT_WALK, BAT_ATTACK, BAT_PARRY, BAT_READY and BAT_DEATH. */
+	private static final int[] BAT_SEQUENCES = {29, 30, 31, 35, 36};
 
 	/** TERRORBIRD_WALK through TERRORBIRD_DEATH. */
 	private static final int[] TERRORBIRD_SEQUENCES = {321, 322, 323, 324, 325};
@@ -554,6 +558,74 @@ public class RetroAssetGeneratorTest
 	{
 		assertClipPathsAgree(TERRORBIRD_SEQUENCES, true);
 		assertClipPathsAgree(MOUNTED_TERRORBIRD_SEQUENCES, false);
+	}
+
+	/** What the Bats category rests on: the raids bats still play these, on the 2005 frames. */
+	@Test
+	public void testRetroAndLiveClipPathsAgreeOnTheBats() throws Exception
+	{
+		assertClipPathsAgree(BAT_SEQUENCES);
+	}
+
+	/** The giant bat and Death wing are their 2005 selves in live; the small bat is not, so it is bundled. */
+	@Test
+	public void testTheGiantBatMeshesAreIdenticalInLive() throws Exception
+	{
+		File liveDir = RetroAssetGenerator.resolveLiveCacheDir();
+		assumeTrue("live cache not present", liveDir != null);
+		assumeTrue("2005 cache not present at " + RETRO_CACHE_DIR, RETRO_CACHE_DIR.exists());
+
+		RetroCacheReader retro = new RetroCacheReader(RETRO_CACHE_DIR);
+		assertTrue(retro.init());
+		try (Store store = new Store(liveDir))
+		{
+			store.load();
+			for (int id : new int[]{2941, 2940})
+			{
+				ModelDefinition old = RetroAssetGenerator.decodeRetroModel(retro, id);
+				ModelDefinition live = loadLiveModel(store, id);
+				assertArrayEquals("x " + id, old.vertexX, live.vertexX);
+				assertArrayEquals("y " + id, old.vertexY, live.vertexY);
+				assertArrayEquals("z " + id, old.vertexZ, live.vertexZ);
+				assertArrayEquals("colours " + id, old.faceColors, live.faceColors);
+				assertArrayEquals("alpha " + id, old.faceTransparencies, live.faceTransparencies);
+				assertArrayEquals("rig " + id, old.getVertexGroups(), live.getVertexGroups());
+			}
+
+			// Live 3782 lost the three pivot vertices and gained a 20-vertex shadow
+			ModelDefinition bat = RetroAssetGenerator.decodeRetroModel(retro, 3782);
+			assertEquals(237, bat.vertexCount);
+			assertEquals(254, loadLiveModel(store, 3782).vertexCount);
+
+			// Death wing's pairs chain: the reds go to black, then every black to grey
+			short[] colors = RetroAssetGenerator.decodeRetroModel(retro, 2940).faceColors.clone();
+			short[] find = RetroNpcMapping.DEATH_WING.getOriginalColors();
+			short[] replace = RetroNpcMapping.DEATH_WING.getReplacementColors();
+			for (int pair = 0; pair < find.length; pair++)
+			{
+				for (int face = 0; face < colors.length; face++)
+				{
+					if (colors[face] == find[pair])
+					{
+						colors[face] = replace[pair];
+					}
+				}
+			}
+			int grey = 0;
+			int white = 0;
+			for (short color : colors)
+			{
+				grey += color == 20 ? 1 : 0;
+				white += color == 127 ? 1 : 0;
+			}
+			assertEquals(472, grey);
+			assertEquals(6, white);
+			assertEquals(478, colors.length);
+		}
+		finally
+		{
+			retro.close();
+		}
 	}
 
 	/** What the Wolves category rests on: nothing live plays 74-78 any more, but they hold the 2005 frames. */

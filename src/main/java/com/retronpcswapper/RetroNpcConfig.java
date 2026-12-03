@@ -95,7 +95,7 @@ public interface RetroNpcConfig extends Config
 			+ "plugin owns rather than handing the client's own model to the renderer.<br><br>"
 			+ "This is what restores meshes and animation that no longer exist anywhere in the live "
 			+ "game cache. Turn it off and only Chickens, Goblins (not cave goblins), Skeletons, Zombies, Hill Giants, "
-			+ "Ghosts, Hellhounds, Giant Rats, Spiders, Bears, Mummies, Terrorbirds, Wolves, Werewolves, Dark Beasts, Fishing Spots, "
+			+ "Ghosts, Hellhounds, Giant Rats, Spiders, Bears, Mummies, Terrorbirds, Wolves, Werewolves, Dark Beasts, Bats, Rams, Fishing Spots, "
 			+ "and small Scorpions will swap to their retro assets. "
             + "Hill Giants will wear a Jogre head.</body></html>",
 		position = 1
@@ -424,7 +424,7 @@ public interface RetroNpcConfig extends Config
 		keyName = "swapSheep",
 		name = "Sheep",
 		description = "<html><body style='width:170px'>Swap sheep, golden sheep and the dyed and plague "
-			+ "sheep to their 2004/2005 retro models and animations, and The Thing to its 2006 model.<br><br>"
+			+ "sheep to their 2004/2005 retro models and animations, and rams and The Thing to their 2006 models.<br><br>"
 			+ "Needs <b>Use Converted 2005 Assets</b>, which is on by default.</body></html>",
 		section = npcTogglesSection,
 		position = 23
@@ -592,13 +592,27 @@ public interface RetroNpcConfig extends Config
 	@ConfigItem(
 		keyName = "swapDarkBeasts",
 		name = "Dark Beasts",
-		description = "<html><body style='width:170px'>Swap dark beasts to their 2005 retro model and "
-			+ "animations. Night beasts and the crystalline and corrupted dark beasts are drawn as "
-			+ "recoloured 2005 dark beasts</body></html>",
+		description = "<html><body style='width:170px'>Swap Dark Beasts to their 2005 retro model and "
+			+ "animations. Night Beasts and the Crystalline and Corrupted Dark Beasts are drawn as "
+			+ "recolored 2005 Dark Beasts</body></html>",
 		section = npcTogglesSection,
 		position = 35
 	)
 	default boolean swapDarkBeasts()
+	{
+		return true;
+	}
+
+	@ConfigItem(
+		keyName = "swapBats",
+		name = "Bats",
+		description = "<html><body style='width:170px'>Swap Bats, Giant Bats, and Death Wings to their "
+			+ "2004/2005 retro models and animations, the Albino Bat to its 2006 model, and the Gauntlet's "
+			+ "bats to a recolored giant bat</body></html>",
+		section = npcTogglesSection,
+		position = 36
+	)
+	default boolean swapBats()
 	{
 		return true;
 	}
@@ -612,7 +626,7 @@ public interface RetroNpcConfig extends Config
 					+ "others.<br><br>Follows each NPC's own toggle, and needs <b>Use Converted 2005 Assets</b>, "
 					+ "which is on by default.</body></html>",
 			section = npcTogglesSection,
-			position = 36
+			position = 37
 	)
 	default boolean swapChatheads()
 	{

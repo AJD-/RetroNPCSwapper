@@ -36,7 +36,7 @@ public final class RetroFaceMaterial
 	public static final int UNSET = -1;
 
 	private final int partId;
-	/** Unrecoloured face colours to match; empty matches any. */
+	/** Unrecolored face colors to match; empty matches any. */
 	private final short[] colors;
 	/** Transform groups all three corners must sit in; empty matches any. */
 	private final int[] groups;
