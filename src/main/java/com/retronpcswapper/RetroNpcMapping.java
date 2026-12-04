@@ -2210,7 +2210,8 @@ public class RetroNpcMapping
 	 */
 	public static RetroNpcData at2005Size(RetroNpcData data)
 	{
-		if (data == null || data.getCategory() != RetroNpcCategory.CHICKENS)
+		if (data == null || (data.getCategory() != RetroNpcCategory.CHICKENS
+			&& data.getCategory() != RetroNpcCategory.OOMLIE_BIRDS))
 		{
 			return data;
 		}
@@ -2230,8 +2231,13 @@ public class RetroNpcMapping
 	 */
 	private static RetroNpcData chicken(short[] find, short[] replace, int scale)
 	{
+		return chicken(RetroNpcCategory.CHICKENS, find, replace, scale);
+	}
+
+	private static RetroNpcData chicken(RetroNpcCategory category, short[] find, short[] replace, int scale)
+	{
 		return RetroNpcData.builder()
-			.category(RetroNpcCategory.CHICKENS)
+			.category(category)
 			.retroModelIds(new int[]{CHICKEN_BODY})
 			.idleAnimationId(AnimationID.CHICKEN_READY)
 			.walkAnimationId(AnimationID.CHICKEN_WALK)
@@ -2253,6 +2259,12 @@ public class RetroNpcMapping
 
 	// Def 1018 asked for 172 against the chicken's 128, so 204 * 172/128 is the rooster.
 	public static final RetroNpcData ROOSTER = chicken(ROOSTER_FIND, ROOSTER_REPLACE, 274);
+
+	// Def 48
+	private static final short[] OOMLIE_BIRD_FIND = {127, 926, 61, 8394};
+	private static final short[] OOMLIE_BIRD_REPLACE = {2332, 947, 926, 926};
+	public static final RetroNpcData OOMLIE_BIRD =
+		chicken(RetroNpcCategory.OOMLIE_BIRDS, OOMLIE_BIRD_FIND, OOMLIE_BIRD_REPLACE, 287);
 
 	// Cows are the guard case: both 2005 meshes are still at their own ids and 98% intact, but their
 	// vertex groups were renumbered onto a different rig, so the live copies animate off the wrong
@@ -4165,6 +4177,9 @@ public class RetroNpcMapping
 			NpcID.FARM_ROOSTER,  // Ernest the Chicken - the live mesh the evil chicken shares
 			NpcID.MISC_ROOSTER   // Miscellania
 		);
+
+		// Oomlie bird, by id only
+		registerMapping(OOMLIE_BIRD, NpcID.OOMLIE_BIRD);
 
 		// Goblins resolve by id where the color matters and by name everywhere else. The 2005
 		// family is six definitions over one name, so the generated row can only ever carry one of

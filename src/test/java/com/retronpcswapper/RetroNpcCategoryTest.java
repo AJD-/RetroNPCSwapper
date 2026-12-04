@@ -1575,6 +1575,35 @@ public class RetroNpcCategoryTest
 		}
 	}
 
+	/** Def 48: the chicken mesh in its own colours, by id only. */
+	@Test
+	public void testOomlieBird()
+	{
+		RetroNpcData data = RetroNpcMapping.OOMLIE_BIRD;
+		assertEquals(RetroNpcCategory.OOMLIE_BIRDS, data.getCategory());
+		assertArrayEquals(new int[]{2849}, data.getRetroModelIds());
+		assertEquals(287, data.getScaleXZ());
+		assertEquals(287, data.getScaleY());
+		assertArrayEquals(new short[]{127, 926, 61, 8394}, data.getOriginalColors());
+		assertArrayEquals(new short[]{2332, 947, 926, 926}, data.getReplacementColors());
+		assertFalse(data.hasChathead());
+
+		assertEquals(AnimationID.CHICKEN_WALK, data.getWalkAnimationId());
+		assertEquals(AnimationID.CHICKEN_READY, data.getIdleAnimationId());
+		assertEquals(AnimationID.CHICKEN_ATTACK, data.getAttackAnimationId());
+		assertEquals(AnimationID.CHICKEN_BLOCK, data.getDefendAnimationId());
+		assertEquals(AnimationID.CHICKEN_DEATH, data.getDeathAnimationId());
+
+		assertTrue(data.isAttackAnimation(AnimationID.LORE_CHICKEN_ATTACK));
+		assertTrue(data.isDefendAnimation(AnimationID.LORE_CHICKEN_DEFEND));
+		assertTrue(data.isDeathAnimation(AnimationID.LORE_CHICKEN_DEATH));
+
+		assertSame(data, RetroNpcMapping.get(NpcID.OOMLIE_BIRD, "Oomlie bird"));
+		assertNull(RetroNpcMapping.get(0, "Oomlie bird"));
+
+		assertFalse(RetroNpcMapping.requiresInjectedGeometry(RetroNpcCategory.OOMLIE_BIRDS));
+	}
+
 	@Test
 	public void testUnicorns()
 	{
@@ -3441,6 +3470,10 @@ public class RetroNpcCategoryTest
 		assertEquals("only the size may change",
 			enlarged.withScale(172, 172), rooster);
 
+		RetroNpcData oomlie = RetroNpcMapping.at2005Size(RetroNpcMapping.OOMLIE_BIRD);
+		assertEquals(180, oomlie.getScaleXZ());
+		assertEquals(180, oomlie.getScaleY());
+
 		RetroNpcData greaterDemon = RetroNpcMapping.get(NpcID.GREATER_DEMON, "Greater demon");
 		assertSame("anything but a chicken is left alone",
 			greaterDemon, RetroNpcMapping.at2005Size(greaterDemon));
@@ -4487,6 +4520,7 @@ public class RetroNpcCategoryTest
 		assertTrue("swapTerrorbirds must default to true", config.swapTerrorbirds());
 		assertTrue("swapWolves must default to true", config.swapWolves());
 		assertTrue("swapBats must default to true", config.swapBats());
+		assertTrue("swapOomlieBirds must default to true", config.swapOomlieBirds());
 		assertEquals("werewolfMode must default to All", WerewolfMode.ALL, config.werewolfMode());
 		assertEquals("frostDragons must default to Variant 1", FrostDragonLook.VARIANT_1, config.frostDragons());
 		assertTrue("swapLavaDragons must default to true", config.swapLavaDragons());

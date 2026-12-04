@@ -28,6 +28,7 @@ Each category can be toggled individually under **NPC Toggles** in the plugin co
 - **Mummies**
 - **Dark Beasts**
 - **Bats**
+- **Oomlie Birds**
 
 Also in **NPC Toggles**, gated behind *Use Converted 2005 Assets*:
 

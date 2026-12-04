@@ -455,6 +455,33 @@ public class RetroCacheTest
 		}
 	}
 
+	/** Def 48: the chicken mesh at 180, in its own colours. */
+	@Test
+	public void testOomlieBirdArchetypeIsTheir2005Definition() throws Exception
+	{
+		assumeTrue("2005 cache not present at " + CACHE_DIR, CACHE_DIR.exists());
+
+		RetroNpcDefinition def = NpcMappingGenerator.decodeDefinitions(CACHE_DIR).get(48);
+		assertEquals("Oomlie Bird", def.getName());
+		assertArrayEquals(new int[]{2849}, def.getModels());
+		assertEquals(180, def.getScaleXZ());
+		assertEquals(180, def.getScaleY());
+		assertEquals(54, def.getStanceAnimation());
+		assertEquals(53, def.getWalkAnimation());
+		assertArrayEquals(new short[]{127, 926, 61, 8394}, def.getOriginalColors());
+		assertArrayEquals(new short[]{2332, 947, 926, 926}, def.getReplacementColors());
+
+		// The row is the definition at the chicken family's size
+		RetroNpcData data = RetroNpcMapping.OOMLIE_BIRD;
+		assertArrayEquals(def.getModels(), data.getRetroModelIds());
+		assertArrayEquals(def.getOriginalColors(), data.getOriginalColors());
+		assertArrayEquals(def.getReplacementColors(), data.getReplacementColors());
+		assertEquals(def.getStanceAnimation(), data.getIdleAnimationId());
+		assertEquals(def.getWalkAnimation(), data.getWalkAnimationId());
+		assertEquals(def.getScaleXZ(), RetroNpcMapping.at2005Size(data).getScaleXZ());
+		assertEquals(def.getScaleY(), RetroNpcMapping.at2005Size(data).getScaleY());
+	}
+
 	private static final Object[][] WOLF_FEB_DEFINITIONS = {
 		{95, RetroNpcMapping.WOLF}, {98, RetroNpcMapping.DOG}, {99, RetroNpcMapping.GUARD_DOG},
 		{821, RetroNpcMapping.GUARD_DOG}, {143, RetroNpcMapping.JUNGLE_WOLF},
