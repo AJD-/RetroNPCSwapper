@@ -100,7 +100,8 @@ public enum RetroNpcCategory
 	DARK_BEASTS(RetroNpcConfig::swapDarkBeasts, Geometry.BUNDLE_PREFERRED, Trait.ID_ONLY),
 	BATS(RetroNpcConfig::swapBats, Geometry.CACHE, Trait.ID_ONLY),
 	// Shares the Bats toggle; live 3782 gained a shadow and lost its pivot
-	SMALL_BATS(RetroNpcConfig::swapBats, Geometry.BUNDLE_PREFERRED, Trait.ID_ONLY);
+	SMALL_BATS(RetroNpcConfig::swapBats, Geometry.BUNDLE_PREFERRED, Trait.ID_ONLY),
+	OOMLIE_BIRDS(RetroNpcConfig::swapOomlieBirds, Geometry.CACHE, Trait.ID_ONLY);
 
 	/** Where a category's 2005 geometry and clips come from. */
 	enum Geometry

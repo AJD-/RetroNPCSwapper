@@ -95,7 +95,7 @@ public interface RetroNpcConfig extends Config
 			+ "plugin owns rather than handing the client's own model to the renderer.<br><br>"
 			+ "This is what restores meshes and animation that no longer exist anywhere in the live "
 			+ "game cache. Turn it off and only Chickens, Goblins (not cave goblins), Skeletons, Zombies, Hill Giants, "
-			+ "Ghosts, Hellhounds, Giant Rats, Spiders, Bears, Mummies, Terrorbirds, Wolves, Werewolves, Dark Beasts, Bats, Rams, Fishing Spots, "
+			+ "Ghosts, Hellhounds, Giant Rats, Spiders, Bears, Mummies, Terrorbirds, Wolves, Werewolves, Dark Beasts, Bats, Oomlie Birds, Rams, Fishing Spots, "
 			+ "and small Scorpions will swap to their retro assets. "
             + "Hill Giants will wear a Jogre head.</body></html>",
 		position = 1
@@ -618,6 +618,19 @@ public interface RetroNpcConfig extends Config
 	}
 
 	@ConfigItem(
+		keyName = "swapOomlieBirds",
+		name = "Oomlie Bird",
+		description = "<html><body style='width:170px'>Swap the Oomlie bird "
+			+ "to its 2004/2005 retro model and animations</body></html>",
+		section = npcTogglesSection,
+		position = 37
+	)
+	default boolean swapOomlieBirds()
+	{
+		return true;
+	}
+
+	@ConfigItem(
 			keyName = "swapChatheads",
 			name = "Chatheads",
 			description = "<html><body style='width:170px'>Show a swapped NPC's 2004/2005 dialogue head in "
@@ -626,7 +639,7 @@ public interface RetroNpcConfig extends Config
 					+ "others.<br><br>Follows each NPC's own toggle, and needs <b>Use Converted 2005 Assets</b>, "
 					+ "which is on by default.</body></html>",
 			section = npcTogglesSection,
-			position = 37
+			position = 38
 	)
 	default boolean swapChatheads()
 	{
@@ -694,7 +707,7 @@ public interface RetroNpcConfig extends Config
 		keyName = INCREASE_CHICKEN_SIZE,
 		name = "Increase Chicken Size",
 		description = "<html><body style='width:170px'>Enlarge the retro chickens to match the size "
-			+ "of the modern ones.<br><br>Turn this off to draw chickens and roosters at their "
+			+ "of the modern ones.<br><br>Turn this off to draw chickens, roosters and oomlie birds at their "
 			+ "original 2005 size, which is noticeably smaller.</body></html>",
 		section = compatibilitySection,
 		position = 2

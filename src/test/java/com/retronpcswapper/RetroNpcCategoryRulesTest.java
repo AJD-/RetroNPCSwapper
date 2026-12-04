@@ -54,7 +54,8 @@ public class RetroNpcCategoryRulesTest
 		RetroNpcConfig::swapUnicorns, RetroNpcConfig::swapMiscBirds, RetroNpcConfig::swapTerrorbirds,
 		RetroNpcConfig::swapWolves, RetroNpcConfig::swapLavaDragons, RetroNpcConfig::swapUnicorns,
 		RetroNpcConfig::swapMummies, RetroNpcConfig::swapChompyBirds, RetroNpcConfig::swapCaveBugs,
-		RetroNpcConfig::swapDarkBeasts, RetroNpcConfig::swapDarkWizards, RetroNpcConfig::swapBats);
+		RetroNpcConfig::swapDarkBeasts, RetroNpcConfig::swapDarkWizards, RetroNpcConfig::swapBats,
+		RetroNpcConfig::swapOomlieBirds);
 
 	/** Every toggle stubbed on: a bare mock answers false, and a null era reads as not Modern. */
 	private static RetroNpcConfig allOn()
@@ -143,6 +144,7 @@ public class RetroNpcCategoryRulesTest
 		assertOwns(RetroNpcConfig::swapCaveBugs, CAVE_BUGS);
 		assertOwns(RetroNpcConfig::swapDarkBeasts, DARK_BEASTS);
 		assertOwns(RetroNpcConfig::swapBats, BATS, SMALL_BATS);
+		assertOwns(RetroNpcConfig::swapOomlieBirds, OOMLIE_BIRDS);
 	}
 
 	@Test
@@ -233,7 +235,7 @@ public class RetroNpcCategoryRulesTest
 			WEREWOLVES, CANIFIS_CITIZENS, FROST_DRAGONS, LAVA_DRAGONS, MUMMIES, OTHER_MUMMIES, CHOMPY_BIRDS,
 			DARK_WIZARDS, CAVE_BUGS, DARK_BEASTS,
 
-			RAMS, BATS, SMALL_BATS);
+			RAMS, BATS, SMALL_BATS, OOMLIE_BIRDS);
 
 		for (RetroNpcCategory category : RetroNpcCategory.values())
 		{
