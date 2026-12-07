@@ -32,7 +32,7 @@ import net.runelite.api.TileObject;
 import net.runelite.api.coords.LocalPoint;
 
 /**
- * Stands in for one part of a repainted wall, carrying a client model for the draw callback to
+ * Stands in for one part of a repainted wall, or a half tile of its walkway, carrying a client model for the draw callback to
  * swap the repainted geometry onto. The model comes turned, mirrored and scaled already, so the
  * stand-in sits on the wall's tile unturned.
  */
@@ -57,6 +57,16 @@ class RetroWallController extends RuneLiteObjectController
 			GameObject gameObject = (GameObject) object;
 			setRadius(RetroGameObjectController.radius(gameObject.sizeX(), gameObject.sizeY()));
 		}
+	}
+
+	/** A stand-in for a piece of floor, on a carrier of its own. */
+	RetroWallController(LocalPoint location, int plane, int height, Model carrier)
+	{
+		this.carrier = carrier;
+		this.ownCarrier = true;
+		setLocation(location, plane);
+		setZ(height);
+		setOrientation(0);
 	}
 
 	@Override

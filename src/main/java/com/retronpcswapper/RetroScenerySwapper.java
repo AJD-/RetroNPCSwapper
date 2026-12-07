@@ -337,9 +337,12 @@ public class RetroScenerySwapper implements RenderCallback
 			DecorativeObject decoration = (DecorativeObject) object;
 			int config = decoration.getConfig();
 			int type = ObjectPlacement.type(config);
+			RetroScenery drawn = scenery == RetroScenery.VARROCK_HANGING_BANNER
+				? RetroScenery.wallHanging(hasSameDecoration(decoration, 1), hasSameDecoration(decoration, -1))
+				: scenery;
 			for (boolean second : RetroDecorController.isDrawnTwice(type) ? new boolean[]{false, true} : new boolean[]{false})
 			{
-				Model model = carrier(scenery,
+				Model model = carrier(drawn,
 					RetroDecorController.quarterTurns(type, ObjectPlacement.orientation(config), second));
 				if (model == null)
 				{
@@ -384,6 +387,35 @@ public class RetroScenerySwapper implements RenderCallback
 				client.registerRuneLiteObject(controller);
 			}
 		}
+	}
+
+	/** Whether the tile a step east or north (or west or south) holds the same decoration, placed the same way. */
+	private boolean hasSameDecoration(DecorativeObject decoration, int step)
+	{
+		WorldView worldView = client.getTopLevelWorldView();
+		Scene scene = worldView == null ? null : worldView.getScene();
+		if (scene == null)
+		{
+			return false;
+		}
+		Tile[][] plane = scene.getExtendedTiles()[decoration.getPlane()];
+		int offset = (plane.length - Constants.SCENE_SIZE) / 2;
+		LocalPoint location = decoration.getLocalLocation();
+		int x = location.getSceneX() + offset;
+		int y = location.getSceneY() + offset;
+		return isSameDecoration(decoration, tileAt(plane, x + step, y))
+			|| isSameDecoration(decoration, tileAt(plane, x, y + step));
+	}
+
+	private static Tile tileAt(Tile[][] plane, int x, int y)
+	{
+		return x < 0 || y < 0 || x >= plane.length || y >= plane[x].length ? null : plane[x][y];
+	}
+
+	private static boolean isSameDecoration(DecorativeObject decoration, Tile tile)
+	{
+		DecorativeObject other = tile == null ? null : tile.getDecorativeObject();
+		return other != null && other.getId() == decoration.getId() && other.getConfig() == decoration.getConfig();
 	}
 
 	public void onDespawned(TileObject object)
@@ -876,7 +908,7 @@ public class RetroScenerySwapper implements RenderCallback
 			}
 			else if (scenery.source == RetroScenery.Source.LIVE_CACHE)
 			{
-				carrier = rotate(data.cloneVertices(), quarterTurns).light(
+				carrier = rotate(recolor(data.cloneVertices(), scenery), quarterTurns).light(
 					ModelData.DEFAULT_AMBIENT + scenery.ambient,
 					ModelData.DEFAULT_CONTRAST + scenery.contrast * CONTRAST_STEP,
 					ModelData.DEFAULT_X, ModelData.DEFAULT_Y, ModelData.DEFAULT_Z);
@@ -917,6 +949,22 @@ public class RetroScenerySwapper implements RenderCallback
 			mesh.getFaceRenderPriorities(), mesh.getFaceTextures(),
 			mesh.getTextureCoords(), mesh.getTexIndices1(), mesh.getTexIndices2(), mesh.getTexIndices3(),
 			mesh.getVertexGroups());
+	}
+
+	/** Recolours a live model as the 2005 definition asks. The caller hands over a copy. */
+	private static ModelData recolor(ModelData data, RetroScenery scenery)
+	{
+		short[] find = scenery.getRecolorFind();
+		short[] replace = scenery.getRecolorReplace();
+		if (find.length > 0)
+		{
+			data.cloneColors();
+			for (int pair = 0; pair < find.length; pair++)
+			{
+				data.recolor(find[pair], replace[pair]);
+			}
+		}
+		return data;
 	}
 
 	/**

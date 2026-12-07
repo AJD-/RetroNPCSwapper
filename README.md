@@ -91,7 +91,9 @@ geometry, the animation, or both have to come from the 2005 data instead of the 
 Scenery stand-ins draw over the live object, which stays in the scene: its clickbox and menu
 options are the live ones. Scenery is lit with its 2005 values, so it can read a shade darker than
 the live objects around it. Varrock's and Falador's walls keep their current shapes, placements and lighting; only their
-stone is repainted, and its roofs and floors are left as they are.
+stone is repainted, and its roofs and floors are left as they are - but for the walkways along the top of
+Varrock's walls, which are laid in the 2005 wooden floor at their current height, and Varrock's shields, banners and
+standards, which are drawn as their 2005 counterparts. The minimap is unchanged.
 
 <details>
 <summary>How it works</summary>

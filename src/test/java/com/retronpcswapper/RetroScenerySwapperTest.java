@@ -481,6 +481,36 @@ public class RetroScenerySwapperTest
 		}
 	}
 
+	@Test
+	public void testVarrocksWallDecorationsAreHiddenWhileActive()
+	{
+		assertTrue(RetroScenerySwapper.shouldHide(decoration(ObjectID.FAI_VARROCK_WALLSHIELD, config(4, 0)), ALL));
+		assertTrue(RetroScenerySwapper.shouldHide(decoration(ObjectID.FAI_VARROCK_WALLSHIELD, config(5, 2)), ALL));
+		assertTrue(RetroScenerySwapper.shouldHide(decoration(ObjectID.FAI_VARROCK_PALACE_WALLHANGING, config(5, 0)), ALL));
+		assertTrue(RetroScenerySwapper.shouldHide(gameObject(ObjectID.VARROCK_CASTLE_BANNER, config(10, 1)), ALL));
+		assertFalse(RetroScenerySwapper.shouldHide(decoration(ObjectID.FAI_VARROCK_WALLSHIELD, config(4, 0)),
+			EnumSet.of(RetroScenery.WELL)));
+	}
+
+	/** The 2005 shield and standard objects, still placed live, are already the old look. */
+	@Test
+	public void testVarrocks2005DecorationsAreLeftAlone()
+	{
+		assertNull(RetroScenery.forObject(ObjectID.WALLSHIELD_VARROCK));
+		assertNull(RetroScenery.forObject(ObjectID.STANDARD1_VARROCK));
+		assertNull(RetroWall.forObject(ObjectID.FAI_VARROCK_WALLSHIELD));
+		assertNull(RetroWall.forObject(ObjectID.FAI_VARROCK_PALACE_WALLHANGING));
+		assertNull(RetroWall.forObject(ObjectID.VARROCK_CASTLE_BANNER));
+	}
+
+	@Test
+	public void testAPairedStandardIsABannerAndALoneOneAShield()
+	{
+		assertEquals(RetroScenery.VARROCK_HANGING_BANNER, RetroScenery.wallHanging(true, false));
+		assertEquals(RetroScenery.VARROCK_HANGING_BANNER_END, RetroScenery.wallHanging(false, true));
+		assertEquals(RetroScenery.VARROCK_WALL_SHIELD, RetroScenery.wallHanging(false, false));
+	}
+
 	/** The ground decoration stays live. */
 	@Test
 	public void testTheStoneCircleFloorIsLeftAlone()

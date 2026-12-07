@@ -24,6 +24,7 @@
  */
 package com.retronpcswapper;
 
+import com.retronpcswapper.compatibility.RendererChain;
 import com.retronpcswapper.inject.RetroAssetBundle;
 import com.retronpcswapper.inject.RetroDecals;
 import com.retronpcswapper.inject.RetroLighter;
@@ -101,6 +102,17 @@ public class RetroWallSwapper implements RenderCallback
 
 	/** What each carrier stands for, recognized at draw time by identity alone. */
 	private final Map<Model, RetroModel> carried = new IdentityHashMap<>();
+
+	/** Varrock's wall-top walkways, painted while its walls are, and the zones they are in. */
+	private final RetroWalkwayPainter walkways = new RetroWalkwayPainter();
+	private final Set<Integer> walkwayZones = new HashSet<>();
+
+	/** The planks drawn over the walkways' half tiles. */
+	private final List<RetroWallController> walkwayStandIns = new ArrayList<>();
+
+	/** The live model a half tile's stand-in carries, squashed to a tile, for the client to cull by. */
+	private static final int WALKWAY_CARRIER = 2064;
+	private static final int HALF_TILE = 64;
 
 	/** One part of a placed wall: its type, the live model, the quarter turns it is drawn at, and whether mirrored. */
 	@Value
@@ -269,9 +281,14 @@ public class RetroWallSwapper implements RenderCallback
 
 		Set<Integer> zones = zonesOfPlaced();
 		removeAll();
+		walkways.restore();
+		removeWalkwayStandIns();
+		zones.addAll(walkwayZones);
+		walkwayZones.clear();
 		active = next;
 		scanLoadedScene();
 		zones.addAll(zonesOfPlaced());
+		zones.addAll(paintWalkways());
 		invalidate(zones);
 	}
 
@@ -326,6 +343,9 @@ public class RetroWallSwapper implements RenderCallback
 	public void onLoading()
 	{
 		removeAll();
+		walkways.forget();
+		removeWalkwayStandIns();
+		walkwayZones.clear();
 	}
 
 	/**
@@ -349,7 +369,89 @@ public class RetroWallSwapper implements RenderCallback
 				zones.addAll(zonesOf(object));
 			}
 		}
+		zones.addAll(paintWalkways());
 		invalidate(zones);
+	}
+
+	/** Paints the loaded scene's walkways while Varrock's walls are drawn, returning the zones newly painted. */
+	private Set<Integer> paintWalkways()
+	{
+		WorldView worldView = client.getTopLevelWorldView();
+		Scene scene = worldView == null ? null : worldView.getScene();
+		if (scene == null || client.getGameState() != GameState.LOGGED_IN || !active.contains(RetroWall.Family.VARROCK))
+		{
+			return Collections.emptySet();
+		}
+		if (!paintsFloors(client.getDrawCallbacks()))
+		{
+			// A renderer that lays its own floors has taken over: give it the live floor back whole
+			log.debug("Walkways left to the renderer {}", RendererChain.base(client.getDrawCallbacks()));
+			walkways.restore();
+			removeWalkwayStandIns();
+			Set<Integer> restored = new HashSet<>(walkwayZones);
+			walkwayZones.clear();
+			return restored;
+		}
+		Set<Integer> zones = walkways.paint(scene,
+			client.getTextureProvider().getDefaultColor(RetroWalkwayPainter.PLANKS), this::placeWalkway);
+		walkwayZones.addAll(zones);
+		log.debug("{} walkway half tiles have stand-ins", walkwayStandIns.size());
+		return zones;
+	}
+
+	/** Draws a half tile's planks on a stand-in of its own. */
+	private boolean placeWalkway(Tile tile, int height, RetroMesh mesh, int[][] lights)
+	{
+		ModelData data = client.loadModelData(WALKWAY_CARRIER);
+		if (data == null)
+		{
+			return false;
+		}
+		Model carrier = flatten(data.cloneVertices()).light();
+		RetroModel model = new RetroModel();
+		model.bind(mesh, lights[0], lights[1], lights[2]);
+		carried.put(carrier, model);
+
+		RetroWallController standIn = new RetroWallController(tile.getLocalLocation(), tile.getPlane(), height, carrier);
+		walkwayStandIns.add(standIn);
+		client.registerRuneLiteObject(standIn);
+		return true;
+	}
+
+	/** Squashes a model onto one tile's floor, so it is culled as that floor would be. */
+	private static ModelData flatten(ModelData data)
+	{
+		float[] x = data.getVerticesX();
+		float[] y = data.getVerticesY();
+		float[] z = data.getVerticesZ();
+		int count = data.getVerticesCount();
+		spread(x, count, -HALF_TILE, HALF_TILE);
+		spread(y, count, -8, 0);
+		spread(z, count, -HALF_TILE, HALF_TILE);
+		return data;
+	}
+
+	/** Stretches values to fill a range. */
+	static void spread(float[] values, int count, float from, float to)
+	{
+		float min = Float.MAX_VALUE;
+		float max = -Float.MAX_VALUE;
+		for (int v = 0; v < count; v++)
+		{
+			min = Math.min(min, values[v]);
+			max = Math.max(max, values[v]);
+		}
+		float span = Math.max(1, max - min);
+		for (int v = 0; v < count; v++)
+		{
+			values[v] = from + (values[v] - min) * (to - from) / span;
+		}
+	}
+
+	private void removeWalkwayStandIns()
+	{
+		remove(walkwayStandIns);
+		walkwayStandIns.clear();
 	}
 
 	public void shutDown()
@@ -374,6 +476,14 @@ public class RetroWallSwapper implements RenderCallback
 	public boolean isHidden(Scene scene, GameObject gameObject, Model model, RetroDrawCallbacks.SceneLevels levels)
 	{
 		return model != null && carried.containsKey(model) && RetroScenerySwapper.isHiddenAt(scene, gameObject, levels);
+	}
+
+	/** Whether the renderer draws floors from the scene's own paint. 117 HD lays materials of its own. */
+	static boolean paintsFloors(DrawCallbacks callbacks)
+	{
+		// The renderer itself, under this plugin's decorator and any partner's stacked on it
+		DrawCallbacks host = RendererChain.base(callbacks);
+		return host != null && !host.getClass().getName().startsWith("rs117.hd.");
 	}
 
 	private void scanLoadedScene()
