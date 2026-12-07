@@ -60,6 +60,19 @@ class OriginalNpcState
 		return new OriginalNpcState(npc);
 	}
 
+	/** Whether the NPC no longer stands and walks in what the row applied, or no row was applied. */
+	static boolean poseReplaced(NPC npc, RetroNpcData applied)
+	{
+		if (applied == null)
+		{
+			return true;
+		}
+		boolean idleSet = applied.getIdleAnimationId() != -1 || applied.hasStaticIdle();
+		boolean walkSet = applied.getWalkAnimationId() != -1;
+		return idleSet && npc.getIdlePoseAnimation() != applied.getIdleAnimationId()
+			|| walkSet && npc.getWalkAnimation() != applied.getWalkAnimationId();
+	}
+
 	void restore(NPC npc)
 	{
 		if (idlePoseAnimation != -1)

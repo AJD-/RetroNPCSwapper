@@ -68,6 +68,7 @@ public interface RetroNpcConfig extends Config
 	String USE_INJECTION_PIPELINE = "useInjectionPipeline";
 
 	String INCREASE_CHICKEN_SIZE = "increaseChickenSize";
+	String SMOOTH_RETRO_ANIMATIONS = "smoothRetroAnimations";
 
 	String SHOW_UPDATE_NOTES = "showUpdateNotes";
 
@@ -76,11 +77,11 @@ public interface RetroNpcConfig extends Config
 	 */
 	@ConfigItem(
 		keyName = "gpuRequiredNotice",
-		name = "<html><body style='width:170px'>This plugin requires the <b>GPU</b>, <b>117 HD</b>"
+		name = "<html><body style='width:170px'>This plugin requires the <b>GPU</b>, <b>GPU (experimental)</b>, <b>117 HD</b>"
 			+ " or <b>Region Locker GPU</b> plugin to be enabled. Models are swapped as the scene is"
 			+ " drawn, so nothing changes while none of them is rendering, or while 117 HD's"
 			+ " <b>Legacy renderer</b> option is on.</body></html>",
-		description = "Retro models are substituted while the GPU, 117 HD or Region Locker GPU plugin renders the scene, so one must be enabled.",
+		description = "Retro models are substituted while the GPU, GPU (experimental), 117 HD or Region Locker GPU plugin renders the scene, so one must be enabled.",
 		position = 0
 	)
 	default void gpuRequiredNotice()
@@ -94,7 +95,8 @@ public interface RetroNpcConfig extends Config
 			+ "plugin owns rather than handing the client's own model to the renderer.<br><br>"
 			+ "This is what restores meshes and animation that no longer exist anywhere in the live "
 			+ "game cache. Turn it off and only Chickens, Goblins (not cave goblins), Skeletons, Zombies, Hill Giants, "
-			+ "Ghosts, Hellhounds, Giant Rats, Spiders, Bears, Fishing Spots, and small Scorpions will swap to their retro assets. "
+			+ "Ghosts, Hellhounds, Giant Rats, Spiders, Bears, Mummies, Terrorbirds, Wolves, Werewolves, Dark Beasts, Bats, Oomlie Birds, Rams, Fishing Spots, "
+			+ "and small Scorpions will swap to their retro assets. "
             + "Hill Giants will wear a Jogre head.</body></html>",
 		position = 1
 	)
@@ -204,8 +206,9 @@ public interface RetroNpcConfig extends Config
 	@ConfigItem(
 		keyName = SWAP_DEMONS,
 		name = "Demons",
-		description = "<html><body style='width:170px'>Swap modern Lesser, Greater and Black Demon "
-			+ "models and animations to their 2004/2005 retro variants.<br><br>Needs <b>Use "
+		description = "<html><body style='width:170px'>Swap modern Lesser, Greater and Black Demon, "
+			+ "Jungle Demon and Agrith Naar models and animations to their 2004/2005 retro variants."
+			+ "<br><br>Needs <b>Use "
 			+ "Converted 2005 Assets</b>, which is on by default.</body></html>",
 		section = npcTogglesSection,
 		position = 8
@@ -393,7 +396,7 @@ public interface RetroNpcConfig extends Config
 		keyName = "swapVarrockNpcs",
 		name = "Varrock NPCs",
 		description = "<html><body style='width:170px'>Swap Gypsy Aris, Romeo, Sir Prysin, King Roald, "
-			+ "the muggers and the tramps to their 2004/2005 retro models and animations.<br><br>Needs "
+			+ "the muggers, the tramps and Zaff to their 2004/2005 retro models and animations.<br><br>Needs "
 			+ "<b>Use Converted 2005 Assets</b>, which is on by default.</body></html>",
 		section = npcTogglesSection,
 		position = 22
@@ -421,7 +424,7 @@ public interface RetroNpcConfig extends Config
 		keyName = "swapSheep",
 		name = "Sheep",
 		description = "<html><body style='width:170px'>Swap sheep, golden sheep and the dyed and plague "
-			+ "sheep to their 2004/2005 retro models and animations, and The Thing to its 2006 model.<br><br>"
+			+ "sheep to their 2004/2005 retro models and animations, and rams and The Thing to their 2006 models.<br><br>"
 			+ "Needs <b>Use Converted 2005 Assets</b>, which is on by default.</body></html>",
 		section = npcTogglesSection,
 		position = 23
@@ -446,15 +449,197 @@ public interface RetroNpcConfig extends Config
 	}
 
 	@ConfigItem(
+		keyName = "swapMiscBirds",
+		name = "Misc Birds",
+		description = "<html><body style='width:170px'>Swap the Entrana firebird, Desert Phoenix, ducks, "
+			+ "gulls, seagulls, crows and jungle birds to their 2004/2005 retro models and animations, and "
+			+ "the Hunter birds to their 2006 ones.<br><br>"
+			+ "Ducks need <b>Use Converted 2005 Assets</b>, which is on by default.</body></html>",
+		section = npcTogglesSection,
+		position = 25
+	)
+	default boolean swapMiscBirds()
+	{
+		return true;
+	}
+
+	@ConfigItem(
+		keyName = "swapTerrorbirds",
+		name = "Terrorbirds",
+		description = "<html><body style='width:170px'>Swap terrorbirds and mounted terrorbird gnomes "
+			+ "to their 2004/2005 retro models and animations</body></html>",
+		section = npcTogglesSection,
+		position = 26
+	)
+	default boolean swapTerrorbirds()
+	{
+		return true;
+	}
+
+	@ConfigItem(
+		keyName = "swapWolves",
+		name = "Wolves",
+		description = "<html><body style='width:170px'>Swap wolves, dogs, jackals and foxes "
+			+ "to their 2004/2005 retro models and animations</body></html>",
+		section = npcTogglesSection,
+		position = 27
+	)
+	default boolean swapWolves()
+	{
+		return true;
+	}
+
+	@ConfigItem(
+		keyName = "werewolfMode",
+		name = "Werewolves",
+		description = "<html><body style='width:170px'>Swap Canifis' werewolves to the 2004/2005 "
+			+ "Wolfman and Wolfwoman, and with <b>All</b> its citizens to their 2004/2005 human "
+			+ "forms as well</body></html>",
+		section = npcTogglesSection,
+		position = 28
+	)
+	default WerewolfMode werewolfMode()
+	{
+		return WerewolfMode.ALL;
+	}
+
+	@ConfigItem(
+		keyName = "frostDragons",
+		name = "Frost Dragons",
+		description = "<html><body style='width:170px'>Draw Frost dragons as a 2005 metal dragon made of "
+			+ "ice.<br><br>Variant 1: the blue ice of the Ice Queen's guard. Variant 2: the pale ice of "
+			+ "the Ice warrior. Modern: leave them alone.<br><br>Needs <b>Use Converted 2005 Assets</b>, "
+			+ "which is on by default.</body></html>",
+		section = npcTogglesSection,
+		position = 29
+	)
+	default FrostDragonLook frostDragons()
+	{
+		return FrostDragonLook.VARIANT_1;
+	}
+
+	@ConfigItem(
+		keyName = "swapLavaDragons",
+		name = "Lava Dragons",
+		description = "<html><body style='width:170px'>Draw Lava dragons as a 2005 black dragon with lava "
+			+ "under its wings and on its claws and horns.<br><br>They live in the Wilderness, so this only shows with <b>Disable "
+			+ "in Wilderness</b> unticked. Needs <b>Use Converted 2005 Assets</b>, which is on by "
+			+ "default.</body></html>",
+		section = npcTogglesSection,
+		position = 30
+	)
+	default boolean swapLavaDragons()
+	{
+		return true;
+	}
+
+	@ConfigItem(
+			keyName = "swapMummies",
+			name = "Mummies",
+			description = "<html><body style='width:170px'>Swap the Desert Treasure, Icthlarin's Little Helper "
+					+ "and Pyramid Plunder mummies, burning mummies, mummy ashes and the Guardian mummy to their "
+					+ "2006 models and animations.<br><br>A mummy climbing out of its sarcophagus needs <b>Use "
+					+ "Converted 2005 Assets</b>, which is on by default.</body></html>",
+			section = npcTogglesSection,
+			position = 31
+	)
+	default boolean swapMummies()
+	{
+		return true;
+	}
+
+	@ConfigItem(
+		keyName = "swapChompyBirds",
+		name = "Chompy Birds",
+		description = "<html><body style='width:170px'>Swap chompy birds and their chicks to their 2005 "
+			+ "retro models and animations, and jubbly birds to their December 2006 model.<br><br>"
+			+ "Both birds need <b>Use Converted 2005 Assets</b>, which is on by default.</body></html>",
+		section = npcTogglesSection,
+		position = 32
+	)
+	default boolean swapChompyBirds()
+	{
+		return true;
+	}
+
+	@ConfigItem(
+		keyName = "swapDarkWizards",
+		name = "Dark Wizards",
+		description = "<html><body style='width:170px'>Swap dark wizards, Invrigar the Necromancer and "
+			+ "Melzar the Mad to their 2004/2005 retro models and animations.<br><br>Needs <b>Use "
+			+ "Converted 2005 Assets</b>, which is on by default.</body></html>",
+		section = npcTogglesSection,
+		position = 33
+	)
+	default boolean swapDarkWizards()
+	{
+		return true;
+	}
+
+	@ConfigItem(
+		keyName = "swapCaveBugs",
+		name = "Cave Bugs",
+		description = "<html><body style='width:170px'>Swap cave bugs to their 2005 retro model and "
+			+ "animations.<br><br>Needs <b>Use Converted 2005 Assets</b>, which is on by default.</body></html>",
+		section = npcTogglesSection,
+		position = 34
+	)
+	default boolean swapCaveBugs()
+	{
+		return true;
+	}
+
+	@ConfigItem(
+		keyName = "swapDarkBeasts",
+		name = "Dark Beasts",
+		description = "<html><body style='width:170px'>Swap Dark Beasts to their 2005 retro model and "
+			+ "animations. Night Beasts and the Crystalline and Corrupted Dark Beasts are drawn as "
+			+ "recolored 2005 Dark Beasts</body></html>",
+		section = npcTogglesSection,
+		position = 35
+	)
+	default boolean swapDarkBeasts()
+	{
+		return true;
+	}
+
+	@ConfigItem(
+		keyName = "swapBats",
+		name = "Bats",
+		description = "<html><body style='width:170px'>Swap Bats, Giant Bats, and Death Wings to their "
+			+ "2004/2005 retro models and animations, the Albino Bat to its 2006 model, and the Gauntlet's "
+			+ "bats to a recolored giant bat</body></html>",
+		section = npcTogglesSection,
+		position = 36
+	)
+	default boolean swapBats()
+	{
+		return true;
+	}
+
+	@ConfigItem(
+		keyName = "swapOomlieBirds",
+		name = "Oomlie Bird",
+		description = "<html><body style='width:170px'>Swap the Oomlie bird "
+			+ "to its 2004/2005 retro model and animations</body></html>",
+		section = npcTogglesSection,
+		position = 37
+	)
+	default boolean swapOomlieBirds()
+	{
+		return true;
+	}
+
+	@ConfigItem(
 		keyName = "swapChatheads",
 		name = "Chatheads",
 		description = "<html><body style='width:170px'>Show a swapped NPC's 2004/2005 dialogue head in "
-			+ "place of its modern one, where its 2005 definition had one: Elves, Elena, the Knights "
-			+ "of the Round Table, Varrock NPCs, barbarians, Goblin Village goblins, cave goblins, guards, and "
-			+ "others.<br><br>Follows each NPC's own toggle, and needs <b>Use Converted 2005 Assets</b>, "
-			+ "which is on by default.</body></html>",
+				+ "place of its modern one, where its 2005 definition had one: Elves, Elena, the Knights "
+				+ "of the Round Table, Varrock NPCs, barbarians, Goblin Village goblins, cave goblins, guards, and "
+				+ "others.<br><br>Follows each NPC's own toggle, and needs <b>Use Converted 2005 Assets</b>, "
+				+ "which is on by default.</body></html>",
 		section = npcTogglesSection,
-		position = 25
+		position = 38
 	)
 	default boolean swapChatheads()
 	{
@@ -522,12 +707,26 @@ public interface RetroNpcConfig extends Config
 		keyName = INCREASE_CHICKEN_SIZE,
 		name = "Increase Chicken Size",
 		description = "<html><body style='width:170px'>Enlarge the retro chickens to match the size "
-			+ "of the modern ones.<br><br>Turn this off to draw chickens and roosters at their "
+			+ "of the modern ones.<br><br>Turn this off to draw chickens, roosters and oomlie birds at their "
 			+ "original 2005 size, which is noticeably smaller.</body></html>",
 		section = compatibilitySection,
 		position = 2
 	)
 	default boolean increaseChickenSize()
+	{
+		return true;
+	}
+
+	@ConfigItem(
+		keyName = SMOOTH_RETRO_ANIMATIONS,
+		name = "Smooth retro animations",
+		description = "<html><body style='width:170px'>Blend retro models between animation frames, as "
+			+ "the <b>Animation Smoothing</b> plugin does for everything else.<br><br>Only has an effect "
+			+ "while that plugin is on.</body></html>",
+		section = compatibilitySection,
+		position = 3
+	)
+	default boolean smoothRetroAnimations()
 	{
 		return true;
 	}
@@ -545,7 +744,7 @@ public interface RetroNpcConfig extends Config
 		name = "Anti-dragon shield",
 		description = "<html><body style='width:170px'>Restore the 2004-2007 anti-dragon shield: its "
 			+ "inventory icon, the model on the ground, and the shield worn by players.<br><br>The "
-			+ "icon swaps on any renderer. The worn shield needs the <b>GPU</b>, <b>117 HD</b> "
+			+ "icon swaps on any renderer. The worn shield needs the <b>GPU</b>, <b>GPU (experimental)</b>, <b>117 HD</b> "
 			+ "or <b>Region Locker GPU</b> plugin.</body></html>",
 		section = itemsSection,
 		position = 1
@@ -648,11 +847,23 @@ public interface RetroNpcConfig extends Config
 	}
 
 	@ConfigItem(
-		keyName = "swapVarrockWalls",
-		name = "Varrock walls",
-		description = "Draw Varrock's stone walls in the 2005 brick texture. The walls keep their current shape and placement.",
+		keyName = "swapStoneCircle",
+		name = "Stone circle",
+		description = "Restore the 2005 stone circle south of Varrock.",
 		section = scenerySection,
 		position = 8
+	)
+	default boolean swapStoneCircle()
+	{
+		return true;
+	}
+
+	@ConfigItem(
+		keyName = "swapVarrockWalls",
+		name = "Varrock walls",
+		description = "Draw Varrock's walls in the 2005 brick texture. The walls keep their current shape and placement.",
+		section = scenerySection,
+		position = 9
 	)
 	default boolean swapVarrockWalls()
 	{
@@ -662,9 +873,9 @@ public interface RetroNpcConfig extends Config
 	@ConfigItem(
 		keyName = "swapFaladorWalls",
 		name = "Falador walls",
-		description = "Draw Falador's white stone walls in the 2005 brick texture. The walls keep their current shape and placement.",
+		description = "Draw Falador's walls in the 2005 brick texture. The walls keep their current shape and placement.",
 		section = scenerySection,
-		position = 9
+		position = 10
 	)
 	default boolean swapFaladorWalls()
 	{

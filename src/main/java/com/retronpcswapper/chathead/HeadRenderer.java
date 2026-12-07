@@ -56,8 +56,16 @@ public class HeadRenderer
 	private static final int OPAQUE = 0xFF000000;
 	private static final double NEAR = 1;
 
+	/**
+	 * How far apart in depth two faces may sit and still be layered by priority, as the client
+	 * paints them: an eye is a socket, an iris and a pupil within a couple of units of each other.
+	 */
+	private static final double PRIORITY_REACH = 3;
+	private static final int SEE_THROUGH = -1;
+
 	private BufferedImage image;
 	private float[] depth = new float[0];
+	private byte[] rank = new byte[0];
 	private final double[] projected = new double[3];
 
 	// Each face's three corner colors as RGB, for the head and brightness they were worked out for
@@ -73,6 +81,7 @@ public class HeadRenderer
 	{
 		image = null;
 		depth = new float[0];
+		rank = new byte[0];
 		coloredHead = null;
 		coloredBrightness = Double.NaN;
 		rgb1 = new int[0];
@@ -107,6 +116,7 @@ public class HeadRenderer
 		{
 			image = new BufferedImage(width, height, BufferedImage.TYPE_INT_ARGB);
 			depth = new float[width * height];
+			rank = new byte[width * height];
 		}
 		int[] pixels = ((DataBufferInt) image.getRaster().getDataBuffer()).getData();
 		Arrays.fill(pixels, 0);
@@ -115,6 +125,7 @@ public class HeadRenderer
 
 		RetroMesh mesh = head.getMesh();
 		byte[] transparencies = mesh.getFaceTransparencies();
+		byte[] priorities = mesh.getFaceRenderPriorities();
 		List<double[][]> seeThrough = new ArrayList<>();
 		List<Integer> seeThroughFaces = new ArrayList<>();
 		for (int face = 0; face < mesh.getFaceCount(); face++)
@@ -135,7 +146,8 @@ public class HeadRenderer
 				seeThroughFaces.add(face);
 				continue;
 			}
-			fillTriangle(pixels, width, height, p, cornerColors(face), 1);
+			int priority = priorities == null ? mesh.getPriority() : priorities[face];
+			fillTriangle(pixels, width, height, p, cornerColors(face), 1, priority);
 		}
 
 		Integer[] order = new Integer[seeThrough.size()];
@@ -148,7 +160,7 @@ public class HeadRenderer
 		{
 			int face = seeThroughFaces.get(i);
 			double alpha = (FULLY_TRANSPARENT - (transparencies[face] & 0xFF)) / (double) FULLY_TRANSPARENT;
-			fillTriangle(pixels, width, height, seeThrough.get(i), cornerColors(face), alpha);
+			fillTriangle(pixels, width, height, seeThrough.get(i), cornerColors(face), alpha, SEE_THROUGH);
 		}
 		return image;
 	}
@@ -224,9 +236,11 @@ public class HeadRenderer
 	/**
 	 * Fills a triangle, interpolating depth as 1/z so it is right under perspective. A see-through
 	 * face ({@code alpha} below 1) is blended over what is drawn, or drawn at its own opacity over
-	 * clear, and leaves the depth alone so what is behind still shows.
+	 * clear, and leaves the depth alone so what is behind still shows. Of two opaque faces within
+	 * {@link #PRIORITY_REACH} of each other the higher priority shows, whichever is nearer.
 	 */
-	private void fillTriangle(int[] pixels, int width, int height, double[][] p, int[] rgb, double alpha)
+	private void fillTriangle(int[] pixels, int width, int height, double[][] p, int[] rgb, double alpha,
+		int priority)
 	{
 		double x0 = p[0][0], y0 = p[0][1];
 		double x1 = p[1][0], y1 = p[1][1];
@@ -261,14 +275,18 @@ public class HeadRenderer
 
 				float inverseZ = (float) (w0 * iz0 + w1 * iz1 + w2 * iz2);
 				int at = py * width + px;
-				if (inverseZ <= depth[at])
+				float drawn = depth[at];
+				boolean layered = alpha >= 1 && drawn > 0 && priority != rank[at]
+					&& Math.abs(1 / inverseZ - 1 / drawn) <= PRIORITY_REACH;
+				if (layered ? priority < rank[at] : inverseZ <= drawn)
 				{
 					continue;
 				}
 				int color = blend(rgb, w0, w1, w2);
 				if (alpha >= 1)
 				{
-					depth[at] = inverseZ;
+					depth[at] = Math.max(inverseZ, drawn);
+					rank[at] = (byte) priority;
 					pixels[at] = OPAQUE | color;
 				}
 				else if (pixels[at] >>> 24 == 0)

@@ -77,7 +77,7 @@ public class RetroSceneryTest
 
 	/**
 	 * The November 2005 dairy cow: body and stool joined as the client joins a definition's models,
-	 * welded where they touch, and its two dark greys recoloured as the definition asks - so neither
+	 * welded where they touch, and its two dark grays recolored as the definition asks - so neither
 	 * is left anywhere on it.
 	 */
 	@Test
@@ -96,16 +96,16 @@ public class RetroSceneryTest
 			RetroScenery.DAIRY_COW.getRecolorFind(), RetroScenery.DAIRY_COW.getRecolorReplace());
 		assertEquals(504, cow.getFaceCount());
 
-		int recoloured = 0;
+		int recolored = 0;
 		for (short color : cow.getFaceColors())
 		{
 			assertTrue("colour " + color + " survived the recolour", color != 26 && color != 30);
 			if (color == 142)
 			{
-				recoloured++;
+				recolored++;
 			}
 		}
-		assertTrue("nothing was recoloured", recoloured > 0);
+		assertTrue("nothing was recolored", recolored > 0);
 
 		// Zanaris's cow carries its own pairs over too, of which only the feet's brown lands
 		RetroMesh fairy = RetroScenerySwapper.recolor(

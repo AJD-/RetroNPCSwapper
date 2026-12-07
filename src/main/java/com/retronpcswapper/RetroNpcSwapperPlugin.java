@@ -31,6 +31,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.EnumSet;
 import java.util.HashMap;
@@ -59,8 +60,12 @@ import com.retronpcswapper.compatibility.RetroInteractHighlightOverlay;
 import com.retronpcswapper.compatibility.RetroNpcOutliner;
 import com.retronpcswapper.compatibility.RetroSceneryOutliner;
 import lombok.extern.slf4j.Slf4j;
+import net.runelite.api.gameval.AnimationID;
+import net.runelite.api.gameval.SpotanimID;
 import net.runelite.api.gameval.VarbitID;
 import net.runelite.api.Actor;
+import net.runelite.api.ActorSpotAnim;
+import net.runelite.api.Animation;
 import net.runelite.api.ChatMessageType;
 import net.runelite.api.Client;
 import net.runelite.api.GameObject;
@@ -84,6 +89,8 @@ import net.runelite.api.events.GameObjectDespawned;
 import net.runelite.api.events.GameObjectSpawned;
 import net.runelite.api.events.GameStateChanged;
 import net.runelite.api.events.GameTick;
+import net.runelite.api.events.GraphicChanged;
+import net.runelite.api.events.GraphicsObjectCreated;
 import net.runelite.api.events.InteractingChanged;
 import net.runelite.api.events.MenuOptionClicked;
 import net.runelite.api.events.NpcChanged;
@@ -192,15 +199,21 @@ public class RetroNpcSwapperPlugin extends Plugin
 	@Inject
 	private ChatheadOverlay chatheadOverlay;
 
+	@Inject
+	private RetroAnimationSmoothing smoothing;
+
 	// Original pose/movement animations per swapped NPC, keyed by NPC index
 	private final Map<Integer, OriginalNpcState> originalNpcState = new HashMap<>();
+
+	// Client cycle the modern death would have ended on, per dying NPC index
+	private final Map<Integer, Integer> deathHolds = new HashMap<>();
 
 	/**
 	 * NPC ids a partner plugin - Custom NPC Models or Custom Servants - is drawing, kept per source,
 	 * which this plugin leaves alone entirely: their clips are keyed to the live sequences, so retro
 	 * animations would break them as surely as a retro model.
-	 *
-	 * <p>Thread safe because a partner posts from its shutDown as well as from the client thread.
+	 * <p>
+	 * Thread safe because a partner posts from its shutDown as well as from the client thread.
 	 * Shared with the outliner, which must not pose a claimed NPC from the memo either.
 	 */
 	@Inject
@@ -215,6 +228,9 @@ public class RetroNpcSwapperPlugin extends Plugin
 	private static final String REGION_LOCKER_RENDERER_CLASS = "com.gpu.RegionLockerGpuPlugin$GpuPluginWrapper";
 
 	private static final String REGION_LOCKER_GPU_PLUGIN_CLASS = "com.gpu.RegionLockerGpuPlugin";
+
+	/** GPU (experimental) plugin */
+	private static final String GPU_EXPERIMENTAL_CLASS = "info.sigterm.plugins.gpu.GpuPlugin";
 
 	/** Another Hub plugin, so recognized by class name alone like 117 HD. */
 	private static final String CUSTOM_PLUGIN_CLASS = "com.customnpcmodels.CustomNpcModelsPlugin";
@@ -516,7 +532,17 @@ public class RetroNpcSwapperPlugin extends Plugin
 	{
 		// A transform gives the NPC a different id, which the spawn-time build never saw.
 		// Without reprocessing here the substitution silently stops for that NPC.
-		processNpc(event.getNpc());
+		NPC npc = event.getNpc();
+		deathHolds.remove(npc.getIndex());
+
+		// The client gives a transformed NPC its new definition's pose, so what was saved for the
+		// old id would restore the wrong animations
+		NPCComposition old = event.getOld();
+		if (old != null && OriginalNpcState.poseReplaced(npc, mappingFor(old.getId(), old.getName())))
+		{
+			originalNpcState.remove(npc.getIndex());
+		}
+		processNpc(npc);
 	}
 
 	@Subscribe
@@ -591,7 +617,7 @@ public class RetroNpcSwapperPlugin extends Plugin
 			}
 		}
 		else if (event.getPlugin() instanceof GpuPlugin || isHdPlugin(event.getPlugin())
-			|| isRegionLockerGpuPlugin(event.getPlugin()))
+			|| isRegionLockerGpuPlugin(event.getPlugin()) || isGpuExperimentalPlugin(event.getPlugin()))
 		{
 			// attach() declines on its own when no supported renderer is holding the slot. 117 HD
 			// installs its renderer asynchronously once GL is up, so the per-tick guard is what
@@ -729,7 +755,87 @@ public class RetroNpcSwapperPlugin extends Plugin
 			// Only per-NPC bookkeeping is dropped. The cache's substitution memo is keyed by NPC
 			// id, not index, and is shared by every instance of that type, so it is left alone.
 			originalNpcState.remove(npc.getIndex());
+			deathHolds.remove(npc.getIndex());
+			modelCache.forget(npc);
 		}
+	}
+
+	/**
+	 * A live transform draws the modern form over the NPC as a spotanim: the werewolf over a
+	 * citizen, the phase transition for KQ and the giant cave bug breaking apart.
+	 */
+	@Subscribe
+	public void onGraphicChanged(GraphicChanged event)
+	{
+		Actor actor = event.getActor();
+		if (!(actor instanceof NPC))
+		{
+			return;
+		}
+
+		NPC npc = (NPC) actor;
+		boolean werewolves = werewolvesSwapped();
+		RetroNpcData data = mappingFor(npc.getId(), npc.getName());
+		boolean queen = data != null && data.getCategory() == RetroNpcCategory.KALPHITES && isSwapLive(data);
+		boolean caveBug = data != null && data.getCategory() == RetroNpcCategory.CAVE_BUGS && isSwapLive(data);
+		if (!werewolves && !queen && !caveBug)
+		{
+			return;
+		}
+
+		List<Integer> keys = new ArrayList<>();
+		for (ActorSpotAnim spotAnim : actor.getSpotAnims())
+		{
+			if (werewolves && isWerewolfTransform(spotAnim.getId())
+				|| queen && isKalphiteQueenTransform(spotAnim.getId())
+				|| caveBug && isCaveBugExplosion(spotAnim.getId()))
+			{
+				keys.add((int) spotAnim.getHash());
+			}
+		}
+		for (int key : keys)
+		{
+			actor.removeSpotAnim(key);
+		}
+	}
+
+	/** The same graphic, should the game place it on the tile instead. */
+	@Subscribe
+	public void onGraphicsObjectCreated(GraphicsObjectCreated event)
+	{
+		int id = event.getGraphicsObject().getId();
+		if (isWerewolfTransform(id) && werewolvesSwapped()
+			|| isKalphiteQueenTransform(id) && categorySwapped(RetroNpcCategory.KALPHITES)
+			|| isCaveBugExplosion(id) && categorySwapped(RetroNpcCategory.CAVE_BUGS))
+		{
+			event.getGraphicsObject().setFinished(true);
+		}
+	}
+
+	static boolean isWerewolfTransform(int spotanimId)
+	{
+		return spotanimId >= SpotanimID.WEREWOLF_TRANSFORM_SPOTANIM_WEREWOLF_MAN1
+			&& spotanimId <= SpotanimID.WEREWOLF_TRANSFORM_SPOTANIM_WEREWOLF_WOMAN12;
+	}
+
+	static boolean isKalphiteQueenTransform(int spotanimId)
+	{
+		return spotanimId == SpotanimID.KALPHITE_UPDATE_FLYING_QUEEN_EMERGE_SPOTANIM;
+	}
+
+	static boolean isCaveBugExplosion(int spotanimId)
+	{
+		return spotanimId == SpotanimID.MOLANISK_GIANT_CAVE_BUG_EXPLODE_SPOTANIM;
+	}
+
+	private boolean werewolvesSwapped()
+	{
+		return categorySwapped(RetroNpcCategory.WEREWOLVES);
+	}
+
+	private boolean categorySwapped(RetroNpcCategory category)
+	{
+		return wrapper != null && !isSafetyDisabled() && isCategoryEnabled(category, config);
 	}
 
 	@Subscribe
@@ -742,6 +848,19 @@ public class RetroNpcSwapperPlugin extends Plugin
 		}
 
 		NPC npc = (NPC) actor;
+
+		// Under Werewolf Only a citizen is modern, and its live transform hides it for the graphic
+		// that is no longer drawn. The 2005 transform, which live keeps on the human rig, shows it
+		if (npc.getAnimation() == AnimationID.WEREWOLF_UPDATE_TRANSFORM_HUMAN && werewolvesSwapped()
+			&& !modelCache.isSubstituted(npc.getId()) && !partnerClaims.isClaimed(npc.getId()))
+		{
+			RetroNpcData citizen = mappingFor(npc.getId(), npc.getName());
+			if (citizen != null && citizen.getCategory() == RetroNpcCategory.CANIFIS_CITIZENS)
+			{
+				npc.setAnimation(AnimationID.HUMAN_TRANSFORM);
+			}
+			return;
+		}
 
 		// Eligibility (wrapper attached, safety settings, category toggles) is decided in
 		// processNpc, which maintains the cache's memo. Gating on the same memo keeps animation
@@ -758,12 +877,29 @@ public class RetroNpcSwapperPlugin extends Plugin
 			return;
 		}
 
-		int anim = npc.getAnimation();
-
-		if (anim == -1)
+		if (npc.getAnimation() == -1)
 		{
+			if (holdDeath(npc, data))
+			{
+				return;
+			}
 			// Animation finished - re-enforce retro pose animations (idle / walk)
 			applyRetroSwap(npc, data);
+			return;
+		}
+
+		swapActionAnimation(npc, data);
+	}
+
+	/**
+	 * Swaps the modern action animation an NPC is playing for its retro one. Also run when the swap
+	 * goes live, for an action already under way - a mummy spawns climbing out.
+	 */
+	private void swapActionAnimation(NPC npc, RetroNpcData data)
+	{
+		int anim = npc.getAnimation();
+		if (anim == -1)
+		{
 			return;
 		}
 
@@ -774,11 +910,14 @@ public class RetroNpcSwapperPlugin extends Plugin
 			return;
 		}
 
+		deathHolds.remove(npc.getIndex());
+
 		// Match modern combat animations using Category-Scoped Data Sets
 		if (data.isDeathAnimation(anim))
 		{
 			log.debug("SWAPPING DEATH ANIMATION for NPC '{}' (ID: {}): {} -> {}", npc.getName(), npc.getId(), anim, data.getDeathAnimationId());
 			npc.setAnimation(data.getDeathAnimationId());
+			deathHolds.put(npc.getIndex(), client.getGameCycle() + durationOf(anim));
 		}
 		else if (data.isDefendAnimation(anim))
 		{
@@ -795,12 +934,67 @@ public class RetroNpcSwapperPlugin extends Plugin
 		}
 		else if (data.isMiscAnimation(anim))
 		{
+			if (modelCache.injectsClip(npc.getId(), anim, data.getIdleAnimationId()))
+			{
+				// The bundle holds retro frames under this modern id and draws them itself
+				return;
+			}
+
 			// An animation the NPC did not have in 2005 at all, so there is nothing to swap it for
 			// and it cannot be left alone either - it is keyed to the modern framemap, which does
 			// not fit the retro mesh. Standing still is what 2005 looked like.
 			log.debug("SWAPPING MODERN-ONLY ANIMATION for NPC '{}' (ID: {}): {} -> {}", npc.getName(), npc.getId(), anim, data.getMiscAnimationId());
 			npc.setAnimation(data.getMiscAnimationId());
 		}
+	}
+
+	/**
+	 * Keeps a 2005 death that ended early on its last frame until the modern death it replaced
+	 * would have ended, so the corpse does not stand back up before it despawns.
+	 */
+	private boolean holdDeath(NPC npc, RetroNpcData data)
+	{
+		Integer until = deathHolds.get(npc.getIndex());
+		if (until == null)
+		{
+			return false;
+		}
+
+		Animation death = client.loadAnimation(data.getDeathAnimationId());
+		if (death == null || death.getNumFrames() == 0 || client.getGameCycle() >= until)
+		{
+			deathHolds.remove(npc.getIndex());
+			return false;
+		}
+
+		npc.setAnimation(data.getDeathAnimationId());
+		npc.setAnimationFrame(death.getNumFrames() - 1);
+		return true;
+	}
+
+	/** Length of a sequence in client cycles, or 0 when it cannot be loaded. */
+	private int durationOf(int animationId)
+	{
+		Animation animation = client.loadAnimation(animationId);
+		if (animation == null)
+		{
+			return 0;
+		}
+		if (animation.isMayaAnim())
+		{
+			return animation.getDuration();
+		}
+
+		int[] lengths = animation.getFrameLengths();
+		int total = 0;
+		if (lengths != null)
+		{
+			for (int length : lengths)
+			{
+				total += length;
+			}
+		}
+		return total;
 	}
 
 	@Subscribe
@@ -810,6 +1004,8 @@ public class RetroNpcSwapperPlugin extends Plugin
 			|| gameStateChanged.getGameState() == GameState.HOPPING)
 		{
 			originalNpcState.clear();
+			deathHolds.clear();
+			modelCache.clearClocks();
 			targetTracker.reset();
 		}
 
@@ -901,12 +1097,13 @@ public class RetroNpcSwapperPlugin extends Plugin
 
 		modelCache.setSubstituted(npc.getId());
 		applyRetroSwap(npc, data);
+		swapActionAnimation(npc, data);
 	}
 
 	/** The retro row for an NPC under the goblin era the config asks for. */
 	private RetroNpcData mappingFor(int npcId, String name)
 	{
-		return RetroNpcMapping.get(npcId, name, config.goblinEra());
+		return RetroNpcMapping.get(npcId, name, config.goblinEra(), config.frostDragons());
 	}
 
 	/**
@@ -986,6 +1183,7 @@ public class RetroNpcSwapperPlugin extends Plugin
 	 */
 	private void resetNpc(NPC npc)
 	{
+		deathHolds.remove(npc.getIndex());
 		OriginalNpcState state = originalNpcState.remove(npc.getIndex());
 		if (state == null)
 		{
@@ -1082,7 +1280,9 @@ public class RetroNpcSwapperPlugin extends Plugin
 		// startup, config change, world change, a landed bundle, and attach
 		modelCache.setUseInjectionPipeline(config.useInjectionPipeline());
 		modelCache.setGoblinEra(config.goblinEra());
+		modelCache.setFrostDragonLook(config.frostDragons());
 		modelCache.setIncreaseChickenSize(config.increaseChickenSize());
+		smoothing.setEnabled(config.smoothRetroAnimations());
 
 		// Ahead of the login check: the icon is drawn on the login-free paths too, and the same
 		// triggers - config, safety, attach - decide these swaps as decide the NPCs
@@ -1173,6 +1373,18 @@ public class RetroNpcSwapperPlugin extends Plugin
 			wanted.add(RetroScenery.DAIRY_COW);
 			wanted.add(RetroScenery.FAIRY_DAIRY_COW);
 		}
+		if (config.swapStoneCircle())
+		{
+			wanted.add(RetroScenery.STONE_CIRCLE_HENGE);
+			wanted.add(RetroScenery.STONE_CIRCLE_CORNER_HENGE);
+			wanted.add(RetroScenery.STONE_CIRCLE_DOLMEN);
+			wanted.add(RetroScenery.STONE_CIRCLE_UPPER);
+		}
+		// Disables the modern KQ legs from appearing when Kalphites are enabled
+		if (isCategoryEnabled(RetroNpcCategory.KALPHITES, config))
+		{
+			wanted.add(RetroScenery.KALPHITE_QUEEN_LEGS);
+		}
 		return wanted;
 	}
 
@@ -1197,12 +1409,13 @@ public class RetroNpcSwapperPlugin extends Plugin
 		}
 
 		originalNpcState.clear();
+		deathHolds.clear();
 	}
 
 	/**
 	 * Takes over the client's draw callbacks slot by wrapping whichever supported renderer holds it:
-	 * the GPU plugin, or 117 HD's zone renderer - directly, or beneath the decorators of Custom NPC
-	 * Models and Custom Servants.
+	 * the GPU plugin, GPU (experimental), Region Locker GPU, or 117 HD's zone renderer - directly, or
+	 * beneath the decorators of Custom NPC Models and Custom Servants.
 	 *
 	 * <p>Declines for anything else - no renderer at all, an unknown one, a decorator it cannot see
 	 * through, or 117 HD's legacy renderer. Which of the plugins stacks on top does not matter: this
@@ -1290,7 +1503,8 @@ public class RetroNpcSwapperPlugin extends Plugin
 	 * name alone - there is no compile or runtime dependency on it, and with it absent nothing here
 	 * matches. The zone renderer package is allowlisted rather than the legacy one denylisted, so a
 	 * renderer 117 HD adds or renames later is declined instead of wrapped blind. Region Locker's
-	 * GPU renderer is matched by its exact class name for the same reason.
+	 * GPU renderer and the Hub's GPU (experimental) are matched by exact class name for the same
+	 * reason.
 	 */
 	static boolean isSupportedHost(DrawCallbacks current, Plugin gpu)
 	{
@@ -1300,7 +1514,8 @@ public class RetroNpcSwapperPlugin extends Plugin
 			return false;
 		}
 		String name = renderer.getClass().getName();
-		return renderer == gpu || isHdZoneRenderer(name) || isRegionLockerRenderer(name);
+		return renderer == gpu || isHdZoneRenderer(name) || isRegionLockerRenderer(name)
+			|| isGpuExperimentalRenderer(name);
 	}
 
 	static boolean isHdZoneRenderer(String className)
@@ -1313,6 +1528,11 @@ public class RetroNpcSwapperPlugin extends Plugin
 		return REGION_LOCKER_RENDERER_CLASS.equals(className);
 	}
 
+	static boolean isGpuExperimentalRenderer(String className)
+	{
+		return GPU_EXPERIMENTAL_CLASS.equals(className);
+	}
+
 	private static boolean isHdPlugin(Plugin plugin)
 	{
 		return plugin != null && HD_PLUGIN_CLASS.equals(plugin.getClass().getName());
@@ -1321,6 +1541,11 @@ public class RetroNpcSwapperPlugin extends Plugin
 	private static boolean isRegionLockerGpuPlugin(Plugin plugin)
 	{
 		return plugin != null && REGION_LOCKER_GPU_PLUGIN_CLASS.equals(plugin.getClass().getName());
+	}
+
+	private static boolean isGpuExperimentalPlugin(Plugin plugin)
+	{
+		return plugin != null && isGpuExperimentalRenderer(plugin.getClass().getName());
 	}
 
 	private static boolean isCustomPlugin(Plugin plugin)

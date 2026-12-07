@@ -27,13 +27,19 @@ package com.retronpcswapper;
 import com.google.inject.Guice;
 import com.retronpcswapper.chathead.RetroHead;
 import com.retronpcswapper.inject.RetroAssetBundle;
+import com.retronpcswapper.inject.RetroLighter;
+import com.retronpcswapper.inject.RetroClip;
 import com.retronpcswapper.inject.RetroMesh;
 import java.util.Collections;
+import java.util.HashMap;
+import java.util.Map;
 import net.runelite.api.Client;
 import net.runelite.api.Model;
 import net.runelite.api.ModelData;
 import org.junit.Before;
 import org.junit.Test;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNotSame;
 import static org.junit.Assert.assertSame;
@@ -111,6 +117,50 @@ public class RetroModelCacheTest
 		assertNotSame(head, cache.headFor(NPC_ID, data));
 	}
 
+	/** Only an NPC actually built from the bundle draws a clip the bundle holds. */
+	@Test
+	public void testOnlyAnInjectedNpcDrawsABundledClip()
+	{
+		int clipId = 5559;
+		int stanceId = 1928;
+		int foreignId = 2303;
+		RetroNpcData mummy = RetroNpcData.builder()
+			.category(RetroNpcCategory.MUMMIES)
+			.retroModelIds(new int[]{MODEL_ID})
+			.build();
+		RetroMesh body = new RetroMesh(MODEL_ID, 0,
+			new float[]{-64f, 64f, 0f}, new float[]{64f, 64f, -64f}, new float[]{0f, 0f, 0f},
+			new int[]{0}, new int[]{1}, new int[]{2},
+			new short[]{(short) 0x3A05}, null, null, null, null,
+			null, null, null, null,
+			null);
+		Map<Integer, RetroClip> clips = new HashMap<>();
+		clips.put(clipId, emptyClip(clipId, 469));
+		clips.put(stanceId, emptyClip(stanceId, 469));
+		clips.put(foreignId, emptyClip(foreignId, 282));
+		cache.setBundle(new RetroAssetBundle(Collections.singletonMap(MODEL_ID, body),
+			Collections.emptyMap(), clips));
+
+		// Cache-backed with the converted assets off, whatever the bundle holds
+		assertTrue(cache.ensureBuilt(NPC_ID, mummy));
+		assertFalse(cache.injectsClip(NPC_ID, clipId, stanceId));
+
+		cache.setUseInjectionPipeline(true);
+		assertTrue(cache.ensureBuilt(NPC_ID, mummy));
+		assertTrue(cache.injectsClip(NPC_ID, clipId, stanceId));
+		assertFalse(cache.injectsClip(NPC_ID, clipId + 1, stanceId));
+		assertFalse(cache.injectsClip(NPC_ID + 1, clipId, stanceId));
+
+		// Another NPC's clip, keyed where this one's modern-only animation happens to sit
+		assertFalse(cache.injectsClip(NPC_ID, foreignId, stanceId));
+		assertFalse(cache.injectsClip(NPC_ID, clipId, stanceId + 1));
+	}
+
+	private static RetroClip emptyClip(int id, int rigId)
+	{
+		return new RetroClip(id, rigId, new int[1][0], new int[1][0], new int[1][0], new int[1][0]);
+	}
+
 	@Test
 	public void testSettingTheSameGoblinEraKeepsChatheads()
 	{
@@ -119,5 +169,17 @@ public class RetroModelCacheTest
 
 		cache.setGoblinEra(GoblinEra.RETRO_2005);
 		assertSame(head, cache.headFor(NPC_ID, data));
+	}
+
+	@Test
+	public void testHiddenColorsMatchBeforeRecolouring()
+	{
+		int[] colors3 = {10, 20, 30, 40};
+		RetroModelCache.hideColors(new short[]{127, 66, 127, 86}, new short[]{127}, colors3);
+		assertArrayEquals(new int[]{RetroLighter.HIDDEN, 20, RetroLighter.HIDDEN, 40}, colors3);
+
+		int[] untouched = {10, 20};
+		RetroModelCache.hideColors(new short[]{127, 66}, new short[0], untouched);
+		assertArrayEquals(new int[]{10, 20}, untouched);
 	}
 }

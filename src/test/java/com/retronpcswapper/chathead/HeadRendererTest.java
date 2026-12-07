@@ -38,6 +38,22 @@ public class HeadRendererTest
 		assertEquals("turned away, nothing is drawn", 0, image.getRGB(50, 50) >>> 24);
 	}
 
+	/** The pupils of the werewolf guard sit a unit behind its irises and are painted over them by priority. */
+	@Test
+	public void testCloseFacesAreLayeredByPriority()
+	{
+		int near = render(TestHeads.layered(1, 0, 0), 100, 100).getRGB(50, 50);
+		int far = render(TestHeads.layered(1, 2, 1), 100, 100).getRGB(50, 50);
+		assertTrue("the two faces are told apart by color", near != far);
+
+		assertEquals("the lower priority in front is painted over", far,
+			render(TestHeads.layered(1, 2, 1), 100, 100).getRGB(50, 50));
+		assertEquals("the higher priority in front stays", near,
+			render(TestHeads.layered(1, 1, 2), 100, 100).getRGB(50, 50));
+		assertEquals("past the reach, depth decides", near,
+			render(TestHeads.layered(10, 2, 1), 100, 100).getRGB(50, 50));
+	}
+
 	/** A widget resized by the chatbox or client scaling is drawn at its new size every frame. */
 	@Test
 	public void testRendersAtTheSizeAsked()

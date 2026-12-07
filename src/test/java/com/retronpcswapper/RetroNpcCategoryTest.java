@@ -211,6 +211,101 @@ public class RetroNpcCategoryTest
 		assertFalse(blackDemon.isDeathAnimation(AnimationID.DEMON_DEATH));
 	}
 
+	/** Feb-2005 def 1472: the greater demon mesh, resized and recolored. */
+	@Test
+	public void testJungleDemon()
+	{
+		for (int id : new int[]{NpcID.MM_DEMON, NpcID.NZONE_MM_DEMON_HARD, NpcID.NZONE_MM_DEMON_NORMAL})
+		{
+			RetroNpcData demon = RetroNpcMapping.get(id, "Jungle Demon");
+			assertSame("Jungle Demon ID " + id, RetroNpcMapping.JUNGLE_DEMON, demon);
+			assertSame(RetroNpcMapping.JUNGLE_DEMON, RetroNpcMapping.get(id, null));
+		}
+
+		RetroNpcData demon = RetroNpcMapping.JUNGLE_DEMON;
+		assertEquals(RetroNpcCategory.GREATER_DEMONS, demon.getCategory());
+		assertArrayEquals(new int[]{2942}, demon.getRetroModelIds());
+		assertArrayEquals(new int[]{2942}, demon.getInjectedModelIds());
+		assertEquals(150, demon.getScaleXZ());
+		assertEquals(140, demon.getScaleY());
+		assertArrayEquals(new short[]{918, 115, 898, 929, 900, 0}, demon.getOriginalColors());
+		assertArrayEquals(new short[]{14746, 9034, 9034, 14622, 9034, 555}, demon.getReplacementColors());
+		assertFalse(demon.hasChathead());
+		assertDemonAnimations(demon);
+
+		// Not reachable by name
+		assertNull(RetroNpcMapping.get(99995, "Jungle Demon"));
+		assertGreaterDemonUnchanged();
+	}
+
+	/** Nov-2005 def 2919: its own mesh 9990 on the demon clips. */
+	@Test
+	public void testAgrithNaar()
+	{
+		for (int id : new int[]{NpcID.AGRITH_NAAR, NpcID.NZONE_AGRITH_NAAR_HARD, NpcID.NZONE_AGRITH_NAAR_NORMAL})
+		{
+			RetroNpcData agrith = RetroNpcMapping.get(id, "Agrith Naar");
+			assertSame("Agrith Naar ID " + id, RetroNpcMapping.AGRITH_NAAR, agrith);
+			assertSame(RetroNpcMapping.AGRITH_NAAR, RetroNpcMapping.get(id, null));
+		}
+
+		RetroNpcData agrith = RetroNpcMapping.AGRITH_NAAR;
+		assertEquals(RetroNpcCategory.GREATER_DEMONS, agrith.getCategory());
+		assertArrayEquals(new int[]{9990}, agrith.getRetroModelIds());
+		assertArrayEquals(new int[]{9990}, agrith.getInjectedModelIds());
+		assertEquals(0, agrith.getAssetKeyBase());
+		assertEquals(190, agrith.getScaleXZ());
+		assertEquals(190, agrith.getScaleY());
+		assertFalse(agrith.hasRecolors());
+		assertFalse(agrith.hasChathead());
+		assertDemonAnimations(agrith);
+
+		// Live stands and walks on the update rig; the 2005 idle and walk replace them outright
+		assertNotEquals(AnimationID.DEMON_UPDATE_READY, agrith.getIdleAnimationId());
+		assertNotEquals(AnimationID.DEMON_UPDATE_WALK, agrith.getWalkAnimationId());
+
+		assertNull(RetroNpcMapping.get(99995, "Agrith Naar"));
+		assertGreaterDemonUnchanged();
+	}
+
+	private static void assertDemonAnimations(RetroNpcData demon)
+	{
+		assertEquals(AnimationID.DEMON_READY, demon.getIdleAnimationId());
+		assertEquals(AnimationID.DEMON_WALK, demon.getWalkAnimationId());
+		assertEquals(AnimationID.DEMON_ATTACK, demon.getAttackAnimationId());
+		assertEquals(AnimationID.DEMON_BLOCK, demon.getDefendAnimationId());
+		assertEquals(AnimationID.DEMON_DEATH, demon.getDeathAnimationId());
+		for (int anim : RetroNpcMapping.DEMON_MODERN_ATTACKS)
+		{
+			assertTrue("attack " + anim, demon.isAttackAnimation(anim));
+		}
+		for (int anim : RetroNpcMapping.DEMON_MODERN_DEFENDS)
+		{
+			assertTrue("defend " + anim, demon.isDefendAnimation(anim));
+		}
+		for (int anim : RetroNpcMapping.DEMON_MODERN_DEATHS)
+		{
+			assertTrue("death " + anim, demon.isDeathAnimation(anim));
+		}
+		assertFalse(demon.isAttackAnimation(AnimationID.DEMON_ATTACK));
+		assertFalse(demon.isDefendAnimation(AnimationID.DEMON_BLOCK));
+		assertFalse(demon.isDeathAnimation(AnimationID.DEMON_DEATH));
+	}
+
+	/** The plain greater demon keeps its name row's 110 scale and no recolours. */
+	private static void assertGreaterDemonUnchanged()
+	{
+		RetroNpcData greater = RetroNpcMapping.get(NpcID.GREATER_DEMON, "Greater demon");
+		assertNotNull(greater);
+		assertNotSame(RetroNpcMapping.JUNGLE_DEMON, greater);
+		assertNotSame(RetroNpcMapping.AGRITH_NAAR, greater);
+		assertEquals(RetroNpcCategory.GREATER_DEMONS, greater.getCategory());
+		assertArrayEquals(new int[]{2942}, greater.getRetroModelIds());
+		assertEquals(110, greater.getScaleXZ());
+		assertEquals(110, greater.getScaleY());
+		assertFalse(greater.hasRecolors());
+	}
+
 	@Test
 	public void testDragonsCategory()
 	{
@@ -346,6 +441,111 @@ public class RetroNpcCategoryTest
 
 		// The rune dragon's electrovortex is a separate, unnamed NPC on a different mesh
 		assertNull(RetroNpcMapping.get(NpcID.RUNE_DRAGON_ELECTOVORTEX, null));
+	}
+
+	/**
+	 * Brutal dragons postdate the 2005 cache, so each wears the chromatic mesh of its colour, told
+	 * apart from the plain dragon by saturation - or, for black, by a saturated accent.
+	 */
+	@Test
+	public void testBrutalDragonsCategory()
+	{
+		String[] colors = {"green", "blue", "red", "black"};
+		int[][] ids = {
+			{NpcID.BRUT_GREEN_DRAGON, NpcID.DS2_BRUT_GREEN_DRAGON},
+			{NpcID.KOUREND_BLUE_DRAGON, NpcID.BRUTAL_BLUE_DRAGON_TAPOYAUIK},
+			{NpcID.KOUREND_RED_DRAGON, NpcID.DS2_BRUT_RED_DRAGON},
+			{NpcID.KOUREND_BLACK_DRAGON, NpcID.DS2_BRUT_BLACK_DRAGON_CUTSCENE, NpcID.DS2_BRUT_BLACK_DRAGON},
+		};
+
+		Set<List<Short>> palettes = new HashSet<>();
+		for (int i = 0; i < colors.length; i++)
+		{
+			String name = "Brutal " + colors[i] + " dragon";
+			RetroNpcData brutal = RetroNpcMapping.get(ids[i][0], name);
+			assertNotNull(name + " mapping must exist", brutal);
+			assertEquals(RetroNpcCategory.ADULT_DRAGONS, brutal.getCategory());
+			assertArrayEquals(name + " wears the chromatic mesh",
+				new int[]{2853, 2854}, brutal.getInjectedModelIds());
+			assertEquals(128, brutal.getScaleXZ());
+			assertEquals(128, brutal.getScaleY());
+
+			for (int id : ids[i])
+			{
+				assertSame(name + " variant " + id, brutal, RetroNpcMapping.get(id, name));
+			}
+
+			assertEquals(AnimationID.DRAGON_READY, brutal.getIdleAnimationId());
+			assertEquals(AnimationID.DRAGON_WALK, brutal.getWalkAnimationId());
+			assertEquals(AnimationID.DRAGON_ATTACK, brutal.getAttackAnimationId());
+			assertEquals(AnimationID.DRAGON_FIREBREATH_ALL_ATTACK,
+				brutal.getAttackAnimationFor(AnimationID.BRUT_DRAGON_CASTING));
+			assertEquals(AnimationID.DRAGON_ATTACK,
+				brutal.getAttackAnimationFor(AnimationID.DRAGON_RANGED_ATTACKS));
+			for (int retroNative : new int[]{80, 81, 82, 83, 84, 91})
+			{
+				assertFalse("sequence " + retroNative + " is already the retro one",
+					brutal.isAttackAnimation(retroNative));
+			}
+			assertEquals(AnimationID.DRAGON_BLOCK, brutal.getDefendAnimationId());
+			assertEquals(-1, brutal.getDeathAnimationId());
+
+			String plainName = Character.toUpperCase(colors[i].charAt(0)) + colors[i].substring(1) + " dragon";
+			RetroNpcData plain = RetroNpcMapping.get(-1, plainName);
+			assertNotNull(plainName + " mapping must exist", plain);
+			assertArrayEquals(new short[]{61}, plain.getOriginalColors());
+			short plainBody = plain.getReplacementColors()[0];
+
+			assertEquals(61, brutal.getOriginalColors()[0]);
+			short body = brutal.getReplacementColors()[0];
+			if (colors[i].equals("black"))
+			{
+				// Black has no hue to saturate, so the body is shared and the accent carries it
+				assertEquals(plainBody, body);
+				assertArrayEquals(new short[]{61, 41, 127}, brutal.getOriginalColors());
+				assertTrue("the wing accent must be saturated", saturation(brutal.getReplacementColors()[1]) > 0);
+				assertTrue("the trim accent must be saturated", saturation(brutal.getReplacementColors()[2]) > 0);
+			}
+			else
+			{
+				assertEquals(name + " keeps its counterpart's hue", hue(plainBody), hue(body));
+				assertEquals(name + " keeps its counterpart's lightness", lightness(plainBody), lightness(body));
+				assertTrue(name + " must be more saturated than " + plainName,
+					saturation(body) > saturation(plainBody));
+			}
+
+			assertTrue(name + " must not share a palette", palettes.add(palette(brutal)));
+			assertTrue(plainName + " must not share a palette", palettes.add(palette(plain)));
+		}
+
+		// Named BRUT_ in gameval, but a mithril dragon
+		assertSame(RetroNpcMapping.MITHRIL_DRAGON,
+			RetroNpcMapping.get(NpcID.BRUT_MITHRIL_DRAGON, "Mithril dragon"));
+	}
+
+	private static List<Short> palette(RetroNpcData data)
+	{
+		List<Short> palette = new ArrayList<>();
+		for (short color : data.getReplacementColors())
+		{
+			palette.add(color);
+		}
+		return palette;
+	}
+
+	private static int hue(short hsl)
+	{
+		return (hsl >> 10) & 63;
+	}
+
+	private static int saturation(short hsl)
+	{
+		return (hsl >> 7) & 7;
+	}
+
+	private static int lightness(short hsl)
+	{
+		return hsl & 127;
 	}
 
 	/**
@@ -918,7 +1118,8 @@ public class RetroNpcCategoryTest
 				NpcID.NZONE_SUROK_KING_HARD, NpcID.NZONE_SUROK_KING_NORMAL}},
 			{RetroNpcMapping.MUGGER, new int[]{NpcID.MUGGER, NpcID.ZEAH_MUGGER}},
 			{RetroNpcMapping.JAIL_MUGGER, new int[]{NpcID.JAIL_MUGGER}},
-			{RetroNpcMapping.TRAMP, new int[]{NpcID.TRAMP, NpcID.TRAMPPG}}};
+			{RetroNpcMapping.TRAMP, new int[]{NpcID.TRAMP, NpcID.TRAMPPG}},
+			{RetroNpcMapping.ZAFF, new int[]{NpcID.ZAFF, NpcID.SUROK_ZAFF}}};
 		for (Object[] row : registered)
 		{
 			RetroNpcData data = (RetroNpcData) row[0];
@@ -947,6 +1148,11 @@ public class RetroNpcCategoryTest
 		assertNull(RetroNpcMapping.get(0, "Mugger"));
 		assertNull(RetroNpcMapping.get(0, "Tramp"));
 		assertNull(RetroNpcMapping.get(0, "Aris"));
+		assertNull(RetroNpcMapping.get(0, "Zaff"));
+
+		// Zaff's cast on Surok
+		assertEquals(AnimationID.HUMAN_CASTSTRIKE,
+			RetroNpcMapping.ZAFF.getAttackAnimationFor(AnimationID.SUROK_ZAFF_SPELL_CASTING));
 
 		for (int id : new int[]{
 			NpcID.HUNDRED_ARIS, NpcID.HUNDRED_ARIS2, NpcID.VMQ1_KING_ROALD_CUTSCENE, NpcID.JAIL_MUGGER_NOOP,
@@ -967,6 +1173,63 @@ public class RetroNpcCategoryTest
 
 		assertEquals(AnimationID.HUMAN_UNARMEDPUNCH, RetroNpcMapping.MUGGER.getAttackAnimationId());
 		assertEquals(AnimationID.HUMAN_UNARMEDBLOCK, RetroNpcMapping.JAIL_MUGGER.getDefendAnimationId());
+	}
+
+	@Test
+	public void testDarkWizardsCategory()
+	{
+		Object[][] registered = {
+			{RetroNpcMapping.DARK_WIZARD_BEARDED, new int[]{NpcID.BEARDED_DARK_WIZARD,
+				NpcID.INVRIGAR_THE_NECROMANCER, NpcID.MELZAR_THE_MAD, NpcID.FAI_DARK_WIZARD_OLD_1,
+				NpcID.FAI_DARK_WIZARD_OLD_2, NpcID.QIP_DS_YOUNG_DARK_WIZARD3, NpcID.QIP_DS_YOUNG_DARK_WIZARD4}},
+			{RetroNpcMapping.DARK_WIZARD_YOUNG, new int[]{NpcID.YOUNG_DARK_WIZARD,
+				NpcID.FAI_DARK_WIZARD_YOUNG_1, NpcID.FAI_DARK_WIZARD_YOUNG_2, NpcID.QIP_DS_YOUNG_DARK_WIZARD1,
+				NpcID.QIP_DS_YOUNG_DARK_WIZARD2}}};
+		for (Object[] row : registered)
+		{
+			RetroNpcData data = (RetroNpcData) row[0];
+			assertEquals(RetroNpcCategory.DARK_WIZARDS, data.getCategory());
+			assertEquals(0, data.getAssetKeyBase());
+			// Neither 2005 definition could be talked to
+			assertFalse(data.hasChathead());
+			for (int id : (int[]) row[1])
+			{
+				assertSame("npc " + id, data, RetroNpcMapping.get(id, null));
+			}
+		}
+
+		assertTrue(RetroNpcMapping.requiresInjectedGeometry(RetroNpcCategory.DARK_WIZARDS));
+
+		// By registered id only: the Kourend wizards share the name
+		assertNull(RetroNpcMapping.get(0, "Dark wizard"));
+		for (int id : new int[]{NpcID.ZEAH_DOCK_DARK_WIZARD, NpcID.ARCEUUS_DARKWIZARD_READING,
+			NpcID.ARCEUUS_DARKWIZARD_READING_NOTALK, NpcID.QIP_DS_DARK_WIZARD_DENATH, NpcID.NECROMANCER,
+			NpcID.DORGESH_DARK_WIZARD, NpcID.SANCTUARY_DARK_WIZARD})
+		{
+			assertNull("npc " + id + " must not be swapped", RetroNpcMapping.get(id, "Dark wizard"));
+		}
+
+		// The two differ by one part: beard 251 or chin 246
+		int[] young = RetroNpcMapping.DARK_WIZARD_BEARDED.getInjectedModelIds();
+		young[2] = 246;
+		assertArrayEquals(young, RetroNpcMapping.DARK_WIZARD_YOUNG.getInjectedModelIds());
+
+		// Live casts on the walk-merge copies, each to its own 2005 spell
+		RetroNpcData wizard = RetroNpcMapping.DARK_WIZARD_BEARDED;
+		assertEquals(AnimationID.HUMAN_READY, wizard.getIdleAnimationId());
+		assertEquals(AnimationID.HUMAN_WALK_F, wizard.getWalkAnimationId());
+		assertEquals(AnimationID.HUMAN_CASTSTRIKE, wizard.getAttackAnimationId());
+		assertEquals(AnimationID.HUMAN_CASTSTRIKE,
+			wizard.getAttackAnimationFor(AnimationID.HUMAN_CASTSTRIKE_WALKMERGE));
+		assertEquals(AnimationID.HUMAN_CASTCONFUSE,
+			wizard.getAttackAnimationFor(AnimationID.HUMAN_CASTCONFUSE_WALKMERGE));
+		assertEquals(AnimationID.HUMAN_CASTWEAKEN,
+			wizard.getAttackAnimationFor(AnimationID.HUMAN_CASTWEAKEN_WALKMERGE));
+		assertEquals(AnimationID.HUMAN_CASTCURSE,
+			wizard.getAttackAnimationFor(AnimationID.HUMAN_CASTCURSE_WALKMERGE));
+		assertTrue(wizard.isRetroAttackAnimation(AnimationID.HUMAN_CASTWEAKEN));
+		assertEquals(AnimationID.HUMAN_UNARMED_DEF, wizard.getDefendAnimationId());
+		assertEquals(AnimationID.HUMAN_DEATH, wizard.getDeathAnimationId());
 	}
 
 	@Test
@@ -1150,13 +1413,195 @@ public class RetroNpcCategoryTest
 		assertNull(RetroNpcMapping.get(0, "Sheep"));
 		assertNull(RetroNpcMapping.get(0, "Golden sheep"));
 
-		// Rams already wear their 2006 model; lambs and the monkey's sheep have no 2005 counterpart
-		for (int id : new int[]{1261, 1262, 1263, 1264, 1265, 1176, 1177, 10594})
+		// Lambs and the monkey's sheep have no 2005 counterpart
+		for (int id : new int[]{1176, 1177, 10594})
 		{
 			assertNull("npc " + id + " must not be swapped", RetroNpcMapping.get(id, null));
 		}
-		assertNull(RetroNpcMapping.get(1261, "Ram"));
 		assertNull(RetroNpcMapping.get(10594, "Sheep"));
+	}
+
+	/** The Sep-2006 rams, on meshes and clips the live cache still holds. */
+	@Test
+	public void testRams()
+	{
+		// archetype, parts, live ids
+		Object[][] rows = {
+			{RetroNpcMapping.RAM_SHEARED, new int[]{14322}, new int[]{NpcID.RAMSHEERED}},
+			{RetroNpcMapping.RAM_WOOLLY, new int[]{14322, 3784}, new int[]{NpcID.RAMUNSHEERED,
+				NpcID.RAMUNSHEERED2, NpcID.RAMUNSHEERED3, NpcID.RAMUNSHEEREDSHAGGY}}};
+
+		int[] modern = {AnimationID.SHEEP_UPDATE_ATTACK, AnimationID.SHEEP_UPDATE_DEFEND,
+			AnimationID.SHEEP_UPDATE_DEATH, AnimationID.GOAT_UPDATE_ATTACK, AnimationID.GOAT_UPDATE_DEFEND,
+			AnimationID.GOAT_UPDATE_DEATH, AnimationID.SHEEP_UPDATE_SHAGGY_DEFEND};
+
+		int registered = 0;
+		for (Object[] row : rows)
+		{
+			RetroNpcData data = (RetroNpcData) row[0];
+			assertEquals(RetroNpcCategory.RAMS, data.getCategory());
+			assertArrayEquals((int[]) row[1], data.getRetroModelIds());
+			assertFalse(data.hasRecolors());
+			assertEquals(128, data.getScaleXZ());
+			assertEquals(128, data.getScaleY());
+			assertFalse(data.hasChathead());
+
+			assertEquals(AnimationID.SHEEP_READY, data.getIdleAnimationId());
+			assertEquals(AnimationID.SHEEP_WALK, data.getWalkAnimationId());
+			assertEquals(AnimationID.RAM_HEAD_ATTACK, data.getAttackAnimationId());
+			assertEquals(AnimationID.RAM_HEAD_DEFEND, data.getDefendAnimationId());
+			assertEquals(AnimationID.SHEEP_DEATH, data.getDeathAnimationId());
+
+			for (int clip : modern)
+			{
+				int claims = (data.isAttackAnimation(clip) ? 1 : 0) + (data.isDefendAnimation(clip) ? 1 : 0)
+					+ (data.isDeathAnimation(clip) ? 1 : 0);
+				assertEquals("modern " + clip, 1, claims);
+			}
+			for (int retro : new int[]{AnimationID.SHEEP_WALK, AnimationID.SHEEP_READY, AnimationID.SHEEP_DEATH,
+				AnimationID.RAM_HEAD_ATTACK, AnimationID.RAM_HEAD_DEFEND})
+			{
+				assertFalse(data.isAttackAnimation(retro));
+				assertFalse(data.isDefendAnimation(retro));
+				assertFalse(data.isDeathAnimation(retro));
+			}
+
+			for (int id : (int[]) row[2])
+			{
+				assertSame("npc " + id, data, RetroNpcMapping.get(id, "Ram"));
+				registered++;
+			}
+		}
+		assertEquals(5, registered);
+
+		// Cache path, unlike the sheep
+		assertFalse(RetroNpcMapping.requiresInjectedGeometry(RetroNpcCategory.RAMS));
+		assertFalse(RetroNpcMapping.usesInjectedGeometry(RetroNpcCategory.RAMS));
+		assertNull(RetroNpcMapping.get(0, "Ram"));
+	}
+
+	/** One toggle, two categories: the giant bat meshes survive in live, the small bat's does not. */
+	@Test
+	public void testBats()
+	{
+		short[] slots = {24, 2337, 2225};
+		// archetype, category, mesh, recolour find, recolour replace, live ids, live name
+		Object[][] rows = {
+			{RetroNpcMapping.BAT, RetroNpcCategory.SMALL_BATS, 3782, null, null,
+				new int[]{2827, 10888, 14042}, "Bat"},
+			{RetroNpcMapping.BAT, RetroNpcCategory.SMALL_BATS, 3782, null, null, new int[]{7063}, "Cob"},
+			{RetroNpcMapping.GIANT_BAT, RetroNpcCategory.BATS, 2941, null, null,
+				new int[]{4504, 4562, 2834, 5791, 6824}, "Giant bat"},
+			{RetroNpcMapping.DEATH_WING, RetroNpcCategory.BATS, 2940,
+				new short[]{931, 935, 0, 914}, new short[]{0, 0, 20, 20}, new int[]{509}, "Death wing"},
+			{RetroNpcMapping.ALBINO_BAT, RetroNpcCategory.BATS, 2941,
+				new short[]{2225, 24, 2337, 127}, new short[]{103, 78, 2262, 935}, new int[]{1039}, "Albino bat"},
+			{RetroNpcMapping.CRYSTALLINE_BAT, RetroNpcCategory.BATS, 2941,
+				slots, new short[]{31271, 31393, 29526}, new int[]{9028}, "Crystalline Bat"},
+			{RetroNpcMapping.CORRUPTED_BAT, RetroNpcCategory.BATS, 2941,
+				slots, new short[]{576, 697, 960}, new int[]{9042}, "Corrupted Bat"}};
+
+		int[] modern = {AnimationID.BAT_REWORK_ATTACK, AnimationID.BAT_REWORK_DEFEND, AnimationID.BAT_REWORK_DEATH,
+			AnimationID.BAT_REWORK_DEATH_SMALL, AnimationID.FIREBAT_ATTACK, AnimationID.FIREBAT_DEFEND,
+			AnimationID.FIREBAT_DEATH};
+
+		int registered = 0;
+		for (Object[] row : rows)
+		{
+			RetroNpcData data = (RetroNpcData) row[0];
+			assertEquals(row[1], data.getCategory());
+			assertArrayEquals(new int[]{(int) row[2]}, data.getRetroModelIds());
+			assertEquals(row[3] != null, data.hasRecolors());
+			if (row[3] != null)
+			{
+				assertArrayEquals((short[]) row[3], data.getOriginalColors());
+				assertArrayEquals((short[]) row[4], data.getReplacementColors());
+			}
+			assertEquals(128, data.getScaleXZ());
+			assertEquals(128, data.getScaleY());
+			assertFalse(data.hasChathead());
+
+			assertEquals(AnimationID.BAT_READY, data.getIdleAnimationId());
+			assertEquals(AnimationID.BAT_WALK, data.getWalkAnimationId());
+			assertEquals(AnimationID.BAT_ATTACK, data.getAttackAnimationId());
+			assertEquals(AnimationID.BAT_PARRY, data.getDefendAnimationId());
+			assertEquals(AnimationID.BAT_DEATH, data.getDeathAnimationId());
+
+			for (int clip : modern)
+			{
+				int claims = (data.isAttackAnimation(clip) ? 1 : 0) + (data.isDefendAnimation(clip) ? 1 : 0)
+					+ (data.isDeathAnimation(clip) ? 1 : 0) + (data.isMiscAnimation(clip) ? 1 : 0);
+				assertEquals("modern " + clip, 1, claims);
+			}
+			// The retro clips are left to play: the raids bats still use them
+			for (int retro = AnimationID.BAT_WALK; retro <= AnimationID.BAT_DEATH; retro++)
+			{
+				assertFalse(data.isAttackAnimation(retro));
+				assertFalse(data.isDefendAnimation(retro));
+				assertFalse(data.isDeathAnimation(retro));
+				assertFalse(data.isMiscAnimation(retro));
+			}
+
+			for (int id : (int[]) row[5])
+			{
+				assertSame("npc " + id, data, RetroNpcMapping.get(id, (String) row[6]));
+				registered++;
+			}
+		}
+		assertEquals(13, registered);
+
+		assertEquals(2827, NpcID.SMALL_BAT);
+		assertEquals(7063, NpcID.COB_THE_BAT);
+		assertEquals(4504, NpcID.OLAF2_GIANT_BAT);
+		assertEquals(9028, NpcID.CRYSTAL_BAT);
+		assertEquals(9042, NpcID.CRYSTAL_BAT_HM);
+
+		// The giant bat meshes take the cache path; the small bat prefers the bundle's 2005 copy
+		assertFalse(RetroNpcMapping.requiresInjectedGeometry(RetroNpcCategory.BATS));
+		assertFalse(RetroNpcMapping.usesInjectedGeometry(RetroNpcCategory.BATS));
+		assertFalse(RetroNpcMapping.requiresInjectedGeometry(RetroNpcCategory.SMALL_BATS));
+		assertTrue(RetroNpcMapping.usesInjectedGeometry(RetroNpcCategory.SMALL_BATS));
+
+		// By registered id only
+		for (String name : new String[]{"Bat", "Giant bat", "Death wing", "Albino bat", "Cob"})
+		{
+			assertNull(name, RetroNpcMapping.get(0, name));
+		}
+
+		// Batt Mellamy, the raids bats (already on 3782), the Sepulchre, fruit and dire bats
+		for (int id : new int[]{7061, 7587, 7588, 7589, 7590, 7591, 7592, 7593, 9641, 9642, 15428, 15757})
+		{
+			assertNull("npc " + id + " must not be swapped", RetroNpcMapping.get(id, null));
+		}
+	}
+
+	/** Def 48: the chicken mesh in its own colours, by id only. */
+	@Test
+	public void testOomlieBird()
+	{
+		RetroNpcData data = RetroNpcMapping.OOMLIE_BIRD;
+		assertEquals(RetroNpcCategory.OOMLIE_BIRDS, data.getCategory());
+		assertArrayEquals(new int[]{2849}, data.getRetroModelIds());
+		assertEquals(287, data.getScaleXZ());
+		assertEquals(287, data.getScaleY());
+		assertArrayEquals(new short[]{127, 926, 61, 8394}, data.getOriginalColors());
+		assertArrayEquals(new short[]{2332, 947, 926, 926}, data.getReplacementColors());
+		assertFalse(data.hasChathead());
+
+		assertEquals(AnimationID.CHICKEN_WALK, data.getWalkAnimationId());
+		assertEquals(AnimationID.CHICKEN_READY, data.getIdleAnimationId());
+		assertEquals(AnimationID.CHICKEN_ATTACK, data.getAttackAnimationId());
+		assertEquals(AnimationID.CHICKEN_BLOCK, data.getDefendAnimationId());
+		assertEquals(AnimationID.CHICKEN_DEATH, data.getDeathAnimationId());
+
+		assertTrue(data.isAttackAnimation(AnimationID.LORE_CHICKEN_ATTACK));
+		assertTrue(data.isDefendAnimation(AnimationID.LORE_CHICKEN_DEFEND));
+		assertTrue(data.isDeathAnimation(AnimationID.LORE_CHICKEN_DEATH));
+
+		assertSame(data, RetroNpcMapping.get(NpcID.OOMLIE_BIRD, "Oomlie bird"));
+		assertNull(RetroNpcMapping.get(0, "Oomlie bird"));
+
+		assertFalse(RetroNpcMapping.requiresInjectedGeometry(RetroNpcCategory.OOMLIE_BIRDS));
 	}
 
 	@Test
@@ -1233,6 +1678,906 @@ public class RetroNpcCategoryTest
 		assertNull(RetroNpcMapping.get(NpcID.OSB8_UNICORN, "Monkey on unicorn"));
 		assertNull(RetroNpcMapping.get(NpcID.CRYSTAL_UNICORN, "Crystalline Unicorn"));
 		assertNull(RetroNpcMapping.get(NpcID.UNICORN_UPASS, null));
+	}
+
+	@Test
+	public void testCaveBugs()
+	{
+		// archetype, scale, live id
+		Object[][] rows = {
+			{RetroNpcMapping.CAVE_BUG, 128, NpcID.SWAMP_CAVE_BUG},
+			{RetroNpcMapping.GIANT_CAVE_BUG, 250, NpcID.MOLANISK_GIANT_CAVE_BUG}};
+
+		// Every live sequence on framemap 1393, the modern cave bug rig, and the giant's explosion
+		int[] modern = {6077, 6078, 6079, 6080, 6081, 6082, AnimationID.MONALISK_GIANT_CAVE_BUG_EXPLODE};
+
+		for (Object[] row : rows)
+		{
+			RetroNpcData data = (RetroNpcData) row[0];
+			assertEquals(RetroNpcCategory.CAVE_BUGS, data.getCategory());
+			assertArrayEquals(new int[]{5780}, data.getRetroModelIds());
+			assertArrayEquals(new short[]{1585, 431, 551, 8088}, data.getOriginalColors());
+			assertArrayEquals(new short[]{1699, 4766, 545, 7062}, data.getReplacementColors());
+			assertEquals((int) row[1], data.getScaleXZ());
+			assertEquals((int) row[1], data.getScaleY());
+			assertFalse(data.hasChathead());
+
+			// The modern ids, which the bundle fills with Nov-2005 frames
+			assertEquals(AnimationID.MONALISK_CAVE_BUG_READY, data.getIdleAnimationId());
+			assertEquals(AnimationID.MONALISK_CAVE_BUG_WALK, data.getWalkAnimationId());
+			assertEquals(AnimationID.MONALISK_CAVE_BUG_ATTACK, data.getAttackAnimationId());
+			assertEquals(AnimationID.MONALISK_CAVE_BUG_DEFEND, data.getDefendAnimationId());
+			assertEquals(AnimationID.MONALISK_MINI_CAVE_BUG_DEATH, data.getDeathAnimationId());
+
+			for (int clip : modern)
+			{
+				int claims = (data.isAttackAnimation(clip) ? 1 : 0) + (data.isDefendAnimation(clip) ? 1 : 0)
+					+ (data.isDeathAnimation(clip) ? 1 : 0) + (data.isMiscAnimation(clip) ? 1 : 0);
+				boolean stance = clip == AnimationID.MONALISK_CAVE_BUG_READY
+					|| clip == AnimationID.MONALISK_CAVE_BUG_WALK;
+				assertEquals("modern " + clip, stance ? 0 : 1, claims);
+			}
+
+			assertSame(data, RetroNpcMapping.get((int) row[2], "Cave bug"));
+		}
+
+		// The giant's two ways of dying both play the one 2005 death
+		assertTrue(RetroNpcMapping.GIANT_CAVE_BUG.isDeathAnimation(AnimationID.MONALISK_GIANT_CAVE_BUG_DEATH));
+		assertTrue(RetroNpcMapping.GIANT_CAVE_BUG.isDeathAnimation(AnimationID.MONALISK_GIANT_CAVE_BUG_EXPLODE));
+
+		assertTrue(RetroNpcMapping.requiresInjectedGeometry(RetroNpcCategory.CAVE_BUGS));
+
+		// By registered id only, and the larva is still its 2005 self
+		assertNull(RetroNpcMapping.get(0, "Cave bug"));
+		assertNull(RetroNpcMapping.get(NpcID.CAVE_LITTLEBUG, "Cave bug larva"));
+	}
+
+	@Test
+	public void testDarkBeasts()
+	{
+		// archetype, replacement colours, scale, live ids, live name
+		Object[][] rows = {
+			{RetroNpcMapping.DARK_BEAST, new short[]{7062, 5392, 5392, 939}, 165,
+				new int[]{NpcID.MOURNING_DARK_BEAST, NpcID.KOUREND_DARK_BEAST}, "Dark beast"},
+			{RetroNpcMapping.CRYSTALLINE_DARK_BEAST, new short[]{31393, 32200, 29526, 29526}, 185,
+				new int[]{NpcID.CRYSTAL_DARK_BEAST}, "Crystalline Dark Beast"},
+			{RetroNpcMapping.CORRUPTED_DARK_BEAST, new short[]{274, 712, 945, 945}, 185,
+				new int[]{NpcID.CRYSTAL_DARK_BEAST_HM}, "Corrupted Dark Beast"},
+			{RetroNpcMapping.NIGHT_BEAST, new short[]{-22386, -32463, 31661, 31661}, 240,
+				new int[]{NpcID.SUPERIOR_DARK_BEAST, NpcID.DEADMAN_BREACH_SUPERIOR_DARK_BEAST,
+					NpcID.LEAGUE_SUPERIOR_DARK_BEAST}, "Night beast"}};
+
+		// Every live sequence on framemap 1503, the modern dark beast rig
+		int[] modern = {2729, 2730, 2731, 2732, 2733};
+
+		int registered = 0;
+		for (Object[] row : rows)
+		{
+			RetroNpcData data = (RetroNpcData) row[0];
+			assertEquals(RetroNpcCategory.DARK_BEASTS, data.getCategory());
+			assertArrayEquals(new int[]{2934}, data.getRetroModelIds());
+			// Each variant repaints the bare mesh, not the 2005 beast
+			assertArrayEquals(new short[]{7070, 10363, 127, 912}, data.getOriginalColors());
+			assertArrayEquals((short[]) row[1], data.getReplacementColors());
+			assertEquals((int) row[2], data.getScaleXZ());
+			assertEquals((int) row[2], data.getScaleY());
+			assertFalse(data.hasChathead());
+
+			// The Temple guardian's ids, where the bundle keys the 2005 beast's own cuts
+			assertEquals(AnimationID.DM_READY, data.getIdleAnimationId());
+			assertEquals(AnimationID.DM_WALK, data.getWalkAnimationId());
+			assertEquals(AnimationID.DM_ATTACK, data.getAttackAnimationId());
+			assertEquals(AnimationID.DM_BLOCK, data.getDefendAnimationId());
+			assertEquals(AnimationID.DM_DEATH, data.getDeathAnimationId());
+
+			for (int clip : modern)
+			{
+				int claims = (data.isAttackAnimation(clip) ? 1 : 0) + (data.isDefendAnimation(clip) ? 1 : 0)
+					+ (data.isDeathAnimation(clip) ? 1 : 0) + (data.isMiscAnimation(clip) ? 1 : 0);
+				boolean stance = clip == AnimationID.DARK_BEAST_UPDATE_READY
+					|| clip == AnimationID.DARK_BEAST_UPDATE_WALK;
+				assertEquals("modern " + clip, stance ? 0 : 1, claims);
+			}
+
+			for (int id : (int[]) row[3])
+			{
+				assertSame("npc " + id, data, RetroNpcMapping.get(id, (String) row[4]));
+				registered++;
+			}
+		}
+		assertEquals(7, registered);
+
+		// Mesh 2934 stands 145 tall; live models 26395, 38577 and 32933 stand 188, 210 and 272
+		assertEquals(188, 145 * RetroNpcMapping.DARK_BEAST.getScaleY() / 128, 2);
+		assertEquals(210, 145 * RetroNpcMapping.CRYSTALLINE_DARK_BEAST.getScaleY() / 128, 2);
+		assertEquals(272, 145 * RetroNpcMapping.NIGHT_BEAST.getScaleY() / 128, 2);
+
+		// Live moved the roles between ids: 2731 was the 2005 walk and is the modern attack
+		RetroNpcData beast = RetroNpcMapping.DARK_BEAST;
+		assertEquals(AnimationID.DM_ATTACK, beast.getAttackAnimationFor(AnimationID.DARK_BEAST_UPDATE_ATTACK));
+		assertTrue(beast.isDefendAnimation(AnimationID.DARK_BEAST_UPDATE_DEFEND));
+		assertTrue(beast.isDeathAnimation(AnimationID.DARK_BEAST_UPDATE_DEATH));
+		assertEquals(16, AnimationID.DM_WALK);
+		assertEquals(20, AnimationID.DM_DEATH);
+
+		// Bundle when the pipeline is on, cache otherwise
+		assertFalse(RetroNpcMapping.requiresInjectedGeometry(RetroNpcCategory.DARK_BEASTS));
+		assertTrue(RetroNpcMapping.usesInjectedGeometry(RetroNpcCategory.DARK_BEASTS));
+
+		// By registered id only; the revenant and its Deadman copy keep their modern look
+		assertNull(RetroNpcMapping.get(0, "Dark beast"));
+		assertNull(RetroNpcMapping.get(0, "Night beast"));
+		assertNull(RetroNpcMapping.get(NpcID.WILD_CAVE_DARKBEAST, "Revenant dark beast"));
+		assertNull(RetroNpcMapping.get(NpcID.WILD_CAVE_DARKBEAST_DEADMAN, "Revenant dark beast"));
+	}
+
+	@Test
+	public void testChompyBirds()
+	{
+		// archetype, kit, scale, live id, live name
+		Object[][] rows = {
+			{RetroNpcMapping.CHOMPY_BIRD, 3445, 180, NpcID.CHOMPYBIRD, "Chompy bird"},
+			{RetroNpcMapping.CHOMPY_BIRD_DEAD, 3445, 180, NpcID.CHOMPYBIRD_DEAD, "Chompy bird"},
+			{RetroNpcMapping.CHOMPY_CHICK_POH, 3445, 117, NpcID.POH_CHOMPYBIRD_PET, "Chompy chick"},
+			{RetroNpcMapping.CHOMPY_CHICK_PET, 3445, 134, NpcID.CHOMPY_BIRD_PET, "Chompy chick"},
+			{RetroNpcMapping.JUBBLY_BIRD, 13435, 128, NpcID._100_JUBBLY_BIRD, "Jubbly bird"},
+			{RetroNpcMapping.JUBBLY_BIRD_DEAD, 13435, 128, NpcID._100_JUBBLY_BIRD_DEAD, "Jubbly bird"},
+			{RetroNpcMapping.JUBBLY_JIVE_BIRD, 13435, 64, NpcID.SAILING_BT_JUBBLY_JIVE_BIRD, "Jubbly bird"}};
+
+		int registered = 0;
+		for (Object[] row : rows)
+		{
+			RetroNpcData data = (RetroNpcData) row[0];
+			boolean chompy = (int) row[1] == 3445;
+			boolean dead = data == RetroNpcMapping.CHOMPY_BIRD_DEAD || data == RetroNpcMapping.JUBBLY_BIRD_DEAD;
+			assertEquals(RetroNpcCategory.CHOMPY_BIRDS, data.getCategory());
+			assertArrayEquals(new int[]{(int) row[1]}, data.getRetroModelIds());
+			assertFalse(data.hasRecolors());
+			assertEquals((int) row[2], data.getScaleXZ());
+			assertEquals((int) row[2], data.getScaleY());
+
+			// The retro clips themselves are left to play
+			int[] retroClips = chompy ? new int[]{1005, 1006, 1007, 1008, 1009, 1010, 1011, 1012, 1013, 1014, 1015}
+				: new int[]{3463, 3464, 3465, 3466, 3467, 3468, 1011};
+			for (int retro : retroClips)
+			{
+				assertFalse(data.isAttackAnimation(retro));
+				assertFalse(data.isDefendAnimation(retro));
+				assertFalse(data.isDeathAnimation(retro));
+				assertFalse(data.isMiscAnimation(retro));
+			}
+
+			// The fly clips and the dead stance are bundled clips, not intercepted
+			int[] bundled = chompy
+				? new int[]{AnimationID.CHOMPY_UPDATE_FLY_DOWN, AnimationID.CHOMPY_UPDATE_FLY_UP,
+					AnimationID.CHOMPY_UPDATE_PERMADEATH}
+				: new int[]{AnimationID.JUBBLY_UPDATE_FLY_DOWN, AnimationID.JUBBLY_UPDATE_FLY_UP,
+					AnimationID.JUBBLY_UPDATE_PERMADEATH};
+			for (int anim : bundled)
+			{
+				assertFalse(data.isAttackAnimation(anim));
+				assertFalse(data.isDefendAnimation(anim));
+				assertFalse(data.isDeathAnimation(anim));
+				assertFalse(data.isMiscAnimation(anim));
+			}
+
+			if (chompy)
+			{
+				assertEquals(dead ? AnimationID.CHOMPY_UPDATE_PERMADEATH : AnimationID.CHOMPY_UPDATE_READY_AND_EXTRA,
+					data.getIdleAnimationId());
+				assertEquals(dead ? AnimationID.CHOMPY_UPDATE_PERMADEATH : AnimationID.CHOMPY_UPDATE_WALK,
+					data.getWalkAnimationId());
+				assertEquals(AnimationID.CHOMPY_UPDATE_ATTACK,
+					data.getAttackAnimationFor(AnimationID.CHOMPY_UPDATE_ATTACK));
+				assertEquals(AnimationID.CHOMPY_UPDATE_DEFEND, data.getDefendAnimationId());
+				assertTrue(data.isDefendAnimation(AnimationID.CHOMPY_UPDATE_DEFEND));
+				assertEquals(AnimationID.CHOMPY_UPDATE_DEATH, data.getDeathAnimationId());
+				assertTrue(data.isDeathAnimation(AnimationID.CHOMPY_UPDATE_DEATH));
+
+				// As testScorpions: the targets are in the intercept sets themselves, and
+				// onAnimationChanged's early return (anim == target) makes each id map to itself
+				assertTrue(data.isAttackAnimation(AnimationID.CHOMPY_UPDATE_ATTACK));
+			}
+			else
+			{
+				assertEquals(dead ? AnimationID.JUBBLY_UPDATE_PERMADEATH : AnimationID._100_JUBBLY_READY,
+					data.getIdleAnimationId());
+				assertEquals(dead ? AnimationID.JUBBLY_UPDATE_PERMADEATH : AnimationID._100_JUBBLY_WALK,
+					data.getWalkAnimationId());
+				assertEquals(AnimationID.CHOMPY_ATTACK, data.getAttackAnimationFor(AnimationID.JUBBLY_UPDATE_ATTACK));
+				assertEquals(AnimationID._100_JUBBLY_DEFEND, data.getDefendAnimationId());
+				assertTrue(data.isDefendAnimation(AnimationID.JUBBLY_UPDATE_DEFEND));
+				assertEquals(AnimationID._100_JUBBLY_DEATH, data.getDeathAnimationId());
+				assertTrue(data.isDeathAnimation(AnimationID.JUBBLY_UPDATE_DEATH));
+				assertTrue(data.isAttackAnimation(AnimationID.JUBBLY_UPDATE_ATTACK));
+				assertFalse(data.isAttackAnimation(AnimationID.CHOMPY_ATTACK));
+			}
+
+			assertSame("npc " + row[3], data, RetroNpcMapping.get((int) row[3], (String) row[4]));
+			registered++;
+		}
+		assertEquals(7, registered);
+
+		// The 2005 mesh is only in the bundle
+		assertTrue(RetroNpcMapping.requiresInjectedGeometry(RetroNpcCategory.CHOMPY_BIRDS));
+
+		// By registered id only
+		assertNull(RetroNpcMapping.get(0, "Chompy bird"));
+		assertNull(RetroNpcMapping.get(0, "Chompy chick"));
+		assertNull(RetroNpcMapping.get(0, "Jubbly bird"));
+	}
+
+	@Test
+	public void testMiscBirds()
+	{
+		RetroNpcCategory birds = RetroNpcCategory.MISC_BIRDS;
+		short[] duckFind = {17694, 66, 86};
+
+		// archetype, category, mesh, find, replace, scale, idle, walk, live ids, live name
+		Object[][] rows = {
+			{RetroNpcMapping.ENTRANA_FIREBIRD, birds, 2861, new short[0], new short[0], 128,
+				AnimationID.FIREBIRD_READY, AnimationID.FIREBIRD_WALK, new int[]{NpcID.FIRE_BIRD}, "Entrana firebird"},
+			{RetroNpcMapping.DESERT_PHOENIX, birds, 6205, new short[]{926, 941, 953}, new short[]{4750, 6057, 7112},
+				128, AnimationID.FIREBIRD_READY, AnimationID.FIREBIRD_WALK, new int[]{NpcID.GOLEM_PHOENIX},
+				"Desert Phoenix"},
+			{RetroNpcMapping.SEAGULL, birds, 9462, new short[0], new short[0], 128,
+				AnimationID.CHICKEN_READY, AnimationID.CHICKEN_WALK,
+				new int[]{NpcID.SARIM_SEAGULL_PIER, NpcID.AKD_SEAGULL_NOOP}, "Seagull"},
+			{RetroNpcMapping.SEAGULL_BIG, birds, 9462, new short[0], new short[0], 170,
+				AnimationID.CHICKEN_READY, AnimationID.CHICKEN_WALK, new int[]{NpcID.SARIM_SEAGULL_PIER_BIG,
+				NpcID.SARIM_SEAGULL_PIER_BIG_OUTDOORS, NpcID.IG_SEAGULL}, "Seagull"},
+			{RetroNpcMapping.CROW, birds, 5443, new short[0], new short[0], 128,
+				AnimationID.CROW_READY, AnimationID.CROW_WALK, new int[]{NpcID.CROW, NpcID.CROW4,
+				NpcID.CROW_LUMB_PATROL, NpcID.CROW_LUMB_PATROL4, NpcID.HW24_CROW}, "Crow"},
+			{RetroNpcMapping.CROW_2, birds, 5443, new short[0], new short[0], 128,
+				AnimationID.CROW_READY2, AnimationID.CROW_WALK, new int[]{NpcID.CROW2, NpcID.CROW5,
+				NpcID.CROW_LUMB_PATROL2, NpcID.CROW_LUMB_PATROL5}, "Crow"},
+			{RetroNpcMapping.CROW_3, birds, 5443, new short[0], new short[0], 128,
+				AnimationID.CROW_READY3, AnimationID.CROW_WALK, new int[]{NpcID.CROW3, NpcID.CROW6,
+				NpcID.CROW_LUMB_PATROL3, NpcID.CROW_LUMB_PATROL6}, "Crow"},
+			{RetroNpcMapping.JUNGLE_BIRD_GREEN, birds, 4836, new short[]{7070, 9123}, new short[]{18107, 6845}, 64,
+				AnimationID.BIRD_WALK, AnimationID.BIRD_WALK, new int[]{NpcID.MM_JUNGLE_BIRD_GREEN}, "Bird"},
+			{RetroNpcMapping.JUNGLE_BIRD_BLUE, birds, 4836, new short[]{7070, 9123}, new short[]{-25770, 9166}, 64,
+				AnimationID.BIRD_WALK, AnimationID.BIRD_WALK,
+				new int[]{NpcID.MM_JUNGLE_BIRD_BLUE, NpcID.SW_BIRD_BLUE}, "Bird"},
+			{RetroNpcMapping.GULL, birds, 2850, new short[0], new short[0], 128,
+				AnimationID.BIRD_READY, AnimationID.BIRD_WALK,
+				new int[]{NpcID.SEABIRD1, NpcID.GULL2, NpcID.NAUGHTYSEABIRD}, "Gull"},
+			{RetroNpcMapping.GULL_DARK, birds, 2850, new short[]{7070, 11200}, new short[]{82, -30175}, 128,
+				AnimationID.BIRD_READY, AnimationID.BIRD_WALK, new int[]{NpcID.GULL1, NpcID.TRAWLER_GULL}, "Gull"},
+			{RetroNpcMapping.GULL_BROWN, birds, 2850, new short[]{7070, 9123, 11200},
+				new short[]{10361, 14433, 7101}, 128, AnimationID.BIRD_READY, AnimationID.BIRD_WALK,
+				new int[]{NpcID.FEVER_SEAGULL, NpcID.SEAGULL}, "Gull"},
+			{RetroNpcMapping.CRIMSON_SWIFT, birds, 2850, new short[]{7070, 9123}, new short[]{929, 960}, 128,
+				AnimationID.BIRD_READY, AnimationID.BIRD_WALK, new int[]{NpcID.HUNTING_BIRD_JUNGLE}, "Crimson swift"},
+			{RetroNpcMapping.GOLDEN_WARBLER, birds, 2850, new short[]{7070, 9123}, new short[]{5056, 127}, 128,
+				AnimationID.BIRD_READY, AnimationID.BIRD_WALK, new int[]{NpcID.HUNTING_BIRD_DESERT}, "Golden warbler"},
+			{RetroNpcMapping.COPPER_LONGTAIL, birds, 2850, new short[0], new short[0], 128,
+				AnimationID.BIRD_READY, AnimationID.BIRD_WALK, new int[]{NpcID.HUNTING_BIRD_WOODLAND},
+				"Copper longtail"},
+			{RetroNpcMapping.DUCK, RetroNpcCategory.MISC_BIRD_DUCKS, 2847, new short[0], new short[0], 128,
+				AnimationID.DUCK_REWORK_WALK, AnimationID.DUCK_REWORK_WALK,
+				new int[]{NpcID.DUCK, NpcID.KW_DUCK_GUY, NpcID.DUCK_NOOP}, "Duck"},
+			{RetroNpcMapping.DUCK_FEMALE, RetroNpcCategory.MISC_BIRD_DUCKS, 2847, duckFind,
+				new short[]{5667, 5660, 5910}, 128, AnimationID.DUCK_REWORK_WALK, AnimationID.DUCK_REWORK_WALK,
+				new int[]{NpcID.DUCK_FEMALE, NpcID.DUCK_FEMALE_NOOP}, "Duck"},
+			{RetroNpcMapping.DUCK_ON_LAND, RetroNpcCategory.MISC_BIRD_DUCKS, 2847, duckFind,
+				new short[]{5667, 5660, 5910}, 128, AnimationID.DUCK_REWORK_WALK, AnimationID.DUCK_REWORK_WALK,
+				new int[]{NpcID.DUCK_UPDATE_ON_LAND_DUCK}, "Duck"},
+			{RetroNpcMapping.DUCKLING, RetroNpcCategory.MISC_BIRD_DUCKS, 2847, duckFind,
+				new short[]{5838, 5838, 5910}, 64, AnimationID.DUCK_REWORK_WALK, AnimationID.DUCK_REWORK_WALK,
+				new int[]{NpcID.DUCKLING, NpcID.DUCK_UPDATE_DUCKLINGS}, "Duckling"}};
+
+		int registered = 0;
+		for (Object[] row : rows)
+		{
+			RetroNpcData data = (RetroNpcData) row[0];
+			assertEquals(row[1], data.getCategory());
+			assertArrayEquals(new int[]{(int) row[2]}, data.getRetroModelIds());
+			assertArrayEquals((short[]) row[3], data.getOriginalColors());
+			assertArrayEquals((short[]) row[4], data.getReplacementColors());
+			assertEquals((int) row[5], data.getScaleXZ());
+			assertEquals((int) row[5], data.getScaleY());
+			assertEquals((int) row[6], data.getIdleAnimationId());
+			assertEquals((int) row[7], data.getWalkAnimationId());
+
+			for (int id : (int[]) row[8])
+			{
+				assertSame("npc " + id, data, RetroNpcMapping.get(id, (String) row[9]));
+				registered++;
+			}
+		}
+		assertEquals(41, registered);
+
+		// Only the land duck drops the water ripples
+		assertArrayEquals(new short[]{127}, RetroNpcMapping.DUCK_ON_LAND.getHiddenColors());
+		assertArrayEquals(new short[0], RetroNpcMapping.DUCK_FEMALE.getHiddenColors());
+		assertArrayEquals(new short[0], RetroNpcMapping.DUCK.getHiddenColors());
+		assertArrayEquals(new short[0], RetroNpcMapping.DUCKLING.getHiddenColors());
+
+		RetroNpcData firebird = RetroNpcMapping.ENTRANA_FIREBIRD;
+		assertEquals(AnimationID.FIREBIRD_ATTACK, firebird.getAttackAnimationFor(AnimationID.FIREBIRD_UPDATE_ATTACK));
+		assertTrue(firebird.isDefendAnimation(AnimationID.FIREBIRD_UPDATE_DEFEND));
+		assertEquals(AnimationID.FIREBIRD_BLOCK, firebird.getDefendAnimationId());
+		assertTrue(firebird.isDeathAnimation(AnimationID.FIREBIRD_UPDATE_DEATH));
+		assertEquals(AnimationID.FIREBIRD_DEATH, firebird.getDeathAnimationId());
+
+		RetroNpcData seagull = RetroNpcMapping.SEAGULL;
+		assertEquals(AnimationID.CHICKEN_ATTACK, seagull.getAttackAnimationFor(AnimationID.SEAGULL_ATTACK));
+		assertTrue(seagull.isDefendAnimation(AnimationID.SEAGULL_DEFEND));
+		assertEquals(AnimationID.CHICKEN_BLOCK, seagull.getDefendAnimationId());
+		assertTrue(seagull.isDeathAnimation(AnimationID.SEAGULL_DEATH));
+		assertEquals(AnimationID.CHICKEN_DEATH, seagull.getDeathAnimationId());
+		assertTrue(seagull.isMiscAnimation(AnimationID.SEAGULL_READY_AND_FLY_TEST));
+
+		RetroNpcData gull = RetroNpcMapping.GULL;
+		assertEquals(AnimationID.BIRD_ATTACK, gull.getAttackAnimationFor(AnimationID.BIRD_FLYING_UPDATE_ATTACK));
+		assertEquals(AnimationID.BIRD_ATTACK, gull.getAttackAnimationFor(AnimationID.BIRD_FLYING_UPDATE_ATTACK_MERGE));
+		assertTrue(gull.isDefendAnimation(AnimationID.BIRD_FLYING_UPDATE_DEFEND));
+		assertEquals(AnimationID.BIRD_BLOCK, gull.getDefendAnimationId());
+		for (int death : new int[]{AnimationID.BIRD_FLYING_UPDATE_DEATH, AnimationID.BIRD_FLYING_UPDATE_DEATH_LARGE_BIRD,
+			AnimationID.BIRD_FLYING_UPDATE_DEATH_MEDIUM_BIRD})
+		{
+			assertTrue(gull.isDeathAnimation(death));
+		}
+		assertEquals(AnimationID.BIRD_DEATH, gull.getDeathAnimationId());
+
+		// Snare landings fall back to the idle
+		RetroNpcData swift = RetroNpcMapping.CRIMSON_SWIFT;
+		for (int trap : new int[]{AnimationID.BIRD_LANDONTRAP, AnimationID.BIRD_LEAVETRAP,
+			AnimationID.BIRD_LANDS_ON_TRAP, AnimationID.BIRD_LANDS_ON_TRAP_AND_FLIES_OFF})
+		{
+			assertTrue(swift.isMiscAnimation(trap));
+		}
+		assertEquals(AnimationID.BIRD_READY, swift.getMiscAnimationId());
+		assertEquals(AnimationID.BIRD_WALK, RetroNpcMapping.JUNGLE_BIRD_GREEN.getMiscAnimationId());
+		assertEquals(AnimationID.CROW_READY2, RetroNpcMapping.CROW_2.getMiscAnimationId());
+
+		// The duck plays bundle clips keyed under the modern ids it intercepts
+		RetroNpcData duck = RetroNpcMapping.DUCK;
+		assertEquals(AnimationID.SEAGULL_ATTACK, duck.getAttackAnimationFor(AnimationID.SEAGULL_ATTACK));
+		assertEquals(AnimationID.SEAGULL_DEFEND, duck.getDefendAnimationId());
+		assertEquals(AnimationID.DUCK_REWORK_DEATH, duck.getDeathAnimationId());
+		assertTrue(duck.isDeathAnimation(AnimationID.SEAGULL_DEATH));
+		assertEquals(AnimationID.DUCK_REWORK_WALK, duck.getMiscAnimationId());
+		assertTrue(duck.isMiscAnimation(AnimationID.DUCK_REWORK_READY));
+		assertTrue(duck.isMiscAnimation(AnimationID.DUCK_REWORK_UNDERWATER_READY_AND_EXTRA));
+		assertFalse(duck.isMiscAnimation(AnimationID.DUCK_REWORK_WALK));
+
+		assertFalse(RetroNpcMapping.requiresInjectedGeometry(birds));
+		assertFalse(RetroNpcMapping.usesInjectedGeometry(birds));
+		assertTrue(RetroNpcMapping.requiresInjectedGeometry(RetroNpcCategory.MISC_BIRD_DUCKS));
+
+		// By registered id only
+		for (String name : new String[]{"Duck", "Duckling", "Ducklings", "Gull", "Seagull", "Crow", "Bird",
+			"Phoenix", "Desert Phoenix", "Entrana firebird", "Crimson swift"})
+		{
+			assertNull(name, RetroNpcMapping.get(0, name));
+		}
+
+		// Unlisted families keep their modern look
+		assertNull(RetroNpcMapping.get(NpcID.POH_PHOENIX_PET_GREEN, "Phoenix"));
+		assertNull(RetroNpcMapping.get(NpcID.POH_PHOENIX_PET, "Phoenix"));
+		assertNull(RetroNpcMapping.get(NpcID.GRYPHONBOSS_PET, "Gull"));
+		assertNull(RetroNpcMapping.get(NpcID.CURRENT_DUCK_ON_LAND, "Duck"));
+		assertNull(RetroNpcMapping.get(NpcID.SAILING_CHARTING_CURRENT_DUCK_MOVING, "Current duck"));
+		assertNull(RetroNpcMapping.get(NpcID.CASTLE_DRAKAN_CROW, "Webbed-winged Crow"));
+		assertNull(RetroNpcMapping.get(NpcID.SAILING_FRIGATEBIRD, "Frigatebird"));
+	}
+
+	/** Canifis: each live id on the shirt chosen for it, the wolf from the cache and the human from the bundle. */
+	@Test
+	public void testWerewolves()
+	{
+		// werewolf, its ids, human form, its ids
+		Object[][] rows = {
+			{RetroNpcMapping.WOLFMAN_RED, new int[]{2593, 2596, 2597, 2600},
+				RetroNpcMapping.CANIFIS_MAN_RED, new int[]{2613, 2616, 2617, 2620}},
+			{RetroNpcMapping.WOLFMAN_BLUE, new int[]{2594, 2599},
+				RetroNpcMapping.CANIFIS_MAN_BLUE, new int[]{2614, 2619}},
+			{RetroNpcMapping.WOLFMAN_GREEN, new int[]{2595, 2598},
+				RetroNpcMapping.CANIFIS_MAN_GREEN, new int[]{2615, 2618}},
+			{RetroNpcMapping.WOLFWOMAN_PURPLE, new int[]{2603, 2604, 2612},
+				RetroNpcMapping.CANIFIS_WOMAN_PURPLE, new int[]{2623, 2624, 2632}},
+			{RetroNpcMapping.WOLFWOMAN_YELLOW, new int[]{2602, 2605, 2608, 2609},
+				RetroNpcMapping.CANIFIS_WOMAN_YELLOW, new int[]{2622, 2625, 2628, 2629}},
+			{RetroNpcMapping.WOLFWOMAN_RED, new int[]{2601, 2606, 2607, 2610, 2611},
+				RetroNpcMapping.CANIFIS_WOMAN_RED, new int[]{2621, 2626, 2627, 2630, 2631}},
+			{RetroNpcMapping.WOLFMAN_GREEN_GODWARS, new int[]{NpcID.GODWARS_ANCIENT_WEREWOLF1}, null, new int[]{}},
+			{RetroNpcMapping.WOLFMAN_BLUE_GODWARS, new int[]{NpcID.GODWARS_ANCIENT_WEREWOLF2}, null, new int[]{}},
+			{RetroNpcMapping.WEREWOLF_GUARD, new int[]{NpcID.WAA_WEREWOLF_GUARD}, null, new int[]{}}};
+
+		// Every live sequence named for the modern werewolf, bar its chathead
+		int[] modern = {6536, 6537, 6538, 6539, 6540, 6541, 6542, 6543, 6544, 6545, 6546, 6547, 6548, 6549, 6554};
+
+		int wolves = 0;
+		int citizens = 0;
+		for (Object[] row : rows)
+		{
+			RetroNpcData wolf = (RetroNpcData) row[0];
+			assertEquals(RetroNpcCategory.WEREWOLVES, wolf.getCategory());
+			assertArrayEquals(new int[]{3557}, wolf.getRetroModelIds());
+			assertEquals(AnimationID.WEREWOLF_READY, wolf.getIdleAnimationId());
+			assertEquals(AnimationID.WEREWOLF_WALK, wolf.getWalkAnimationId());
+			assertEquals(AnimationID.WEREWOLF_ATTACK, wolf.getAttackAnimationFor(AnimationID.WEREWOLF_UPDATE_ATTACK));
+			assertEquals(AnimationID.WEREWOLF_BLOCK, wolf.getDefendAnimationId());
+			assertEquals(AnimationID.WEREWOLF_DEATH, wolf.getDeathAnimationId());
+			assertEquals(AnimationID.WEREWOLF_READY, wolf.getMiscAnimationId());
+			for (int clip : modern)
+			{
+				int claims = (wolf.isAttackAnimation(clip) ? 1 : 0) + (wolf.isDefendAnimation(clip) ? 1 : 0)
+					+ (wolf.isDeathAnimation(clip) ? 1 : 0) + (wolf.isMiscAnimation(clip) ? 1 : 0);
+				assertEquals("modern " + clip, 1, claims);
+			}
+			for (int retro = AnimationID.WEREWOLF_WALK; retro <= AnimationID.WEREWOLF_READY; retro++)
+			{
+				assertFalse(wolf.isAttackAnimation(retro));
+				assertFalse(wolf.isDefendAnimation(retro));
+				assertFalse(wolf.isDeathAnimation(retro));
+				assertFalse(wolf.isMiscAnimation(retro));
+			}
+			for (int id : (int[]) row[1])
+			{
+				assertSame("npc " + id, wolf, RetroNpcMapping.get(id, "Werewolf"));
+				wolves++;
+			}
+
+			RetroNpcData human = (RetroNpcData) row[2];
+			for (int id : (int[]) row[3])
+			{
+				assertSame("npc " + id, human, RetroNpcMapping.get(id, "Boris"));
+				citizens++;
+			}
+			if (human == null)
+			{
+				continue;
+			}
+			assertEquals(RetroNpcCategory.CANIFIS_CITIZENS, human.getCategory());
+			assertEquals(0, human.getAssetKeyBase());
+			assertTrue(human.hasChathead());
+			assertFalse(wolf.hasChathead());
+			assertEquals(AnimationID.HUMAN_READY, human.getIdleAnimationId());
+			assertEquals(AnimationID.HUMAN_WALK_F, human.getWalkAnimationId());
+			assertEquals(AnimationID.HUMAN_UNARMEDPUNCH, human.getAttackAnimationId());
+			assertEquals(AnimationID.HUMAN_UNARMEDBLOCK, human.getDefendAnimationId());
+			assertEquals(AnimationID.HUMAN_DEATH, human.getDeathAnimationId());
+			assertEquals(AnimationID.HUMAN_TRANSFORM, human.getMiscAnimationId());
+			assertTrue(human.isMiscAnimation(AnimationID.WEREWOLF_UPDATE_TRANSFORM_WEREWOLF));
+
+			// A werewolf keeps its human form's shirt, and its fur is that human's hair
+			short shirt = replacement(human, (short) 8741);
+			assertEquals(shirt, replacement(wolf, (short) 8741));
+			assertEquals(replacement(human, (short) 6798), replacement(wolf, (short) 4634));
+		}
+		assertEquals(23, wolves);
+		assertEquals(20, citizens);
+
+		// The gameval names pair a werewolf with the citizen twenty ids above it
+		assertEquals(NpcID.CANAFIS_MAN1, NpcID.CANAFIS_WEREWOLF_MAN1 + 20);
+		assertEquals(NpcID.CANAFIS_WOMAN12, NpcID.CANAFIS_WEREWOLF_WOMAN12 + 20);
+
+		assertEquals(150, RetroNpcMapping.WOLFMAN_GREEN_GODWARS.getScaleXZ());
+		assertEquals(150, RetroNpcMapping.WOLFMAN_BLUE_GODWARS.getScaleY());
+		assertEquals(128, RetroNpcMapping.WOLFMAN_GREEN.getScaleXZ());
+		assertArrayEquals(new int[]{5188}, RetroNpcMapping.WEREWOLF_GUARD.getChatheadModelIds());
+
+		// By id alone: the name is shared by the agility course's werewolves and later quests'
+		assertNull(RetroNpcMapping.get(NpcID.WEREWOLF_TRAINER_1, "Agility Trainer"));
+		assertNull(RetroNpcMapping.get(9744, "Werewolf"));
+		assertNull(RetroNpcMapping.get(-1, "Werewolf"));
+
+		assertFalse(RetroNpcMapping.requiresInjectedGeometry(RetroNpcCategory.WEREWOLVES));
+		assertTrue(RetroNpcMapping.requiresInjectedGeometry(RetroNpcCategory.CANIFIS_CITIZENS));
+	}
+
+	private static short replacement(RetroNpcData data, short find)
+	{
+		short[] finds = data.getOriginalColors();
+		for (int i = 0; i < finds.length; i++)
+		{
+			if (finds[i] == find)
+			{
+				return data.getReplacementColors()[i];
+			}
+		}
+		throw new AssertionError("no pair for " + find);
+	}
+
+	@Test
+	public void testWolves()
+	{
+		short[] none = {};
+		short[] fur = {61};
+		short[] coat = {61, 90};
+		// archetype, parts, find, replace, scaleXZ, scaleY, live ids, live name
+		Object[][] rows = {
+			{RetroNpcMapping.WOLF, new int[]{2937}, none, none, 128, 128,
+				new int[]{NpcID.WOLF, NpcID.SOS_WAR_WOLF, NpcID.SOS_WAR_WOLF2}, "Wolf"},
+			{RetroNpcMapping.WOLF_WHITE, new int[]{2937}, fur, new short[]{127}, 128, 128,
+				new int[]{NpcID.PACK_WOLF_WHITER, NpcID.PACK_WOLF, NpcID.PACK_WOLF2, NpcID.PACK_WOLF3}, "Wolf"},
+			{RetroNpcMapping.WOLF_WHITE, new int[]{2937}, fur, new short[]{127}, 128, 128,
+				new int[]{NpcID.WHITEWOLF_SENTRY, NpcID.WHITEWOLF}, "White wolf"},
+			{RetroNpcMapping.WOLF_FREMENNIK, new int[]{2937}, coat, new short[]{3239, 3247}, 128, 128,
+				new int[]{NpcID.VIKING_WOLF}, "Wolf"},
+			{RetroNpcMapping.BIG_WOLF, new int[]{2937}, fur, new short[]{127}, 170, 170,
+				new int[]{NpcID.WOLFPACK_LEADER_WHITER, NpcID.WOLFPACK_LEADER}, "Big Wolf"},
+			{RetroNpcMapping.BIG_WOLF, new int[]{2937}, fur, new short[]{127}, 170, 170,
+				new int[]{NpcID.GWENITH_WHITE_WOLF}, "Dire Wolf"},
+			{RetroNpcMapping.JUNGLE_WOLF, new int[]{2937}, coat, new short[]{10145, 8751}, 128, 128,
+				new int[]{NpcID.JUNGLE_WOLF}, "Jungle Wolf"},
+			{RetroNpcMapping.DESERT_WOLF, new int[]{2937}, coat, new short[]{8633, 8633}, 128, 128,
+				new int[]{NpcID.DESERT_WOLF, NpcID.DESERT_WOLF2, NpcID.DESERT_WOLF3}, "Desert Wolf"},
+			{RetroNpcMapping.DIRE_WOLF, new int[]{2937}, coat, new short[]{16, 28}, 170, 130,
+				new int[]{NpcID.DIREWOLF}, "Dire Wolf"},
+			{RetroNpcMapping.DIRE_WOLF_MINION, new int[]{2937}, coat, new short[]{16, 28}, 150, 110,
+				new int[]{NpcID.MAG_DIREWOLF_MINION}, "Dire Wolf"},
+			{RetroNpcMapping.DIRE_WOLF_ALPHA, new int[]{2937}, coat, new short[]{16, 28}, 200, 152,
+				new int[]{NpcID.MAG_DIREWOLF}, "Dire Wolf Alpha"},
+			{RetroNpcMapping.ICE_WOLF, new int[]{2937}, coat, new short[]{90, 111}, 128, 128,
+				new int[]{NpcID.TROLLROMANCE_ICE_WOLF_1, NpcID.TROLLROMANCE_ICE_WOLF_1B}, "Ice wolf"},
+			{RetroNpcMapping.ICE_WOLF_SMALL, new int[]{2937}, coat, new short[]{90, 111}, 110, 110,
+				new int[]{NpcID.TROLLROMANCE_ICE_WOLF_2, NpcID.ICE_WOLF_2}, "Ice wolf"},
+			{RetroNpcMapping.ICE_WOLF_PALE, new int[]{2937}, coat, new short[]{90, 82}, 128, 128,
+				new int[]{NpcID.ICE_WOLF_1}, "Ice wolf"},
+			{RetroNpcMapping.ICE_WOLF_PALE_LARGE, new int[]{2937}, coat, new short[]{90, 82}, 150, 150,
+				new int[]{NpcID.ICE_WOLF_3}, "Ice wolf"},
+			{RetroNpcMapping.ICE_WOLF_LARGE, new int[]{2937}, coat, new short[]{90, 111}, 160, 160,
+				new int[]{NpcID.ICE_WOLF_4}, "Ice wolf"},
+			{RetroNpcMapping.ICE_WOLF_LONG, new int[]{2937}, coat, new short[]{90, 111}, 145, 140,
+				new int[]{NpcID.ICE_WOLF_5, NpcID.ICE_WOLF_6}, "Ice wolf"},
+			{RetroNpcMapping.DOG, new int[]{2935}, none, none, 128, 128,
+				new int[]{NpcID.DOG}, "Dog"},
+			{RetroNpcMapping.GUARD_DOG, new int[]{2936}, none, none, 128, 128,
+				new int[]{NpcID.GUARDDOG, NpcID.HOSIDIUS_GUARDDOG, NpcID.VMQ4_JANUS_GUARD_DOG_VISIBLE,
+					NpcID.VMQ4_JANUS_GUARD_DOG_CS}, "Guard dog"},
+			{RetroNpcMapping.GUARD_DOG, new int[]{2936}, none, none, 128, 128,
+				new int[]{NpcID.MURDER_MYSTERY_GUARDDOG}, "Sinclair Guard dog"},
+			// Dec-2006 def 3582
+			{RetroNpcMapping.GUARD_DOG_POH, new int[]{2936, 14106}, new short[]{45, 16, 8, 9137},
+				new short[]{5272, 5392, 3594, 5272}, 128, 128, new int[]{NpcID.POH_GUARDDOG}, "Guard dog"},
+			{RetroNpcMapping.WILD_DOG, new int[]{4983}, new short[]{5547, 6461}, new short[]{28, 28}, 128, 128,
+				new int[]{NpcID.DOG_WILD}, "Wild dog"},
+			{RetroNpcMapping.WILD_DOG_SPIKED, new int[]{4984}, new short[]{5547, 6461}, new short[]{7704, 7465},
+				128, 128, new int[]{NpcID.DOG_WILD_2}, "Wild dog"},
+			{RetroNpcMapping.SHADOW_HOUND, new int[]{4983}, new short[]{5547, 6461, 127},
+				new short[]{8070, 268, 9408}, 128, 128, new int[]{NpcID.SHADOW_DOG_WILD}, "Shadow Hound"},
+			{RetroNpcMapping.JACKAL, new int[]{6503}, none, none, 128, 128,
+				new int[]{NpcID.ICS_LITTLE_JACKAL, NpcID.ICS_LITTLE_JACKAL_ALT}, "Jackal"},
+			{RetroNpcMapping.FOX, new int[]{4397}, none, none, 100, 100,
+				new int[]{NpcID.VIKING_FOX}, "Fox"}};
+
+		// Every live sequence on framemap 1491, the modern dog rig
+		int[] modern = {6556, 6557, 6558, 6559, 6560, 6561, 6562, 6563, 6564, 6565, 6566, 6567, 6568, 6569,
+			6570, 6571, 6572, 6573, 6574, 6576, 6577, 6578, 6579, 6580, 6581, 6582, 6583, 7269, 7270, 7280,
+			7858, 8335, 10109, 10783, 10784, 10785, 10935, 11753, 11754, 11755, 11756, 12515, 12516, 14498,
+			14499};
+		assertEquals(45, modern.length);
+
+		int registered = 0;
+		for (Object[] row : rows)
+		{
+			RetroNpcData data = (RetroNpcData) row[0];
+			// The dog meshes go through the bundle, which binds their stray vertex
+			assertEquals(((int[]) row[1])[0] == 2937 ? RetroNpcCategory.WOLVES : RetroNpcCategory.DOGS,
+				data.getCategory());
+			assertArrayEquals((int[]) row[1], data.getRetroModelIds());
+			assertArrayEquals((short[]) row[2], data.getOriginalColors());
+			assertArrayEquals((short[]) row[3], data.getReplacementColors());
+			assertEquals((int) row[4], data.getScaleXZ());
+			assertEquals((int) row[5], data.getScaleY());
+			assertFalse(data.hasChathead());
+
+			assertEquals(AnimationID.DOG_READY, data.getIdleAnimationId());
+			assertEquals(AnimationID.DOG_READY, data.getMiscAnimationId());
+			assertEquals(AnimationID.DOG_WALK, data.getWalkAnimationId());
+			assertEquals(AnimationID.DOG_ATTACK, data.getAttackAnimationId());
+			assertEquals(AnimationID.DOG_BLOCK, data.getDefendAnimationId());
+			assertEquals(AnimationID.DOG_DEATH, data.getDeathAnimationId());
+
+			for (int clip : modern)
+			{
+				int claims = (data.isAttackAnimation(clip) ? 1 : 0) + (data.isDefendAnimation(clip) ? 1 : 0)
+					+ (data.isDeathAnimation(clip) ? 1 : 0) + (data.isMiscAnimation(clip) ? 1 : 0);
+				assertEquals("modern " + clip, 1, claims);
+			}
+
+			// The retro clips themselves are left to play
+			for (int retro = AnimationID.DOG_WALK; retro <= AnimationID.DOG_DEATH; retro++)
+			{
+				assertFalse(data.isAttackAnimation(retro));
+				assertFalse(data.isDefendAnimation(retro));
+				assertFalse(data.isDeathAnimation(retro));
+				assertFalse(data.isMiscAnimation(retro));
+			}
+
+			for (int id : (int[]) row[6])
+			{
+				assertSame("npc " + id, data, RetroNpcMapping.get(id, (String) row[7]));
+				registered++;
+			}
+		}
+		assertEquals(42, registered);
+
+		RetroNpcData wolf = RetroNpcMapping.WOLF;
+		assertEquals(AnimationID.DOG_ATTACK, wolf.getAttackAnimationFor(AnimationID.DOG_UPDATE_WOLF_ATTACK));
+		assertTrue(wolf.isDefendAnimation(AnimationID.DOG_UPDATE_FOX_DEFEND));
+		assertTrue(wolf.isDeathAnimation(AnimationID.DOG_UPDATE_WOLF_DEATH_QUICK));
+		assertTrue(wolf.isMiscAnimation(AnimationID.DOG_UPDATE_WOLF_WALK_SLOW));
+		assertEquals(74, AnimationID.DOG_WALK);
+		assertEquals(78, AnimationID.DOG_DEATH);
+
+		// Cache path: meshes and clips both survive
+		assertFalse(RetroNpcMapping.requiresInjectedGeometry(RetroNpcCategory.WOLVES));
+		assertFalse(RetroNpcMapping.usesInjectedGeometry(RetroNpcCategory.WOLVES));
+		// Bundle when the pipeline is on, cache otherwise
+		assertFalse(RetroNpcMapping.requiresInjectedGeometry(RetroNpcCategory.DOGS));
+		assertTrue(RetroNpcMapping.usesInjectedGeometry(RetroNpcCategory.DOGS));
+
+		// By registered id only
+		for (String name : new String[]{"Wolf", "Big Wolf", "Dire Wolf", "Ice wolf", "Dog", "Guard dog",
+			"Wild dog", "Jackal", "Fox", "Shadow Hound"})
+		{
+			assertNull(name, RetroNpcMapping.get(0, name));
+		}
+
+		// Unlisted lookalikes keep their modern look
+		assertNull(RetroNpcMapping.get(3238, "Vampyric hound"));
+		assertNull(RetroNpcMapping.get(16495, "Guard dog"));
+		assertNull(RetroNpcMapping.get(12548, "Fox"));
+
+		// Hellhounds stay on their own rows
+		assertEquals(RetroNpcCategory.HELLHOUNDS, RetroNpcMapping.get(0, "Hellhound").getCategory());
+	}
+
+	@Test
+	public void testTerrorbirds()
+	{
+		// archetype, parts, walk, attack, defend, death, live ids, live name
+		Object[][] rows = {
+			{RetroNpcMapping.TERRORBIRD, new int[]{3011}, AnimationID.TERRORBIRD_WALK,
+				AnimationID.TERRORBIRD_ATTACK, AnimationID.TERRORBIRD_BLOCK, AnimationID.TERRORBIRD_DEATH,
+				new int[]{NpcID.TERRORBIRD, NpcID.TERRORBIRD2, NpcID.TERRORBIRD3}, "Terrorbird"},
+			{RetroNpcMapping.TERRORBIRD_MOUNTED, new int[]{3012}, AnimationID.TERRORBIRD_MOUNTED_WALK,
+				AnimationID.TERRORBIRD_MOUNTED_ATTACK, AnimationID.TERRORBIRD_MOUNTED_BLOCK,
+				AnimationID.TERRORBIRD_MOUNTED_DEATH,
+				new int[]{NpcID.TERRORBIRD_MOUNTED}, "Mounted terrorbird gnome"},
+			{RetroNpcMapping.TERRORBIRD_MOUNTED_SPEAR, new int[]{3013}, AnimationID.TERRORBIRD_MOUNTED_WALK,
+				AnimationID.TERRORBIRD_MOUNTED_ATTACK_SPEAR, AnimationID.TERRORBIRD_MOUNTED_BLOCK,
+				AnimationID.TERRORBIRD_MOUNTED_DEATH,
+				new int[]{NpcID.TERRORBIRD_MOUNTEDSPEAR, NpcID.BATTLEFIELD_TERRORBIRD_MOUNTEDSPEAR,
+					NpcID.BATTLEFIELD_TERRORBIRD_MOUNTEDSPEAR2, NpcID.BATTLEFIELD_TERRORBIRD_MOUNTEDSPEAR3},
+				"Mounted terrorbird gnome"},
+			// Dec-2006 def 4570
+			{RetroNpcMapping.TERRORCHICK_MOUNTED, new int[]{17161, 17160}, AnimationID.TERRORBIRD_MOUNTED_WALK,
+				AnimationID.TERRORBIRD_MOUNTED_ATTACK, AnimationID.TERRORBIRD_MOUNTED_BLOCK,
+				AnimationID.TERRORBIRD_MOUNTED_DEATH,
+				new int[]{NpcID.ALUFT_DELIVERY_MOUNTED_TERRORCHIC}, "Mounted terrorchick gnome"}};
+
+		int[] modernBird = {AnimationID.POG_TERROR_BIRD_WALK, AnimationID.POG_TERROR_BIRD_READY,
+			AnimationID.POG_TERROR_BIRD_READY_EXTRA, AnimationID.POG_TERROR_BIRD_ATTACK,
+			AnimationID.POG_TERROR_BIRD_DEFEND, AnimationID.POG_TERROR_BIRD_DEATH,
+			AnimationID.TERROR_BIRD_READY_EXTRA};
+		int[] modernMounted = {AnimationID.MOUNTED_TERRORBIRD_GNOME_HANDS_OVER_FOOD,
+			AnimationID.TERRORCHICK_FOOD_DELIVERY, 6790, 6791, 6792, 6793, 6794, 6795, 6796, 6797, 6798, 6799};
+
+		int registered = 0;
+		for (Object[] row : rows)
+		{
+			RetroNpcData data = (RetroNpcData) row[0];
+			boolean mounted = (int) row[2] == AnimationID.TERRORBIRD_MOUNTED_WALK;
+			int ready = mounted ? AnimationID.TERRORBIRD_MOUNTED_READY : AnimationID.TERRORBIRD_READY;
+
+			assertEquals(RetroNpcCategory.TERRORBIRDS, data.getCategory());
+			assertArrayEquals((int[]) row[1], data.getRetroModelIds());
+			assertFalse(data.hasRecolors());
+			assertEquals(128, data.getScaleXZ());
+			assertEquals(128, data.getScaleY());
+			assertFalse(data.hasChathead());
+
+			assertEquals(ready, data.getIdleAnimationId());
+			assertEquals(ready, data.getMiscAnimationId());
+			assertEquals((int) row[2], data.getWalkAnimationId());
+			assertEquals((int) row[3], data.getAttackAnimationId());
+			assertEquals((int) row[4], data.getDefendAnimationId());
+			assertEquals((int) row[5], data.getDeathAnimationId());
+
+			// Every modern clip the NPC can be sent is taken off the modern rig
+			for (int modern : mounted ? modernMounted : modernBird)
+			{
+				assertTrue("modern " + modern, data.isAttackAnimation(modern) || data.isDefendAnimation(modern)
+					|| data.isDeathAnimation(modern) || data.isMiscAnimation(modern));
+			}
+
+			// The retro clips themselves are left to play
+			for (int retro = AnimationID.TERRORBIRD_WALK; retro <= AnimationID.TERRORBIRD_MOUNTED_DEATH; retro++)
+			{
+				assertFalse(data.isAttackAnimation(retro));
+				assertFalse(data.isDefendAnimation(retro));
+				assertFalse(data.isDeathAnimation(retro));
+				assertFalse(data.isMiscAnimation(retro));
+			}
+
+			for (int id : (int[]) row[6])
+			{
+				assertSame("npc " + id, data, RetroNpcMapping.get(id, (String) row[7]));
+				registered++;
+			}
+		}
+		assertEquals(9, registered);
+
+		RetroNpcData bird = RetroNpcMapping.TERRORBIRD;
+		assertEquals(AnimationID.TERRORBIRD_ATTACK, bird.getAttackAnimationFor(AnimationID.POG_TERROR_BIRD_ATTACK));
+		assertTrue(bird.isDefendAnimation(AnimationID.POG_TERROR_BIRD_DEFEND));
+		assertTrue(bird.isDeathAnimation(AnimationID.POG_TERROR_BIRD_DEATH));
+		RetroNpcData spear = RetroNpcMapping.TERRORBIRD_MOUNTED_SPEAR;
+		assertEquals(AnimationID.TERRORBIRD_MOUNTED_ATTACK_SPEAR,
+			spear.getAttackAnimationFor(AnimationID.MOUNTED_TERRORBIRD_ATTACK));
+		assertTrue(spear.isDefendAnimation(AnimationID.MOUNTED_TERRORBIRD_DEFEND));
+		assertTrue(spear.isDeathAnimation(AnimationID.MOUNTED_TERRORBIRD_DEATH));
+
+		// The 2005 Chompy's ids, which the modern terrorbird clips now sit on
+		assertEquals(1007, AnimationID.POG_TERROR_BIRD_WALK);
+		assertEquals(321, AnimationID.TERRORBIRD_WALK);
+
+		// Cache path: meshes and clips both survive
+		assertFalse(RetroNpcMapping.requiresInjectedGeometry(RetroNpcCategory.TERRORBIRDS));
+		assertFalse(RetroNpcMapping.usesInjectedGeometry(RetroNpcCategory.TERRORBIRDS));
+
+		// By registered id only
+		assertNull(RetroNpcMapping.get(0, "Terrorbird"));
+		assertNull(RetroNpcMapping.get(0, "Mounted terrorbird gnome"));
+		assertNull(RetroNpcMapping.get(0, "Mounted terrorchick gnome"));
+		assertNull(RetroNpcMapping.get(0, "Terrorbird display"));
+
+		// Unlisted terrorbirds keep their modern look
+		assertNull(RetroNpcMapping.get(NpcID.ALUFT_TERRORCHIC, "Terrorchick gnome"));
+		assertNull(RetroNpcMapping.get(NpcID.VM_NATURAL_HISTORY_DISPLAY_CASE_TERROR_BIRD, "Terrorbird display"));
+		assertNull(RetroNpcMapping.get(12464, "Mutated Terrorbird"));
+		for (int id = 12480; id <= 12485; id++)
+		{
+			assertNull(RetroNpcMapping.get(id, "Terrorbird Guard"));
+		}
+		for (int id = 12491; id <= 12504; id++)
+		{
+			assertNull(RetroNpcMapping.get(id, "Warped Terrorbird"));
+		}
+	}
+
+	@Test
+	public void testMummies()
+	{
+		short[] find = {10304, 7269, 10353, 0};
+		short[] replace = {6439, 6466, 4416, 7054};
+		short[] find7273 = {10304, 7269, 10353, 0, 7273};
+		short[] replace7273 = {6439, 6466, 4416, 7054, 4416};
+		short[] find5231 = {10304, 7269, 10353, 0, 5231};
+		short[] replace5231 = {6439, 6466, 4416, 7054, 5598};
+
+		// archetype, body, find, replace, plain live ids, burning archetype, burning live id
+		Object[][] rows = {
+			{RetroNpcMapping.MUMMY_1, 6277, find, replace,
+				new int[]{NpcID.DESERTTREASURE_MUMMY_1, NpcID.ICS_LITTLE_MUMMY_1, NpcID.NTK_MUMMY_1},
+				RetroNpcMapping.BURNING_MUMMY_1, NpcID.DESERTTREASURE_MUMMY_1_ON_FIRE},
+			{RetroNpcMapping.MUMMY_2, 6278, find7273, replace7273,
+				new int[]{NpcID.DESERTTREASURE_MUMMY_2, NpcID.ICS_LITTLE_MUMMY_2, NpcID.NTK_MUMMY_2},
+				RetroNpcMapping.BURNING_MUMMY_2, NpcID.DESERTTREASURE_MUMMY_2_ON_FIRE},
+			{RetroNpcMapping.MUMMY_3, 6279, find7273, replace7273,
+				new int[]{NpcID.DESERTTREASURE_MUMMY_3, NpcID.ICS_LITTLE_MUMMY_3, NpcID.NTK_MUMMY_3},
+				RetroNpcMapping.BURNING_MUMMY_3, NpcID.DESERTTREASURE_MUMMY_3_ON_FIRE},
+			{RetroNpcMapping.MUMMY_4, 6280, find7273, replace7273,
+				new int[]{NpcID.DESERTTREASURE_MUMMY_4, NpcID.ICS_LITTLE_MUMMY_4, NpcID.NTK_MUMMY_4},
+				RetroNpcMapping.BURNING_MUMMY_4, NpcID.DESERTTREASURE_MUMMY_4_ON_FIRE},
+			{RetroNpcMapping.MUMMY_5, 6281, find5231, replace5231,
+				new int[]{NpcID.DESERTTREASURE_MUMMY_5, NpcID.ICS_LITTLE_MUMMY_5, NpcID.NTK_MUMMY_5},
+				RetroNpcMapping.BURNING_MUMMY_5, NpcID.DESERTTREASURE_MUMMY_5_ON_FIRE}};
+
+		int[] emerges = {AnimationID.MUMMY_UPDATE_EMERGE_NORTH, AnimationID.MUMMY_UPDATE_EMERGE_SOUTH,
+			AnimationID.MUMMY_UPDATE_EMERGE_EAST, AnimationID.MUMMY_UPDATE_EMERGE_WEST,
+			AnimationID.DESERTTREASURE_MUMMY_EMERGE, AnimationID.DESERTTREASURE_MUMMY_EMERGE_EAST,
+			AnimationID.DESERTTREASURE_MUMMY_EMERGE_SOUTH, AnimationID.DESERTTREASURE_MUMMY_EMERGE_WEST};
+
+		for (Object[] row : rows)
+		{
+			RetroNpcData plain = (RetroNpcData) row[0];
+			RetroNpcData burning = (RetroNpcData) row[5];
+			int body = (int) row[1];
+
+			assertEquals(RetroNpcCategory.MUMMIES, plain.getCategory());
+			assertArrayEquals(new int[]{body}, plain.getRetroModelIds());
+			assertArrayEquals(new int[]{body}, plain.getInjectedModelIds());
+			assertEquals(AnimationID.DESERTTREASURE_MUMMY_READY, plain.getIdleAnimationId());
+			assertEquals(AnimationID.DESERTTREASURE_MUMMY_WALK, plain.getWalkAnimationId());
+
+			// The same mummy alight: its flames, and one clip standing or walking
+			assertEquals(RetroNpcCategory.OTHER_MUMMIES, burning.getCategory());
+			assertArrayEquals(new int[]{body, 6283}, burning.getRetroModelIds());
+			assertEquals(AnimationID.DESERTTREASURE_MUMMY_WALK_ON_FIRE, burning.getIdleAnimationId());
+			assertEquals(AnimationID.DESERTTREASURE_MUMMY_WALK_ON_FIRE, burning.getWalkAnimationId());
+
+			for (RetroNpcData data : new RetroNpcData[]{plain, burning})
+			{
+				assertArrayEquals((short[]) row[2], data.getOriginalColors());
+				assertArrayEquals((short[]) row[3], data.getReplacementColors());
+				assertEquals(128, data.getScaleXZ());
+				assertEquals(128, data.getScaleY());
+				assertFalse(data.hasChathead());
+
+				// Both the unarmed and the sword set of the rework
+				assertEquals(AnimationID.DESERTTREASURE_MUMMY_ATTACK,
+					data.getAttackAnimationFor(AnimationID.MUMMY_UPDATE_CIVILLIAN_ATTACK));
+				assertEquals(AnimationID.DESERTTREASURE_MUMMY_ATTACK,
+					data.getAttackAnimationFor(AnimationID.MUMMY_UPDATE_SWORD_ATTACK));
+				assertEquals(AnimationID.DESERTTREASURE_MUMMY_BLOCK, data.getDefendAnimationId());
+				assertTrue(data.isDefendAnimation(AnimationID.MUMMY_UPDATE_CIVILLIAN_DEFEND));
+				assertTrue(data.isDefendAnimation(AnimationID.MUMMY_UPDATE_DEFEND));
+				assertEquals(AnimationID.DESERTTREASURE_MUMMY_DEATH, data.getDeathAnimationId());
+				assertTrue(data.isDeathAnimation(AnimationID.MUMMY_UPDATE_DEATH));
+
+				// Live reworked 1930-1933 in place, so both emerge sets fall to the stance
+				assertEquals(data.getIdleAnimationId(), data.getMiscAnimationId());
+				for (int emerge : emerges)
+				{
+					assertTrue("emerge " + emerge, data.isMiscAnimation(emerge));
+				}
+
+				// The retro clips themselves are left to play
+				for (int retro : new int[]{AnimationID.DESERTTREASURE_MUMMY_WALK,
+					AnimationID.DESERTTREASURE_MUMMY_ATTACK, AnimationID.DESERTTREASURE_MUMMY_BLOCK,
+					AnimationID.DESERTTREASURE_MUMMY_READY, AnimationID.DESERTTREASURE_MUMMY_DEATH,
+					AnimationID.DESERTTREASURE_MUMMY_WALK_ON_FIRE, AnimationID.DESERTTREASURE_MUMMY_TURN_TO_ASH})
+				{
+					assertFalse(data.isAttackAnimation(retro));
+					assertFalse(data.isDefendAnimation(retro));
+					assertFalse(data.isDeathAnimation(retro));
+					assertFalse(data.isMiscAnimation(retro));
+				}
+			}
+
+			for (int id : (int[]) row[4])
+			{
+				assertSame("npc " + id, plain, RetroNpcMapping.get(id, "Mummy"));
+			}
+			assertSame(burning, RetroNpcMapping.get((int) row[6], "Mummy"));
+		}
+
+		RetroNpcData ashes = RetroNpcMapping.MUMMY_ASHES;
+		assertEquals(RetroNpcCategory.OTHER_MUMMIES, ashes.getCategory());
+		assertArrayEquals(new int[]{6284}, ashes.getRetroModelIds());
+		assertFalse(ashes.hasRecolors());
+		assertEquals(AnimationID.DESERTTREASURE_MUMMY_TURN_TO_ASH, ashes.getIdleAnimationId());
+		assertEquals(AnimationID.DESERTTREASURE_MUMMY_TURN_TO_ASH, ashes.getWalkAnimationId());
+		// The rework's stance, should it also be sent as an action, and its break-up
+		assertTrue(ashes.isMiscAnimation(AnimationID.MUMMY_UPDATE_TURN_TO_ASH));
+		assertTrue(ashes.isMiscAnimation(AnimationID.MUMMY_UPDATE_ASH_BREAKUP));
+		assertEquals(AnimationID.DESERTTREASURE_MUMMY_TURN_TO_ASH, ashes.getMiscAnimationId());
+		assertSame(ashes, RetroNpcMapping.get(NpcID.MUMMY_TURN_TO_ASH, "Mummy ashes"));
+		assertSame(ashes, RetroNpcMapping.get(NpcID.MUMMY_F_TURN_TO_ASH, "Mummy ashes"));
+
+		RetroNpcData guardian = RetroNpcMapping.GUARDIAN_MUMMY;
+		assertEquals(RetroNpcCategory.OTHER_MUMMIES, guardian.getCategory());
+		assertArrayEquals(new int[]{16423}, guardian.getRetroModelIds());
+		assertFalse(guardian.hasRecolors());
+		assertEquals(140, guardian.getScaleXZ());
+		assertEquals(138, guardian.getScaleY());
+		assertEquals(AnimationID.DESERTTREASURE_MUMMY_READY, guardian.getIdleAnimationId());
+		assertEquals(AnimationID.DESERTTREASURE_MUMMY_WALK, guardian.getWalkAnimationId());
+		assertArrayEquals(new int[]{16347}, guardian.getChatheadModelIds());
+		assertEquals(RetroAssetBundle.NOV_HUMAN_KEY_BASE, guardian.getChatheadKeyBase());
+		assertSame(guardian, RetroNpcMapping.get(NpcID.NTK_MUMMY_GUARDIAN, "Guardian mummy"));
+		assertSame(guardian, RetroNpcMapping.get(NpcID.NTK_MUMMY_GUARDIAN_DUMMY, "Annoyed guardian mummy"));
+
+		// The plain mummies are drawn from the bundle when it is there, for the emerge only it holds;
+		// the rest never are
+		assertFalse(RetroNpcMapping.requiresInjectedGeometry(RetroNpcCategory.MUMMIES));
+		assertTrue(RetroNpcMapping.usesInjectedGeometry(RetroNpcCategory.MUMMIES));
+		assertFalse(RetroNpcMapping.requiresInjectedGeometry(RetroNpcCategory.OTHER_MUMMIES));
+		assertFalse(RetroNpcMapping.usesInjectedGeometry(RetroNpcCategory.OTHER_MUMMIES));
+
+		// By registered id only, which is what keeps the Surprise Exam's desk mummy modern
+		assertNull(RetroNpcMapping.get(0, "Mummy"));
+		assertNull(RetroNpcMapping.get(0, "Mummy ashes"));
+		assertNull(RetroNpcMapping.get(0, "Guardian mummy"));
+		assertNull(RetroNpcMapping.get(NpcID.PATTERN_MUMMY_DESK, "Mummy"));
 	}
 
 	@Test
@@ -2124,6 +3469,10 @@ public class RetroNpcCategoryTest
 		assertEquals(172, rooster.getScaleY());
 		assertEquals("only the size may change",
 			enlarged.withScale(172, 172), rooster);
+
+		RetroNpcData oomlie = RetroNpcMapping.at2005Size(RetroNpcMapping.OOMLIE_BIRD);
+		assertEquals(180, oomlie.getScaleXZ());
+		assertEquals(180, oomlie.getScaleY());
 
 		RetroNpcData greaterDemon = RetroNpcMapping.get(NpcID.GREATER_DEMON, "Greater demon");
 		assertSame("anything but a chicken is left alone",
@@ -3146,6 +4495,7 @@ public class RetroNpcCategoryTest
 		assertTrue("swapSmallSpiders must default to true", config.swapSmallSpiders());
 		assertTrue("swapGiantSpiders must default to true", config.swapGiantSpiders());
 		assertTrue("swapBears must default to true", config.swapBears());
+		assertTrue("swapMummies must default to true", config.swapMummies());
 		assertTrue("swapFishingSpots must default to true", config.swapFishingSpots());
 
 		// The pipeline toggle carries the bundle-only categories, so its default decides whether
@@ -3167,6 +4517,16 @@ public class RetroNpcCategoryTest
 		assertTrue("swapBarbarians must default to true", config.swapBarbarians());
 		assertTrue("swapSheep must default to true", config.swapSheep());
 		assertTrue("swapUnicorns must default to true", config.swapUnicorns());
+		assertTrue("swapTerrorbirds must default to true", config.swapTerrorbirds());
+		assertTrue("swapWolves must default to true", config.swapWolves());
+		assertTrue("swapBats must default to true", config.swapBats());
+		assertTrue("swapOomlieBirds must default to true", config.swapOomlieBirds());
+		assertEquals("werewolfMode must default to All", WerewolfMode.ALL, config.werewolfMode());
+		assertEquals("frostDragons must default to Variant 1", FrostDragonLook.VARIANT_1, config.frostDragons());
+		assertTrue("swapLavaDragons must default to true", config.swapLavaDragons());
+		assertTrue("swapDarkWizards must default to true", config.swapDarkWizards());
+		assertTrue("swapCaveBugs must default to true", config.swapCaveBugs());
+		assertTrue("swapDarkBeasts must default to true", config.swapDarkBeasts());
 
 		assertFalse("overrideInteractHighlight must default to false",
 			config.overrideInteractHighlight());
@@ -3461,10 +4821,49 @@ public class RetroNpcCategoryTest
 		assertFalse(RetroNpcMapping.requiresInjectedGeometry(RetroNpcCategory.GIANT_RATS));
 		assertFalse(RetroNpcMapping.usesInjectedGeometry(RetroNpcCategory.GIANT_RATS));
 
-		// The angry giant rats already wear their 2006 model and are left alone
-		assertNull(RetroNpcMapping.get(NpcID.SOULBANE_ANGER_RAT, "Angry giant rat"));
-		assertNull(RetroNpcMapping.get(NpcID.SOULBANE_RAT, "Angry giant rat"));
-		assertNull(RetroNpcMapping.get(NpcID.SOULBANE_RAT2, "Angry giant rat"));
+		// The Gauntlet rats and scorpions: the 2005 mesh in the live models' colours
+		Object[][] gauntlet = {
+			{RetroNpcMapping.CRYSTALLINE_RAT, 9026, "Crystalline Rat", RetroNpcMapping.GIANT_RAT_DEFAULT,
+				new short[]{-22237, 189, 61}, new short[]{31271, 31192, 31151}},
+			{RetroNpcMapping.CORRUPTED_RAT, 9040, "Corrupted Rat", RetroNpcMapping.GIANT_RAT_DEFAULT,
+				new short[]{-22237, 189, 61}, new short[]{274, 582, 286}},
+			{RetroNpcMapping.CRYSTALLINE_SCORPION, 9030, "Crystalline Scorpion", RetroNpcMapping.SCORPION_DEFAULT,
+				new short[]{3627, 3738}, new short[]{31271, 29518}},
+			{RetroNpcMapping.CORRUPTED_SCORPION, 9044, "Corrupted Scorpion", RetroNpcMapping.SCORPION_DEFAULT,
+				new short[]{3627, 3738}, new short[]{720, 406}}};
+		for (Object[] row : gauntlet)
+		{
+			RetroNpcData data = (RetroNpcData) row[0];
+			RetroNpcData plain = (RetroNpcData) row[3];
+			assertSame((String) row[2], data, RetroNpcMapping.get((int) row[1], (String) row[2]));
+			assertEquals(plain.getCategory(), data.getCategory());
+			assertArrayEquals(plain.getRetroModelIds(), data.getRetroModelIds());
+			assertArrayEquals((short[]) row[4], data.getOriginalColors());
+			assertArrayEquals((short[]) row[5], data.getReplacementColors());
+			assertEquals(128, data.getScaleXZ());
+			assertEquals(plain.getIdleAnimationId(), data.getIdleAnimationId());
+			assertEquals(plain.getWalkAnimationId(), data.getWalkAnimationId());
+			assertEquals(plain.getAttackAnimationId(), data.getAttackAnimationId());
+			assertEquals(plain.getDefendAnimationId(), data.getDefendAnimationId());
+			assertEquals(plain.getDeathAnimationId(), data.getDeathAnimationId());
+		}
+		assertEquals(9026, NpcID.CRYSTAL_RAT);
+		assertEquals(9040, NpcID.CRYSTAL_RAT_HM);
+		assertEquals(9030, NpcID.CRYSTAL_SCORPION);
+		assertEquals(9044, NpcID.CRYSTAL_SCORPION_HM);
+
+		// Sep-2006 defs 3647 and 3662
+		RetroNpcData angry = RetroNpcMapping.ANGRY_GIANT_RAT;
+		assertEquals(RetroNpcCategory.GIANT_RATS, angry.getCategory());
+		assertArrayEquals(new int[]{2959, 14288}, angry.getRetroModelIds());
+		assertArrayEquals(new short[]{189, 187, 61, -22237, 935}, angry.getOriginalColors());
+		assertArrayEquals(new short[]{4824, 1730, 3024, 970, 127}, angry.getReplacementColors());
+		assertEquals(128, angry.getScaleXZ());
+		assertEquals(RetroNpcMapping.GIANT_RAT_DEFAULT.getAttackAnimationId(), angry.getAttackAnimationId());
+		for (int id : new int[]{NpcID.SOULBANE_ANGER_RAT, NpcID.SOULBANE_RAT, NpcID.SOULBANE_RAT2})
+		{
+			assertSame("npc " + id, angry, RetroNpcMapping.get(id, "Angry giant rat"));
+		}
 	}
 
 	/**
@@ -3685,9 +5084,18 @@ public class RetroNpcCategoryTest
 		assertFalse(RetroNpcMapping.requiresInjectedGeometry(RetroNpcCategory.BEARS));
 		assertFalse(RetroNpcMapping.usesInjectedGeometry(RetroNpcCategory.BEARS));
 
-		// The bears outside the list are left alone; the angry ones already wear their 2006 model
-		assertNull(RetroNpcMapping.get(NpcID.SOULBANE_ANGER_BEAR, "Angry bear"));
-		assertNull(RetroNpcMapping.get(NpcID.SOULBANE_BEAR, "Angry bear"));
+		// Sep-2006 defs 3645 and 3664
+		RetroNpcData angry = RetroNpcMapping.ANGRY_BEAR;
+		assertEquals(RetroNpcCategory.BEARS, angry.getCategory());
+		assertArrayEquals(new int[]{2966, 14288}, angry.getRetroModelIds());
+		assertArrayEquals(new short[]{3346, 3491, 3377, -22498, 0}, angry.getOriginalColors());
+		assertArrayEquals(new short[]{6084, 4032, 1984, 960, 11200}, angry.getReplacementColors());
+		assertEquals(128, angry.getScaleXZ());
+		assertEquals(RetroNpcMapping.BEAR_BROWN.getAttackAnimationId(), angry.getAttackAnimationId());
+		assertSame(angry, RetroNpcMapping.get(NpcID.SOULBANE_ANGER_BEAR, "Angry bear"));
+		assertSame(angry, RetroNpcMapping.get(NpcID.SOULBANE_BEAR, "Angry bear"));
+
+		// The bears outside the list are left alone
 		assertNull(RetroNpcMapping.get(NpcID.ARCEUUS_REANIMATED_BEAR, "Reanimated bear"));
 	}
 
@@ -3981,6 +5389,7 @@ public class RetroNpcCategoryTest
 		assertChathead(NpcID.SIR_PRYSIN, null, 0, 56);
 		assertChathead(NpcID.KING_ROALD, null, 0, 53, 35);
 		assertChathead(NpcID.TRAMPPG, null, 0, 52, 81);
+		assertChathead(NpcID.SUROK_ZAFF, null, 0, 53, 83);
 		assertChathead(NpcID.FAI_BARBARIAN_9, null, 0, 57, 84, 75);
 		assertChathead(NpcID.FAI_BARBARIAN_FEMALE_1, null, 0, 113, 101);
 		assertChathead(NpcID.GUNTHOR_THE_BRAVE, null, 0, 57, 83, 75);

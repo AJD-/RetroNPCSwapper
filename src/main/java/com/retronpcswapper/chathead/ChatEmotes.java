@@ -66,8 +66,22 @@ final class ChatEmotes
 		}
 	}
 
+	/** The live werewolf head's emotes, which come in one length each, by mood. */
+	private static final Map<Integer, Integer> HUMAN_FOR_WEREWOLF = Map.of(
+		AnimationID.WEREWOLF_UPDATE_ANGRY_CHATHEAD, AnimationID.CHATANG1,
+		AnimationID.LORE_WOLF_CHATHEAD_IDLE, AnimationID.CHATNEU1,
+		AnimationID.LORE_WOLF_CHATHEAD_SAD, AnimationID.CHATSAD1,
+		AnimationID.LORE_WOLF_CHATHEAD_QUIZZICAL, AnimationID.CHATQUIZ1,
+		AnimationID.LORE_WOLF_CHATHEAD_HAPPY, AnimationID.CHATHAP1);
+
 	private ChatEmotes()
 	{
+	}
+
+	/** The human emote in the mood of a live werewolf one. Any other emote is returned as it is. */
+	static int humanFor(int emote)
+	{
+		return HUMAN_FOR_WEREWOLF.getOrDefault(emote, emote);
 	}
 
 	/** The goblin emote as long as a human one. Any other emote is returned as it is. */

@@ -30,8 +30,14 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
+import java.util.TreeMap;
+import net.runelite.cache.IndexType;
 import net.runelite.cache.NpcManager;
+import net.runelite.cache.definitions.ModelDefinition;
 import net.runelite.cache.definitions.NpcDefinition;
+import net.runelite.cache.definitions.loaders.ModelLoader;
+import net.runelite.cache.fs.Archive;
 import net.runelite.cache.fs.Store;
 
 /**
@@ -58,6 +64,7 @@ public class ModernNpcDumper
 {
 	private static final String CACHE_DIR_PROPERTY = "retronpcswapper.cacheDir";
 	private static final String MAX_MATCHES_PROPERTY = "retronpcswapper.maxMatches";
+	private static final String FACES_PROPERTY = "retronpcswapper.faces";
 
 	private static final String[] DEFAULT_CACHE_DIRS = {
 		".runelite/jagexcache/oldschool/LIVE",
@@ -107,7 +114,7 @@ public class ModernNpcDumper
 			int maxMatches = maxMatches();
 			for (String arg : args)
 			{
-				dump(npcManager, arg.trim(), maxMatches);
+				dump(store, npcManager, arg.trim(), maxMatches);
 			}
 		}
 	}
@@ -162,7 +169,7 @@ public class ModernNpcDumper
 	/**
 	 * Prints every definition matching a numeric id or a case-insensitive name substring.
 	 */
-	private static void dump(NpcManager npcManager, String query, int maxMatches)
+	private static void dump(Store store, NpcManager npcManager, String query, int maxMatches)
 	{
 		if (query.isEmpty())
 		{
@@ -202,6 +209,10 @@ public class ModernNpcDumper
 		for (int i = 0; i < shown; i++)
 		{
 			print(matches.get(i));
+			if (Boolean.getBoolean(FACES_PROPERTY))
+			{
+				printFaces(store, matches.get(i));
+			}
 		}
 
 		if (matches.size() > shown)
@@ -227,9 +238,50 @@ public class ModernNpcDumper
 			System.out.println("  recolor       " + Arrays.toString(def.recolorToFind)
 				+ " -> " + Arrays.toString(def.recolorToReplace));
 		}
+		if (def.retextureToFind != null)
+		{
+			System.out.println("  retexture     " + Arrays.toString(def.retextureToFind)
+				+ " -> " + Arrays.toString(def.retextureToReplace));
+		}
 		if (def.configs != null)
 		{
 			System.out.println("  transforms    " + Arrays.toString(def.configs));
+		}
+		System.out.println();
+	}
+
+	/** Per model, the face count of each colour / texture / transparency combination (-Pfaces). */
+	private static void printFaces(Store store, NpcDefinition def)
+	{
+		if (def.models == null)
+		{
+			return;
+		}
+		for (int modelId : def.models)
+		{
+			ModelDefinition model;
+			try
+			{
+				Archive archive = store.getIndex(IndexType.MODELS).getArchive(modelId);
+				model = new ModelLoader().load(modelId, archive.decompress(store.getStorage().loadArchive(archive)));
+			}
+			catch (IOException | RuntimeException ex)
+			{
+				System.out.println("  model " + modelId + ": " + ex);
+				continue;
+			}
+
+			Map<String, Integer> groups = new TreeMap<>();
+			for (int face = 0; face < model.faceCount; face++)
+			{
+				int texture = model.faceTextures == null ? -1 : model.faceTextures[face];
+				int alpha = model.faceTransparencies == null ? 0 : model.faceTransparencies[face] & 0xff;
+				String key = String.format("color %6d  texture %3d  alpha %3d", model.faceColors[face], texture, alpha);
+				groups.merge(key, 1, Integer::sum);
+			}
+			System.out.println("  model " + modelId + ": " + model.faceCount + " faces, " + model.vertexCount
+				+ " vertices, priority " + model.priority);
+			groups.forEach((key, count) -> System.out.println("    " + key + "  x" + count));
 		}
 		System.out.println();
 	}

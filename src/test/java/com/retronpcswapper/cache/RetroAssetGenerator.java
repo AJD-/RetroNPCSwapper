@@ -37,6 +37,7 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -124,6 +125,11 @@ public class RetroAssetGenerator
 	static final int[] GOBLIN_CHAT_EMOTES = {
 		AnimationID.CHATGOBLIN1, AnimationID.CHATGOBLIN2, AnimationID.CHATGOBLIN3, AnimationID.CHATGOBLIN4};
 
+	private static final int[] MUMMY_CLIPS = {
+		AnimationID.DESERTTREASURE_MUMMY_WALK, AnimationID.DESERTTREASURE_MUMMY_ATTACK,
+		AnimationID.DESERTTREASURE_MUMMY_BLOCK, AnimationID.DESERTTREASURE_MUMMY_READY,
+		AnimationID.DESERTTREASURE_MUMMY_DEATH};
+
 	/**
 	 * What to bundle. Each model id becomes its own bundle mesh; an NPC built from parts has them
 	 * merged at runtime. A body mesh named by several specs is decoded and stored once.
@@ -162,6 +168,8 @@ public class RetroAssetGenerator
 			new int[]{2853, 2855}, new int[]{79, 80, 81, 82, 83, 84, 89, 90, 91, 92}),
 		new Spec("Lesser demons", Source.RETRO, Source.RETRO, new int[]{2943}, new int[]{63, 64, 65, 66, 67, 69}),
 		new Spec("Greater and black demons", Source.RETRO, Source.RETRO, new int[]{2942}, new int[]{63, 64, 65, 66, 67, 68, 69}),
+		// Nov-2005 mesh, gone from live; Nov's 63-69 are the Feb clips
+		new Spec("Agrith Naar", Source.RETRO_NOV, Source.RETRO, new int[]{9990}, new int[]{63, 64, 65, 66, 67, 68, 69}),
 		// The imp mesh survived the 2006 update untouched - only its frames were re-authored. The
 		// geometry still comes from 2005, because identical geometry is no guarantee of an identical
 		// rig, and it is the vertex groups that have to match the 2005 framemap.
@@ -192,6 +200,19 @@ public class RetroAssetGenerator
 		// The unicorn was remodelled and re-rigged in place by Dec-2006, clips 288-292 with it
 		new Spec("Unicorns", Source.RETRO, Source.RETRO, new int[]{2933},
 			new int[]{288, 289, 290, 291, 292}),
+		// Duck mesh 2847 is gone from live and seqs 7-9 were reused, so the frames are keyed under
+		// modern ids chosen by frame count (8-frame 6819 takes seq 7 1:1)
+		new Spec("Ducks", Source.RETRO, Source.RETRO, new int[]{2847},
+			new int[]{AnimationID.DUCK_REWORK_WALK, AnimationID.SEAGULL_ATTACK, AnimationID.SEAGULL_DEFEND,
+				AnimationID.DUCK_REWORK_DEATH},
+			new int[]{7, 8, 8, 9}),
+		// The small bat. Live 3782 gained a ground shadow and lost its pivot; the clips are unchanged
+		new Spec("Bats", Source.RETRO, Source.LIVE, new int[]{3782}, new int[]{29, 30, 31, 35, 36}),
+		// The dog family. Live keeps every mesh and clip as 2005 had them; bundled only so the one
+		// no-bone vertex each dog mesh carries is bound, which the death otherwise tears. 6503 is the
+		// Nov-2005 jackal and 14106 the Dec-2006 house-dog collar, both unchanged in live
+		new Spec("Dogs", Source.LIVE, Source.LIVE, new int[]{2935, 2936, 4397, 4983, 4984, 6503, 14106},
+			new int[]{74, 75, 76, 77, 78}),
 		// The Lost Tribe cave goblins. Live keeps every mesh but re-bound two neck vertices that
 		// live framemap 33 no longer moves with the body, so meshes and clips are both Nov-2005
 		Spec.keyed("Cave goblins", RetroAssetBundle.NOV_HUMAN_KEY_BASE, Source.RETRO_NOV, Source.RETRO_NOV,
@@ -201,6 +222,14 @@ public class RetroAssetGenerator
 		// their frames are the 2006 ones, and live framemap 347 only adds groups the kit lacks
 		new Spec("The Thing", Source.RETRO_2006, Source.LIVE, new int[]{14084, 14085},
 			new int[]{AnimationID.THE_THING_WALK, AnimationID.THE_THING_READY, AnimationID.THE_THING_SHEAR}),
+		// The Dec-2006 mummies. Live still holds the bodies and these clips as 2006 left them (6279
+		// with its loose vertices rebound), so they are bundled only to play ORPHAN_CLIPS' emerge.
+		// One spec a body: each is a whole NPC with 58-64 texture triangles of its own
+		new Spec("Mummy 1", Source.LIVE, Source.LIVE, new int[]{6277}, MUMMY_CLIPS),
+		new Spec("Mummy 2", Source.LIVE, Source.LIVE, new int[]{6278}, MUMMY_CLIPS),
+		new Spec("Mummy 3", Source.LIVE, Source.LIVE, new int[]{6279}, MUMMY_CLIPS),
+		new Spec("Mummy 4", Source.LIVE, Source.LIVE, new int[]{6280}, MUMMY_CLIPS),
+		new Spec("Mummy 5", Source.LIVE, Source.LIVE, new int[]{6281}, MUMMY_CLIPS),
 		// Guards are the first subject needing 2005 clips for a reason other than re-authored frames:
 		// the human meshes are byte-identical in both caches but their vertex groups were RENUMBERED.
 		// 2005 bindings all sit in [0..34]; live framemap 0 is a 218-group rig. Live clips would drive
@@ -304,15 +333,17 @@ public class RetroAssetGenerator
 			// Mordred fights with sword 513 and shield 541
 			new int[]{808, 813, 819, 836, 390, 1156}),
 		// Varrock, Feb-2005 human kit: definitions 882 Gypsy, 639 Romeo, 883 Sir Prysin, 648 King
-		// Roald, 175 Mugger and 641 Tramp. The muggers and Surok's Roald fight unarmed
+		// Roald, 175 Mugger, 641 Tramp and 546 Zaff. The muggers and Surok's Roald fight unarmed;
+		// Zaff casts on the dark wizards' 711
 		new Spec("Varrock", Source.RETRO, Source.RETRO,
 			new int[]{378, 471, 348, 353, 431, 358,
 				217, 246, 292, 170, 176, 254, 181, 201,
 				218, 306, 156, 185,
 				215, 192, 323, 326,
 				230, 310, 167, 275, 243,
-				214, 249, 151},
-			new int[]{808, 819, 836, 422, 423, 424}),
+				214, 249, 151,
+				251, 265, 553},
+			new int[]{808, 813, 819, 836, 422, 423, 424}),
 		// The jail mugger is Nov-2005 definition 2697, whose angry stance 2701 Feb does not have
 		Spec.keyed("Jail mugger (Nov 2005)", RetroAssetBundle.NOV_HUMAN_KEY_BASE,
 			Source.RETRO_NOV, Source.RETRO_NOV,
@@ -331,6 +362,20 @@ public class RetroAssetGenerator
 			new int[]{808, 813, 819, 836, 1156,
 				393, 394, 395, 396, 397, 398, 399,
 				428, 429, 430, 431}),
+		// Canifis in human form, Feb-2005 human kit: definitions 1024-1026 Man and 1027-1029 Woman.
+		// 1078 is the transform they play as they turn
+		new Spec("Canifis citizens", Source.RETRO, Source.RETRO,
+			new int[]{217, 246, 292, 151, 176, 254, 181, 170, 267,
+				235, 248,
+				390, 456, 332, 353, 421, 358,
+				378, 471, 431,
+				393, 351, 356, 435, 414},
+			new int[]{808, 819, 836, 422, 424, 1078}),
+		// Dark wizards, Feb-2005 human kit: definitions 172 and 174, beard 251 or chin 246 under
+		// hood 208. 711 and 716-718 are the strike, confuse, weaken and curse casts
+		new Spec("Dark wizards", Source.RETRO, Source.RETRO,
+			new int[]{208, 181, 251, 246, 292, 170, 176, 265},
+			new int[]{808, 819, 836, 711, 716, 717, 718, 425}),
 		// The large scorpion's 2005 mesh 2967 is gone from the live cache (0% vertex overlap). Its
 		// 2005 sequences 244-248 (frame file 44) have been overwritten as well
 		new Spec("Scorpions", Source.RETRO, Source.RETRO, new int[]{2967},
@@ -404,6 +449,39 @@ public class RetroAssetGenerator
 			new int[]{1176, 1178, 1250, 1179, 1182, 1181,
 				1170, 1178,
 				1250, 1250}),
+		// The Feb-2005 chompy bird; its 2005 clips were re-rigged, so they are keyed under CHOMPY_UPDATE
+		new Spec("Chompy birds", Source.RETRO, Source.RETRO, new int[]{3445},
+			new int[]{AnimationID.CHOMPY_UPDATE_READY_AND_EXTRA, AnimationID.CHOMPY_UPDATE_WALK,
+				AnimationID.CHOMPY_UPDATE_ATTACK, AnimationID.CHOMPY_UPDATE_DEFEND,
+				AnimationID.CHOMPY_UPDATE_DEATH, AnimationID.CHOMPY_UPDATE_PERMADEATH,
+				AnimationID.CHOMPY_UPDATE_FLY_DOWN, AnimationID.CHOMPY_UPDATE_FLY_UP},
+			new int[]{1008, 1007,
+				1011, 1012,
+				1009, 1010,
+				1014, 1015}),
+		// Nov-2005 def 1832. Mesh 5780, its rig and sequences 1774-1778 are all gone from live
+		Spec.keyed("Cave bugs", RetroAssetBundle.NOV_HUMAN_KEY_BASE, Source.RETRO_NOV, new int[]{5780},
+			new int[]{AnimationID.MONALISK_CAVE_BUG_READY, AnimationID.MONALISK_CAVE_BUG_WALK,
+				AnimationID.MONALISK_CAVE_BUG_ATTACK, AnimationID.MONALISK_CAVE_BUG_DEFEND,
+				AnimationID.MONALISK_MINI_CAVE_BUG_DEATH},
+			new int[]{1776, 1774, 1777, 1775, 1778}),
+		// Nov-2005 def 2783, on the Temple guardian mesh live still holds. Its clips are cuts of the
+		// guardian's 16-20, which the cache path plays, so they are keyed there: live 2729-2733 are
+		// the modern beast's
+		Spec.keyed("Dark beasts", RetroAssetBundle.NOV_HUMAN_KEY_BASE, Source.RETRO_NOV, new int[]{2934},
+			new int[]{AnimationID.DM_READY, AnimationID.DM_WALK, AnimationID.DM_ATTACK,
+				AnimationID.DM_BLOCK, AnimationID.DM_DEATH},
+			// ready, walk, attack, block, death
+			new int[]{2729, 2731, 2733, 2730, 2732}),
+		// The Dec-2006 Jubbly bird under its own ids; only clips live lost are keyed onto JUBBLY_UPDATE
+		new Spec("Jubbly birds", Source.RETRO_2006, Source.RETRO_2006, new int[]{13435},
+			new int[]{AnimationID._100_JUBBLY_READY, AnimationID._100_JUBBLY_WALK,
+				AnimationID._100_JUBBLY_DEFEND, AnimationID._100_JUBBLY_DEATH, AnimationID.CHOMPY_ATTACK,
+				AnimationID.JUBBLY_UPDATE_PERMADEATH,
+				AnimationID.JUBBLY_UPDATE_FLY_DOWN, AnimationID.JUBBLY_UPDATE_FLY_UP},
+			new int[]{3463, 3464, 3465, 3466, 1011,
+				3467,
+				1014, 1015}),
 		// Scenery, not an NPC: the pentagram on the Mystical wall chart, object 908. The object id
 		// survives as today's Magical symbol and so does model id 2086, but the mesh behind it was
 		// overwritten in 2006 and is nowhere else in the live cache. Static - no rig, no clips -
@@ -436,12 +514,14 @@ public class RetroAssetGenerator
 		// the Feb elves 1680 Islwyn (4011), 1202 Arianwyn (4012) and 1679 Eluned (4013), Elena (113),
 		// the Carnillean guard 887 (60), and the ghosts - 491 the plain Ghost (10), the Restless
 		// ghost (28, 78), the Gardener ghost (5179) and the Port Phasmatys townsfolk (5202-5205) -
-		// and Arthur's court, whose heads follow, then the Gypsy's 103 and the barbarians' 75 and 101.
+		// and Arthur's court, whose heads follow, then the Gypsy's 103 and the barbarians' 75 and 101,
+		// Canifis' 67, 115 and 131 with the 3483/3484 hair they add, and the werewolf guard's 5188.
 		// Drawn by the chathead overlay, posed by the human emotes from the same cache
 		new Spec("Chatheads", Source.RETRO, Source.RETRO,
 			new int[]{4011, 4012, 4013, 113, 60, 10, 28, 78, 5179, 5202, 5203, 5204, 5205,
 				46, 49, 81, 53, 84, 43, 56, 65, 83, 66, 80, 57, 52, 82, 44, 35, 59, 55, 85, 34,
-				103, 75, 101},
+				103, 75, 101,
+				67, 115, 131, 3483, 3484, 5188},
 			HUMAN_CHAT_EMOTES),
 		// The Lletya elves' heads. Nov re-authored the human rig, heads included, so these and their
 		// emotes sit in the Nov namespace beside the bodies. 41 is Gethin's chef's hat, the second
@@ -458,12 +538,32 @@ public class RetroAssetGenerator
 		// The 2006 goblins' extra head parts, on the same head rig, so posed by the Feb emotes above
 		Spec.keyed("Goblin chatheads (2006)", RetroAssetBundle.GOBLIN_CHATHEAD_KEY_BASE,
 			Source.RETRO_2006, Source.RETRO_2006, new int[]{15550, 15551, 15552}, new int[]{}),
+		// The Guardian mummy's 2006 head. It binds group 33, which only the re-authored Nov human
+		// head rig moves, so it sits with the Nov heads and is posed by their emotes
+		Spec.keyed("Mummy chathead", RetroAssetBundle.NOV_HUMAN_KEY_BASE,
+			Source.RETRO_2006, Source.RETRO_2006, new int[]{16347}, new int[]{}),
 		// Scenery: Varrock's stone walls, the live meshes repainted in the 2005 brick texture. The
 		// 2007 rework placed new objects rather than changing the 2005 ones, so there is no 2005
 		// mesh to restore on today's layout; the live shapes keep their windows, battlements and ends
 		Spec.keyed("Varrock walls", RetroAssetBundle.REPAINTED_WALL_KEY_BASE,
-			Source.LIVE_REPAINTED, Source.LIVE_REPAINTED,
-			RetroWall.modelIds().stream().mapToInt(Integer::intValue).toArray(), new int[]{})
+				Source.LIVE_REPAINTED, Source.LIVE_REPAINTED,
+				RetroWall.modelIds().stream().mapToInt(Integer::intValue).toArray(), new int[]{})
+	);
+
+	/**
+	 * Clips whose frames survive in the live cache under no sequence. The 2006 mummy emerge: live
+	 * reworked sequences 1930-1933 in place and left the old frame groups behind. Keyed by both
+	 * modern sets, one of which the client plays.
+	 */
+	static final List<OrphanClip> ORPHAN_CLIPS = Arrays.asList(
+		new OrphanClip(AnimationID.MUMMY_UPDATE_EMERGE_NORTH, 7241, 3),
+		new OrphanClip(AnimationID.DESERTTREASURE_MUMMY_EMERGE, 7241, 3),
+		new OrphanClip(AnimationID.MUMMY_UPDATE_EMERGE_EAST, 7244, 3),
+		new OrphanClip(AnimationID.DESERTTREASURE_MUMMY_EMERGE_EAST, 7244, 3),
+		new OrphanClip(AnimationID.MUMMY_UPDATE_EMERGE_SOUTH, 7249, 3),
+		new OrphanClip(AnimationID.DESERTTREASURE_MUMMY_EMERGE_SOUTH, 7249, 3),
+		new OrphanClip(AnimationID.MUMMY_UPDATE_EMERGE_WEST, 7242, 3),
+		new OrphanClip(AnimationID.DESERTTREASURE_MUMMY_EMERGE_WEST, 7242, 3)
 	);
 
 	enum Source
@@ -475,7 +575,10 @@ public class RetroAssetGenerator
 		 * {@link RetroFrameDecoder#RETRO_NOV_RIG_ID_BASE}.
 		 */
 		RETRO_NOV,
-		/** The Dec-2006 cache. Meshes only: its clips use the modern frame format. */
+		/**
+		 * The Dec-2006 cache. Its clips are read with the modern loaders onto rig ids of their own, see
+		 * {@link RetroFrameDecoder#RETRO_2006_RIG_ID_BASE}.
+		 */
 		RETRO_2006,
 		/** The live cache, repainted by {@link RetroWallRepainter}. Meshes only. */
 		LIVE_REPAINTED
@@ -513,7 +616,7 @@ public class RetroAssetGenerator
 		}
 
 		Retro2006CacheReader retro2006 = null;
-		if (SPECS.stream().anyMatch(spec -> spec.source == Source.RETRO_2006))
+		if (SPECS.stream().anyMatch(spec -> spec.source == Source.RETRO_2006 || spec.clipSource == Source.RETRO_2006))
 		{
 			File retro2006Dir = Retro2006CacheReader.resolveDir();
 			retro2006 = Retro2006CacheReader.open(retro2006Dir);
@@ -572,6 +675,28 @@ public class RetroAssetGenerator
 			novSequences = decodeRetroSequences(retroNov);
 			System.out.println("Nov-2005 animations: " + novFrames.getFrameCount() + " frames in "
 				+ novFrames.getGroups().size() + " groups, " + novSequences.size() + " sequences");
+		}
+
+		RetroFrameIndex frames2006 = null;
+		Map<Integer, RetroSeqDefinition> sequences2006 = null;
+		if (SPECS.stream().anyMatch(spec -> spec.clipSource == Source.RETRO_2006 && spec.sequenceIds.length > 0))
+		{
+			sequences2006 = retro2006.sequences();
+			List<RetroSeqDefinition> wanted = new ArrayList<>();
+			for (Spec spec : SPECS)
+			{
+				for (int seq = 0; spec.clipSource == Source.RETRO_2006 && seq < spec.sequenceIds.length; seq++)
+				{
+					RetroSeqDefinition def = sequences2006.get(spec.retroSequenceIds[seq]);
+					if (def != null)
+					{
+						wanted.add(def);
+					}
+				}
+			}
+			frames2006 = retro2006.frames(wanted);
+			System.out.println("Dec-2006 animations: " + frames2006.getFrameCount() + " frames on "
+				+ frames2006.getGroups().size() + " framemaps, " + sequences2006.size() + " sequences");
 		}
 
 		// Which spec first claimed a shared id, so a second spec asking for it from the other cache
@@ -707,7 +832,10 @@ public class RetroAssetGenerator
 							novFrames, novSequences, rigs);
 						break;
 					case RETRO_2006:
-						throw new IllegalStateException(spec.label + ": 2006 clips are not decoded (modern frame format)");
+						sourceSequences = sequences2006;
+						clip = buildRetroClip(store, sequenceId, retroSequenceId, key,
+							frames2006, sequences2006, rigs);
+						break;
 					case LIVE:
 						sourceSequences = null;
 						clip = buildClip(store, sequenceId, rigs);
@@ -734,6 +862,25 @@ public class RetroAssetGenerator
 							+ " source frames)"
 						: ""));
 			}
+		}
+
+		System.out.println("Orphaned clips");
+		for (OrphanClip orphan : ORPHAN_CLIPS)
+		{
+			RetroClip clip = clips.containsKey(orphan.sequenceId)
+				? null
+				: buildOrphanClip(store, orphan.sequenceId, orphan.frameGroup, orphan.frameLength, rigs);
+			if (clip == null)
+			{
+				System.err.println("  sequence " + orphan.sequenceId + " is already claimed, or frame group "
+					+ orphan.frameGroup + " could not be decoded");
+				complete = false;
+				continue;
+			}
+
+			clips.put(orphan.sequenceId, clip);
+			System.out.println("  clip " + orphan.sequenceId + "  frames=" + clip.getFrameCount()
+				+ " rig=" + clip.getRigId() + "  (live frame group " + orphan.frameGroup + ")");
 		}
 
 		// buildInjected refuses a partial part set rather than drawing a headless NPC, so a bundle
@@ -1171,6 +1318,113 @@ public class RetroAssetGenerator
 		}
 
 		return rigId == -1 ? null : new RetroClip(sequenceId, rigId, transforms, dx, dy, dz);
+	}
+
+	/**
+	 * Builds a clip from every frame of one live frame group, in file order, keyed by live sequence
+	 * {@code sequenceId} and played once at {@code frameLength} ticks a frame - see {@link #playOnce}.
+	 */
+	static RetroClip buildOrphanClip(Store store, int sequenceId, int frameGroup, int frameLength,
+		Map<Integer, RetroRig> rigs) throws IOException
+	{
+		SequenceDefinition liveSequence = loadSequence(store, sequenceId);
+		Archive archive = store.getIndex(IndexType.ANIMATIONS).getArchive(frameGroup);
+		if (liveSequence == null || liveSequence.frameLengths == null || archive == null)
+		{
+			return null;
+		}
+
+		List<FSFile> files = new ArrayList<>(archive.getFiles(store.getStorage().loadArchive(archive)).getFiles());
+		files.sort(Comparator.comparingInt(FSFile::getFileId));
+		List<FrameDefinition> frames = new ArrayList<>(files.size());
+		int rigId = -1;
+		for (FSFile file : files)
+		{
+			byte[] frameData = file.getContents();
+			if (frameData == null || frameData.length < 2)
+			{
+				return null;
+			}
+
+			int framemapId = ((frameData[0] & 0xFF) << 8) | (frameData[1] & 0xFF);
+			FramemapDefinition framemap = loadFramemap(store, framemapId, rigs);
+			if (framemap == null)
+			{
+				return null;
+			}
+			if (rigId != -1 && rigId != framemapId)
+			{
+				throw new IOException("Frame group " + frameGroup + " mixes framemaps "
+					+ rigId + " and " + framemapId + "; the clip format assumes one per clip");
+			}
+			rigId = framemapId;
+
+			frames.add(new FrameLoader().load(framemap, file.getFileId(), frameData));
+		}
+
+		if (frames.isEmpty())
+		{
+			return null;
+		}
+
+		int[] sourceLengths = new int[frames.size()];
+		Arrays.fill(sourceLengths, frameLength);
+		int[] mapping = playOnce(liveSequence.frameLengths, sourceLengths);
+
+		int[][] transforms = new int[mapping.length][];
+		int[][] dx = new int[mapping.length][];
+		int[][] dy = new int[mapping.length][];
+		int[][] dz = new int[mapping.length][];
+		for (int i = 0; i < mapping.length; i++)
+		{
+			FrameDefinition frame = frames.get(mapping[i]);
+			transforms[i] = frame.indexFrameIds;
+			dx[i] = frame.translator_x;
+			dy[i] = frame.translator_y;
+			dz[i] = frame.translator_z;
+		}
+
+		return new RetroClip(sequenceId, rigId, transforms, dx, dy, dz);
+	}
+
+	/**
+	 * Maps live frames onto a source clip in real time: each live frame shows the source pose due
+	 * when it starts. The mapping ends with the source's last pose rather than holding it, so the
+	 * clip runs out and the NPC returns to its stance or walk for the rest of the live sequence.
+	 */
+	static int[] playOnce(int[] liveLengths, int[] sourceLengths)
+	{
+		long sourceTotal = total(sourceLengths, sourceLengths.length);
+		List<Integer> mapping = new ArrayList<>();
+
+		long elapsed = 0;
+		for (int liveLength : liveLengths)
+		{
+			if (elapsed >= sourceTotal)
+			{
+				break;
+			}
+
+			long sourceElapsed = 0;
+			for (int j = 0; j < sourceLengths.length; j++)
+			{
+				sourceElapsed += sourceLengths[j];
+				if (elapsed < sourceElapsed)
+				{
+					mapping.add(j);
+					break;
+				}
+			}
+			elapsed += liveLength;
+		}
+
+		int last = sourceLengths.length - 1;
+		if (mapping.isEmpty() || mapping.get(mapping.size() - 1) != last)
+		{
+			mapping.add(last);
+		}
+
+		return mapping.stream().mapToInt(Integer::intValue).toArray();
 	}
 
 	/**
@@ -1701,6 +1955,13 @@ public class RetroAssetGenerator
 			return new Spec(label, keyBase, source, clipSource, modelIds, sequenceIds, sequenceIds);
 		}
 
+		/** A keyed spec whose clips take their frames from other sequences of the same retro cache. */
+		static Spec keyed(String label, int keyBase, Source source, int[] modelIds, int[] sequenceIds,
+			int[] retroSequenceIds)
+		{
+			return new Spec(label, keyBase, source, source, modelIds, sequenceIds, retroSequenceIds);
+		}
+
 		/** The source sequence whose frames fill the clip keyed by this live sequence. */
 		int retroSequenceFor(int sequenceId)
 		{
@@ -1719,6 +1980,23 @@ public class RetroAssetGenerator
 			int[] both = Arrays.copyOf(a, a.length + b.length);
 			System.arraycopy(b, 0, both, a.length, b.length);
 			return both;
+		}
+	}
+
+	/** A clip built from a live frame group no sequence names, see {@link #buildOrphanClip}. */
+	static final class OrphanClip
+	{
+		/** The live sequence the clip is keyed by: what the client plays. */
+		final int sequenceId;
+		final int frameGroup;
+		/** Ticks per frame, as the sequence that once owned the frames declared. */
+		final int frameLength;
+
+		OrphanClip(int sequenceId, int frameGroup, int frameLength)
+		{
+			this.sequenceId = sequenceId;
+			this.frameGroup = frameGroup;
+			this.frameLength = frameLength;
 		}
 	}
 }
