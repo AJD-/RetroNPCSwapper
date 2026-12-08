@@ -27,18 +27,24 @@ package com.retronpcswapper;
 /** One animation channel of one NPC: cycles spent on the current frame. */
 final class FrameClock
 {
+	/** Cycles without a poll before a frame counts as newly seen. */
+	static final int STALE_GAP = 25;
+
 	private int lastAnimation = Integer.MIN_VALUE;
 	private int lastFrame = Integer.MIN_VALUE;
 	private int start;
+	private int lastPoll;
 
 	int elapsed(int animation, int frame, int gameCycle, int length)
 	{
-		if (animation != lastAnimation || frame != lastFrame || gameCycle < start || gameCycle - start > length)
+		// A frame the client holds past its length stays clamped; only an unpolled gap restarts it
+		if (animation != lastAnimation || frame != lastFrame || gameCycle < start || gameCycle - lastPoll > STALE_GAP)
 		{
 			lastAnimation = animation;
 			lastFrame = frame;
 			start = gameCycle;
 		}
+		lastPoll = gameCycle;
 		return length <= 0 ? 0 : Math.min(gameCycle - start, length - 1);
 	}
 
@@ -47,5 +53,6 @@ final class FrameClock
 		lastAnimation = Integer.MIN_VALUE;
 		lastFrame = Integer.MIN_VALUE;
 		start = 0;
+		lastPoll = 0;
 	}
 }

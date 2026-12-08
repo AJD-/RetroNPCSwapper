@@ -234,6 +234,63 @@ public class RetroModelCacheSmoothingTest
 		verify(client).applyTransformations(base, action, 2, pose, 7);
 	}
 
+	@Test
+	public void testHiddenActionStartPosesThePoseAlone()
+	{
+		cache.pose(npc(ACTION_ID, 0, POSE_ID, 7));
+
+		verify(client).applyTransformations(base, null, 0, pose, 7);
+	}
+
+	@Test
+	public void testHiddenActionStartStillShowsLaterFrames()
+	{
+		cache.pose(npc(ACTION_ID, 1, POSE_ID, 7));
+
+		verify(client).applyTransformations(base, action, 1, pose, 7);
+	}
+
+	@Test
+	public void testHiddenActionStartBlendsThePoseWhileSmoothing()
+	{
+		smoothing.setEnabled(true);
+		when(client.getGameCycle()).thenReturn(50);
+
+		cache.pose(npc(ACTION_ID, 0, POSE_ID, 3));
+
+		verify(client).applyTransformations(base, pose, RetroFrameTiming.pack(3, 0, true), null, 0);
+	}
+
+	/** The injected bundle plus an action clip that shifts the mesh 50 along x on every frame. */
+	private void installInjectedWithAction()
+	{
+		RetroAssetBundle plain = bundle();
+		RetroClip actionClip = new RetroClip(ACTION_ID, 2,
+			new int[][]{{0, 1}, {0, 1}},
+			new int[][]{{0, 50}, {0, 50}},
+			new int[][]{{0, 0}, {0, 0}},
+			new int[][]{{0, 0}, {0, 0}});
+		java.util.Map<Integer, RetroClip> clips = new java.util.HashMap<>();
+		clips.put(POSE_ID, plain.getClip(POSE_ID));
+		clips.put(ACTION_ID, actionClip);
+		cache.setUseInjectionPipeline(true);
+		cache.setBundle(new RetroAssetBundle(Collections.singletonMap(MODEL_ID, plain.getMesh(MODEL_ID)),
+			Collections.singletonMap(2, plain.getRig(2)), clips));
+		RetroNpcData npcData = RetroNpcData.builder()
+			.category(RetroNpcCategory.COWS)
+			.retroModelIds(new int[]{MODEL_ID})
+			.build();
+		assertTrue(cache.ensureBuilt(NPC_ID, npcData));
+	}
+
+	@Test
+	public void testInjectedHiddenActionStartHoldsThePose()
+	{
+		installInjectedWithAction();
+		assertArrayEquals(new float[]{0f, 100f}, cache.pose(npc(ACTION_ID, 0, POSE_ID, 0)).getVerticesX(), 0.01f);
+		assertArrayEquals(new float[]{50f, 150f}, cache.pose(npc(ACTION_ID, 1, POSE_ID, 0)).getVerticesX(), 0.01f);
+	}
+
 	/** Swaps in a one-mesh bundle and builds the NPC down the injected path, idling on POSE_ID. */
 	/** A two-vertex mesh whose clip translates it 10 along x on frame 1. */
 	private static RetroAssetBundle bundle()
