@@ -353,6 +353,10 @@ public class RetroModelCache
 		Animation pose = animation(npc.getPoseAnimation());
 		int actionFrame = npc.getAnimationFrame();
 		int poseFrame = npc.getPoseAnimationFrame();
+		if (actionStartHidden(npc, npc.getAnimation(), actionFrame, action == null ? 0 : action.getNumFrames()))
+		{
+			action = null;
+		}
 		boolean acting = acting(action, actionFrame);
 		Animation single = acting ? action : pose;
 		int frame = acting ? actionFrame : poseFrame;
@@ -388,6 +392,18 @@ public class RetroModelCache
 		// than at the consumer.
 		injected.copyFrom(posed);
 		return injected;
+	}
+
+	/** True while a multi-frame action sits on frame 0; the client may be holding it back on a delay. */
+	private boolean actionStartHidden(NPC npc, int animation, int frame, int frameCount)
+	{
+		ActionStart start = clocks(npc).start;
+		if (animation == -1 || frame < 0 || frame >= frameCount)
+		{
+			start.reset();
+			return false;
+		}
+		return start.hidden(animation, frame, frameCount);
 	}
 
 	private NpcClocks clocks(NPC npc)
@@ -863,6 +879,10 @@ public class RetroModelCache
 		}
 
 		boolean acting = true;
+		if (actionStartHidden(npc, action, frame, clip == null ? 0 : clip.getFrameCount()))
+		{
+			clip = null;
+		}
 		if (clip == null || !clip.hasFrame(frame))
 		{
 			int pose = npc.getPoseAnimation();
@@ -961,6 +981,7 @@ public class RetroModelCache
 	{
 		final FrameClock action = new FrameClock();
 		final FrameClock pose = new FrameClock();
+		final ActionStart start = new ActionStart();
 	}
 
 	/**
