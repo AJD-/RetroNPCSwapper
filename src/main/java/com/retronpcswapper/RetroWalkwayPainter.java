@@ -122,6 +122,7 @@ class RetroWalkwayPainter
 			boolean[][] floor = new boolean[size][size];
 			boolean[][] half = new boolean[size][size];
 			int[][] battlements = new int[size][size];
+			int[][] walls = new int[size][size];
 			for (int x = 0; x < size; x++)
 			{
 				for (int y = 0; y < size; y++)
@@ -132,6 +133,7 @@ class RetroWalkwayPainter
 						continue;
 					}
 					battlements[x][y] = battlementSides(tile);
+					walls[x][y] = battlements[x][y] | wallSides(tile);
 					boolean open = overlay(overlays, level, x + overlayOffset, y + overlayOffset) == LIVE_FLOOR
 						&& overlay(overlays, level + 1, x + overlayOffset, y + overlayOffset) == 0;
 					floor[x][y] = open && tile.getSceneTilePaint() != null;
@@ -139,7 +141,7 @@ class RetroWalkwayPainter
 				}
 			}
 
-			boolean[][] walkway = walkway(floor, battlements);
+			boolean[][] walkway = walkway(floor, battlements, walls);
 			int floors = 0;
 			int before = painted.size();
 			for (int x = 0; x < size; x++)
@@ -386,6 +388,13 @@ class RetroWalkwayPainter
 		return 0;
 	}
 
+	/** The tile edges any wall stands on. */
+	private static int wallSides(Tile tile)
+	{
+		WallObject wall = tile.getWallObject();
+		return wall == null ? 0 : (wall.getOrientationA() | wall.getOrientationB()) & (WEST | NORTH | EAST | SOUTH);
+	}
+
 	private static boolean isBattlement(int id)
 	{
 		switch (id)
@@ -400,16 +409,22 @@ class RetroWalkwayPainter
 		}
 	}
 
+	/** How wide a walkway between a battlement and a building's wall runs, and a tower's top. */
+	private static final int WIDEST_BESIDE_WALL = 2;
+	private static final int WIDEST_TOWER = 4;
+
 	/**
-	 * The walkway tiles: floor one tile wide with a battlement closing it on both sides - on its
-	 * own edge, or on the facing edge of the tile beside it - then, for the corners where two
-	 * walkways meet, floor with walkway beside it on both axes. Wider floor is a tower top, which
-	 * 2005 left bare.
+	 * The walkway tiles. Floor one tile wide with a battlement closing it on both sides - on its
+	 * own edge, or on the facing edge of the tile beside it - and, for the corners where two such
+	 * walkways meet, floor with walkway beside it on both axes. Then floor up to two wide between
+	 * a battlement and any wall, where the walkway runs along a building; a tower's top, floor
+	 * with battlements within four tiles on all four sides; and their corners, beside a battlement.
 	 *
 	 * @param floor       whether each tile is the live walkway floor, flat, with nothing built over it
 	 * @param battlements the edges of each tile a battlement stands on
+	 * @param walls       the edges of each tile any wall stands on, battlements among them
 	 */
-	static boolean[][] walkway(boolean[][] floor, int[][] battlements)
+	static boolean[][] walkway(boolean[][] floor, int[][] battlements, int[][] walls)
 	{
 		int size = floor.length;
 		boolean[][] walkway = new boolean[size][size];
@@ -441,7 +456,83 @@ class RetroWalkwayPainter
 				}
 			}
 		}
+
+		boolean[][] wider = new boolean[size][size];
+		for (int x = 0; x < size; x++)
+		{
+			for (int y = 0; y < floor[x].length; y++)
+			{
+				wider[x][y] = floor[x][y] && !walkway[x][y]
+					&& (besideWall(floor, battlements, walls, x, y, 1, 0, EAST, WEST)
+					|| besideWall(floor, battlements, walls, x, y, 0, 1, NORTH, SOUTH)
+					|| reach(floor, battlements, x, y, 1, 0, EAST, WEST, WIDEST_TOWER) >= 0
+					&& reach(floor, battlements, x, y, -1, 0, WEST, EAST, WIDEST_TOWER) >= 0
+					&& reach(floor, battlements, x, y, 0, 1, NORTH, SOUTH, WIDEST_TOWER) >= 0
+					&& reach(floor, battlements, x, y, 0, -1, SOUTH, NORTH, WIDEST_TOWER) >= 0);
+			}
+		}
+		for (int x = 0; x < size; x++)
+		{
+			for (int y = 0; y < floor[x].length; y++)
+			{
+				walkway[x][y] |= wider[x][y];
+			}
+		}
+		grew = true;
+		while (grew)
+		{
+			grew = false;
+			for (int x = 0; x < size; x++)
+			{
+				for (int y = 0; y < floor[x].length; y++)
+				{
+					if (floor[x][y] && !walkway[x][y] && besideBattlement(battlements, x, y)
+						&& (is(walkway, x - 1, y) || is(walkway, x + 1, y))
+						&& (is(walkway, x, y - 1) || is(walkway, x, y + 1)))
+					{
+						walkway[x][y] = true;
+						grew = true;
+					}
+				}
+			}
+		}
 		return walkway;
+	}
+
+	/** Whether floor runs between a wall on each side of one axis, at least one of them a battlement. */
+	private static boolean besideWall(boolean[][] floor, int[][] battlements, int[][] walls,
+		int x, int y, int dx, int dy, int side, int facing)
+	{
+		int ahead = reach(floor, walls, x, y, dx, dy, side, facing, WIDEST_BESIDE_WALL);
+		int behind = reach(floor, walls, x, y, -dx, -dy, facing, side, WIDEST_BESIDE_WALL);
+		return ahead >= 0 && behind >= 0 && ahead + behind < WIDEST_BESIDE_WALL
+			&& (closed(battlements, x + dx * ahead, y + dy * ahead, dx, dy, side, facing)
+			|| closed(battlements, x - dx * behind, y - dy * behind, -dx, -dy, facing, side));
+	}
+
+	/** How many floor tiles lie between a tile and the wall closing it on one side, or -1 for none in reach. */
+	private static int reach(boolean[][] floor, int[][] walls, int x, int y, int dx, int dy, int side, int facing, int widest)
+	{
+		for (int step = 0; step < widest; step++)
+		{
+			int tx = x + dx * step;
+			int ty = y + dy * step;
+			if (!is(floor, tx, ty))
+			{
+				return -1;
+			}
+			if (closed(walls, tx, ty, dx, dy, side, facing))
+			{
+				return step;
+			}
+		}
+		return -1;
+	}
+
+	private static boolean besideBattlement(int[][] battlements, int x, int y)
+	{
+		return closed(battlements, x, y, 1, 0, EAST, WEST) || closed(battlements, x, y, -1, 0, WEST, EAST)
+			|| closed(battlements, x, y, 0, 1, NORTH, SOUTH) || closed(battlements, x, y, 0, -1, SOUTH, NORTH);
 	}
 
 	private static boolean closed(int[][] battlements, int x, int y, int dx, int dy, int side, int facing)

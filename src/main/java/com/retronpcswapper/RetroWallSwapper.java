@@ -91,7 +91,7 @@ public class RetroWallSwapper implements RenderCallback
 	 */
 	private volatile Set<RetroWall.Family> active = Collections.emptySet();
 
-	/** Repainted meshes by live model id. Replaced whole; volatile for {@link #drawObject}. */
+	/** Repainted meshes by {@link RetroWall#meshKey}. Replaced whole; volatile for {@link #drawObject}. */
 	private volatile Map<Integer, RetroMesh> meshes = Collections.emptyMap();
 
 	/** Every listed wall in the loaded scene, with the stand-ins drawn in its place. */
@@ -141,18 +141,40 @@ public class RetroWallSwapper implements RenderCallback
 	@Override
 	public boolean drawObject(Scene scene, TileObject object)
 	{
-		return !shouldHide(object, active, meshes);
+		return !shouldHide(scene, object, active, meshes);
 	}
 
 	/** Whether the renderer leaves a scene object out: a listed wall this can draw, of an active family. */
-	static boolean shouldHide(TileObject object, Set<RetroWall.Family> active, Map<Integer, RetroMesh> meshes)
+	static boolean shouldHide(Scene scene, TileObject object, Set<RetroWall.Family> active, Map<Integer, RetroMesh> meshes)
 	{
 		if (active.isEmpty())
 		{
 			return false;
 		}
 		RetroWall wall = RetroWall.forObject(object.getId());
-		return wall != null && active.contains(wall.getFamily()) && canDraw(parts(object, wall), meshes);
+		return wall != null && active.contains(wall.getFamily()) && material(wall, object, scene) != RetroRoofMaterials.NONE
+			&& canDraw(wall, parts(object, wall), meshes);
+	}
+
+	/**
+	 * The texture a roof's shingle is swapped for, {@link RetroRoofMaterials#NONE} where 2005 had no
+	 * roof near and the live one stays. A wall's own texture otherwise.
+	 * <p>
+	 * The tile is read off the scene the object is in, which while a scene loads is not yet the
+	 * one the client's world locations are worked out from.
+	 */
+	static int material(RetroWall wall, TileObject object, Scene scene)
+	{
+		if (wall.getFamily() != RetroWall.Family.VARROCK_ROOF)
+		{
+			return wall.getFamily().texture();
+		}
+		if (scene == null)
+		{
+			return RetroRoofMaterials.NONE;
+		}
+		return RetroRoofMaterials.at(scene.getBaseX() + (object.getX() >> Perspective.LOCAL_COORD_BITS),
+			scene.getBaseY() + (object.getY() >> Perspective.LOCAL_COORD_BITS));
 	}
 
 	/**
@@ -213,7 +235,7 @@ public class RetroWallSwapper implements RenderCallback
 		}
 	}
 
-	static boolean canDraw(List<Part> parts, Map<Integer, RetroMesh> meshes)
+	static boolean canDraw(RetroWall wall, List<Part> parts, Map<Integer, RetroMesh> meshes)
 	{
 		if (parts.isEmpty())
 		{
@@ -221,7 +243,7 @@ public class RetroWallSwapper implements RenderCallback
 		}
 		for (Part part : parts)
 		{
-			if (part.getModel() == -1 || !meshes.containsKey(part.getModel()))
+			if (part.getModel() == -1 || !meshes.containsKey(wall.meshKey(part.getModel())))
 			{
 				return false;
 			}
@@ -235,17 +257,17 @@ public class RetroWallSwapper implements RenderCallback
 		apply(Collections.emptySet());
 
 		Map<Integer, RetroMesh> loaded = new HashMap<>();
-		for (int model : RetroWall.modelIds())
+		for (int key : RetroWall.meshKeys())
 		{
-			RetroMesh mesh = bundle.getMesh(RetroAssetBundle.REPAINTED_WALL_KEY_BASE + model);
+			RetroMesh mesh = bundle.getMesh(RetroAssetBundle.REPAINTED_WALL_KEY_BASE + key);
 			if (mesh != null)
 			{
-				loaded.put(model, mesh);
+				loaded.put(key, mesh);
 			}
 		}
-		if (loaded.size() < RetroWall.modelIds().size())
+		if (loaded.size() < RetroWall.meshKeys().size())
 		{
-			log.debug("Bundle has {} of {} repainted wall meshes", loaded.size(), RetroWall.modelIds().size());
+			log.debug("Bundle has {} of {} repainted wall meshes", loaded.size(), RetroWall.meshKeys().size());
 		}
 		pieces.clear();
 		carried.clear();
@@ -304,8 +326,10 @@ public class RetroWallSwapper implements RenderCallback
 			return;
 		}
 
+		WorldView worldView = object.getWorldView();
+		int material = material(wall, object, worldView == null ? null : worldView.getScene());
 		List<Part> parts = parts(object, wall);
-		if (!canDraw(parts, meshes))
+		if (material == RetroRoofMaterials.NONE || !canDraw(wall, parts, meshes))
 		{
 			return;
 		}
@@ -313,7 +337,7 @@ public class RetroWallSwapper implements RenderCallback
 		List<RetroWallController> standIns = new ArrayList<>(parts.size());
 		for (Part part : parts)
 		{
-			Model carrier = wall.contoured ? contoured(wall, part, object) : shared(wall, part);
+			Model carrier = wall.contoured ? contoured(wall, part, object, material) : shared(wall, part, material);
 			if (carrier == null)
 			{
 				log.debug("No carrier for wall {} at {}; the live wall is hidden without a stand-in",
@@ -550,9 +574,9 @@ public class RetroWallSwapper implements RenderCallback
 	}
 
 	/** The carrier walls of one definition share for a part. */
-	private Model shared(RetroWall wall, Part part)
+	private Model shared(RetroWall wall, Part part, int material)
 	{
-		Piece piece = piece(wall, part);
+		Piece piece = piece(wall, part, material);
 		return piece == null ? null : piece.getCarrier();
 	}
 
@@ -561,9 +585,9 @@ public class RetroWallSwapper implements RenderCallback
 	 * contoured to the tiles under this placement. Lit before it is contoured, as the client lights
 	 * the model and then bends it.
 	 */
-	private Model contoured(RetroWall wall, Part part, TileObject object)
+	private Model contoured(RetroWall wall, Part part, TileObject object, int material)
 	{
-		Piece piece = piece(wall, part);
+		Piece piece = piece(wall, part, material);
 		Model carrier = piece == null ? null : carrier(wall, part);
 		if (carrier == null)
 		{
@@ -611,9 +635,10 @@ public class RetroWallSwapper implements RenderCallback
 		}
 	}
 
-	private Piece piece(RetroWall wall, Part part)
+	private Piece piece(RetroWall wall, Part part, int material)
 	{
-		long key = (long) wall.objectId << 32 | (long) part.getModel() << 8
+		// A model id fits 18 bits, a texture id 6
+		long key = (long) wall.objectId << 32 | (long) material << 26 | (long) part.getModel() << 8
 			| part.getType() << 3 | part.getQuarterTurns() << 1 | (part.isMirrored() ? 1 : 0);
 		Piece piece = pieces.get(key);
 		if (piece != null)
@@ -621,7 +646,7 @@ public class RetroWallSwapper implements RenderCallback
 			return piece;
 		}
 
-		RetroMesh mesh = meshes.get(part.getModel());
+		RetroMesh mesh = meshes.get(wall.meshKey(part.getModel()));
 		Model carrier = mesh == null ? null : carrier(wall, part);
 		if (carrier == null)
 		{
@@ -629,6 +654,10 @@ public class RetroWallSwapper implements RenderCallback
 		}
 
 		RetroMesh placedMesh = place(mesh, wall, part.getQuarterTurns(), part.isMirrored() ^ wall.mirrored);
+		if (wall.getFamily() == RetroWall.Family.VARROCK_ROOF)
+		{
+			placedMesh = retextured(placedMesh, RetroWall.SHINGLE_TEXTURE, material);
+		}
 		int[][] colors = light(placedMesh, wall);
 		RetroModel model = new RetroModel();
 		model.bind(placedMesh, colors[0], colors[1], colors[2]);
@@ -717,6 +746,30 @@ public class RetroWallSwapper implements RenderCallback
 			mesh.getTextureCoords(), mesh.getTexIndices1(), mesh.getTexIndices2(), mesh.getTexIndices3(),
 			mesh.getVertexGroups());
 		return RetroScenerySwapper.recolor(placed, wall.recolorFind, wall.recolorReplace);
+	}
+
+	/** A mesh with one texture swapped for another. Shares everything else. */
+	static RetroMesh retextured(RetroMesh mesh, int from, int to)
+	{
+		short[] textures = mesh.getFaceTextures();
+		if (textures == null)
+		{
+			return mesh;
+		}
+		textures = textures.clone();
+		for (int f = 0; f < textures.length; f++)
+		{
+			if (textures[f] == from)
+			{
+				textures[f] = (short) to;
+			}
+		}
+		return new RetroMesh(mesh.getId(), mesh.getPriority(), mesh.getVerticesX(), mesh.getVerticesY(), mesh.getVerticesZ(),
+			mesh.getFaceIndices1(), mesh.getFaceIndices2(), mesh.getFaceIndices3(),
+			mesh.getFaceColors(), mesh.getFaceRenderTypes(), mesh.getFaceTransparencies(),
+			mesh.getFaceRenderPriorities(), textures,
+			mesh.getTextureCoords(), mesh.getTexIndices1(), mesh.getTexIndices2(), mesh.getTexIndices3(),
+			mesh.getVertexGroups());
 	}
 
 	/**

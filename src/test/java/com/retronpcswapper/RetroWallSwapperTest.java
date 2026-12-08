@@ -44,6 +44,7 @@ import java.util.Map;
 import java.util.Set;
 import net.runelite.api.DecorativeObject;
 import net.runelite.api.GameObject;
+import net.runelite.api.Scene;
 import net.runelite.api.WallObject;
 import net.runelite.api.gameval.ObjectID;
 import org.junit.Test;
@@ -52,6 +53,7 @@ public class RetroWallSwapperTest
 {
 	private static final Set<RetroWall.Family> ALL = EnumSet.allOf(RetroWall.Family.class);
 	private static final Set<RetroWall.Family> NONE = Collections.emptySet();
+	private static final Scene SCENE = mock(Scene.class);
 
 	private static int config(int type, int orientation)
 	{
@@ -79,9 +81,9 @@ public class RetroWallSwapperTest
 	{
 		RetroMesh mesh = quad();
 		Map<Integer, RetroMesh> meshes = new HashMap<>();
-		for (int model : RetroWall.modelIds())
+		for (int key : RetroWall.meshKeys())
 		{
-			meshes.put(model, mesh);
+			meshes.put(key, mesh);
 		}
 		return meshes;
 	}
@@ -135,8 +137,8 @@ public class RetroWallSwapperTest
 		RetroWall buttress = RetroWall.forObject(ObjectID.FAI_VARROCK_BUTRESS);
 		assertEquals(Arrays.asList(new RetroWallSwapper.Part(10, 24642, 3, false), new RetroWallSwapper.Part(10, 24643, 3, false)),
 			RetroWallSwapper.parts(10, 3, false, buttress));
-		assertTrue(RetroWallSwapper.shouldHide(gameObject(ObjectID.FAI_VARROCK_BUTRESS, config(10, 3)), ALL, allMeshes()));
-		assertFalse(RetroWallSwapper.shouldHide(gameObject(ObjectID.FAI_VARROCK_BUTRESS, config(11, 3)), ALL, allMeshes()));
+		assertTrue(RetroWallSwapper.shouldHide(SCENE, gameObject(ObjectID.FAI_VARROCK_BUTRESS, config(10, 3)), ALL, allMeshes()));
+		assertFalse(RetroWallSwapper.shouldHide(SCENE, gameObject(ObjectID.FAI_VARROCK_BUTRESS, config(11, 3)), ALL, allMeshes()));
 	}
 
 	/** The tuft is grey until the definition recolours it green, so it is bundled as it is. */
@@ -152,8 +154,8 @@ public class RetroWallSwapperTest
 	public void testAListedWallIsHiddenOnlyWhileActive()
 	{
 		WallObject wall = wallObject(ObjectID.FAI_VARROCK_CASTLE_INTERIOR, config(0, 1));
-		assertTrue(RetroWallSwapper.shouldHide(wall, ALL, allMeshes()));
-		assertFalse(RetroWallSwapper.shouldHide(wall, NONE, allMeshes()));
+		assertTrue(RetroWallSwapper.shouldHide(SCENE, wall, ALL, allMeshes()));
+		assertFalse(RetroWallSwapper.shouldHide(SCENE, wall, NONE, allMeshes()));
 	}
 
 	/** Without its mesh a wall would vanish with nothing in its place. */
@@ -161,7 +163,7 @@ public class RetroWallSwapperTest
 	public void testAWallWithoutItsMeshIsNotHidden()
 	{
 		WallObject wall = wallObject(ObjectID.FAI_VARROCK_CASTLE_INTERIOR, config(0, 1));
-		assertFalse(RetroWallSwapper.shouldHide(wall, ALL, Collections.emptyMap()));
+		assertFalse(RetroWallSwapper.shouldHide(SCENE, wall, ALL, Collections.emptyMap()));
 	}
 
 	/** CASTLE_INTERIOR_TERM has no corner model, so a corner of it is left as it is. */
@@ -169,25 +171,25 @@ public class RetroWallSwapperTest
 	public void testATypeTheDefinitionLacksIsNotHidden()
 	{
 		WallObject corner = wallObject(ObjectID.FAI_VARROCK_CASTLE_INTERIOR_TERM, config(2, 0));
-		assertFalse(RetroWallSwapper.shouldHide(corner, ALL, allMeshes()));
+		assertFalse(RetroWallSwapper.shouldHide(SCENE, corner, ALL, allMeshes()));
 	}
 
 	@Test
 	public void testUnlistedObjectsAreLeftAlone()
 	{
-		assertFalse(RetroWallSwapper.shouldHide(wallObject(ObjectID.FAI_VARROCK_FENCE, config(0, 0)), ALL, allMeshes()));
-		assertFalse(RetroWallSwapper.shouldHide(wallObject(ObjectID.FAI_VARROCK_CASTLE_DOOR, config(0, 0)), ALL, allMeshes()));
-		assertFalse(RetroWallSwapper.shouldHide(wallObject(ObjectID.FAI_VARROCK_BLACKSMITHS_SMALL_WALL, config(0, 0)), ALL, allMeshes()));
+		assertFalse(RetroWallSwapper.shouldHide(SCENE, wallObject(ObjectID.FAI_VARROCK_FENCE, config(0, 0)), ALL, allMeshes()));
+		assertFalse(RetroWallSwapper.shouldHide(SCENE, wallObject(ObjectID.FAI_VARROCK_CASTLE_DOOR, config(0, 0)), ALL, allMeshes()));
+		assertFalse(RetroWallSwapper.shouldHide(SCENE, wallObject(ObjectID.FAI_VARROCK_BLACKSMITHS_SMALL_WALL, config(0, 0)), ALL, allMeshes()));
 	}
 
 	@Test
 	public void testDiagonalWallsAndNothingElseAreHiddenAsGameObjects()
 	{
-		assertTrue(RetroWallSwapper.shouldHide(gameObject(ObjectID.FAI_VARROCK_CASTLE_INTERIOR, config(9, 0)), ALL, allMeshes()));
-		assertFalse(RetroWallSwapper.shouldHide(gameObject(ObjectID.FAI_VARROCK_CASTLE_INTERIOR, config(10, 0)), ALL, allMeshes()));
+		assertTrue(RetroWallSwapper.shouldHide(SCENE, gameObject(ObjectID.FAI_VARROCK_CASTLE_INTERIOR, config(9, 0)), ALL, allMeshes()));
+		assertFalse(RetroWallSwapper.shouldHide(SCENE, gameObject(ObjectID.FAI_VARROCK_CASTLE_INTERIOR, config(10, 0)), ALL, allMeshes()));
 		DecorativeObject decoration = mock(DecorativeObject.class);
 		when(decoration.getId()).thenReturn(ObjectID.FAI_VARROCK_CASTLE_INTERIOR);
-		assertFalse(RetroWallSwapper.shouldHide(decoration, ALL, allMeshes()));
+		assertFalse(RetroWallSwapper.shouldHide(SCENE, decoration, ALL, allMeshes()));
 	}
 
 	/** Mirroring flips z and swaps two corners, so the face still faces the way it did, reflected. */
@@ -246,11 +248,12 @@ public class RetroWallSwapperTest
 			bundle = RetroAssetCodec.read(in);
 		}
 
-		for (int model : RetroWall.modelIds())
+		for (int key : RetroWall.meshKeys())
 		{
-			RetroMesh mesh = bundle.getMesh(RetroAssetBundle.REPAINTED_WALL_KEY_BASE + model);
+			int model = RetroWall.modelOfKey(key);
+			RetroMesh mesh = bundle.getMesh(RetroAssetBundle.REPAINTED_WALL_KEY_BASE + key);
 			assertNotNull("repainted wall mesh " + model, mesh);
-			assertTrue("mesh " + model + " carries no texture", RetroWall.isKept(model) || hasBrickTexture(mesh));
+			assertTrue("mesh " + model + " carries no texture", RetroWall.isKept(model) || hasTexture(mesh, RetroWall.familyOfKey(key).texture()));
 		}
 	}
 
@@ -272,7 +275,7 @@ public class RetroWallSwapperTest
 		}
 	}
 
-	private static boolean hasBrickTexture(RetroMesh mesh)
+	private static boolean hasTexture(RetroMesh mesh, int wanted)
 	{
 		short[] textures = mesh.getFaceTextures();
 		if (textures == null)
@@ -281,7 +284,7 @@ public class RetroWallSwapperTest
 		}
 		for (short texture : textures)
 		{
-			if (texture == 2)
+			if (texture == wanted)
 			{
 				return true;
 			}
@@ -305,8 +308,8 @@ public class RetroWallSwapperTest
 		WallObject varrock = wallObject(ObjectID.FAI_VARROCK_CASTLE_INTERIOR, config(0, 1));
 		WallObject falador = wallObject(ObjectID.FAI_FALADOR_WALLS, config(0, 1));
 		Set<RetroWall.Family> faladorOnly = EnumSet.of(RetroWall.Family.FALADOR);
-		assertTrue(RetroWallSwapper.shouldHide(falador, faladorOnly, allMeshes()));
-		assertFalse(RetroWallSwapper.shouldHide(varrock, faladorOnly, allMeshes()));
+		assertTrue(RetroWallSwapper.shouldHide(SCENE, falador, faladorOnly, allMeshes()));
+		assertFalse(RetroWallSwapper.shouldHide(SCENE, varrock, faladorOnly, allMeshes()));
 	}
 
 	/**
@@ -327,6 +330,15 @@ public class RetroWallSwapperTest
 		assertFalse(RetroWall.Family.FALADOR.isStone(woodenFrame));
 		assertFalse(RetroWall.Family.FALADOR.isStone(blueGlass));
 		assertFalse(RetroWall.Family.VARROCK.isStone(8377));
+		// The poor quarter: tinted greys and the room side's plaster too, not its skirting or frames
+		assertFalse(RetroWall.Family.VARROCK.isStone(10401));
+		assertTrue(RetroWall.Family.VARROCK_POOR.isStone(varrockGrey));
+		assertTrue(RetroWall.Family.VARROCK_POOR.isStone(10401));
+		assertTrue(RetroWall.Family.VARROCK_POOR.isStone(10407));
+		assertTrue(RetroWall.Family.VARROCK_POOR.isStone(8377));
+		assertFalse(RetroWall.Family.VARROCK_POOR.isStone(8078));
+		assertFalse(RetroWall.Family.VARROCK_POOR.isStone(10638));
+		assertFalse(RetroWall.Family.VARROCK_POOR.isStone(woodenFrame));
 		// Falador's room plaster and skirting
 		assertFalse(RetroWall.Family.FALADOR.isStone(42 << 10 | 115));
 		assertFalse(RetroWall.Family.FALADOR.isStone(5 << 10 | 1 << 7 | 61));
@@ -336,9 +348,9 @@ public class RetroWallSwapperTest
 	@Test
 	public void testEveryModelBelongsToOneTown()
 	{
-		for (int model : RetroWall.modelIds())
+		for (int key : RetroWall.meshKeys())
 		{
-			assertNotNull("model " + model, RetroWall.familyOf(model));
+			assertNotNull("mesh " + key, RetroWall.familyOfKey(key));
 		}
 	}
 
@@ -349,7 +361,55 @@ public class RetroWallSwapperTest
 		RetroWall edge = RetroWall.forObject(ObjectID.FAI_FALADOR_ROOF_EDGE);
 		assertEquals(Collections.singletonList(new RetroWallSwapper.Part(18, edge.modelFor(18), 2, false)),
 			RetroWallSwapper.parts(18, 2, false, edge));
-		assertTrue(RetroWallSwapper.shouldHide(gameObject(ObjectID.FAI_FALADOR_ROOF_EDGE, config(18, 2)), ALL, allMeshes()));
-		assertFalse(RetroWallSwapper.shouldHide(gameObject(ObjectID.FAI_FALADOR_ROOF_EDGE, config(12, 2)), ALL, allMeshes()));
+		assertTrue(RetroWallSwapper.shouldHide(SCENE, gameObject(ObjectID.FAI_FALADOR_ROOF_EDGE, config(18, 2)), ALL, allMeshes()));
+		assertFalse(RetroWallSwapper.shouldHide(SCENE, gameObject(ObjectID.FAI_FALADOR_ROOF_EDGE, config(12, 2)), ALL, allMeshes()));
+	}
+	/** A Varrock roof is swapped only where 2005 roofed the tile, in that roof's texture. */
+	@Test
+	public void testARoofTakesItsTilesMaterial()
+	{
+		RetroRoofMaterials.set(new RetroRoofMaterials(3200, 3400, 2, 1, new byte[]{16, 0}));
+		try
+		{
+			RetroWall roof = RetroWall.forObject(ObjectID.FAI_VARROCK_ROOFKIT_SLATE);
+			Scene scene = mock(Scene.class);
+			when(scene.getBaseX()).thenReturn(3190);
+			when(scene.getBaseY()).thenReturn(3390);
+			GameObject roofed = roofAt(10, 10);
+			GameObject bare = roofAt(11, 10);
+			// Out in the ring beyond the scene, where local coordinates run negative
+			GameObject elsewhere = roofAt(-3, 10);
+
+			assertEquals(16, RetroWallSwapper.material(roof, roofed, scene));
+			assertTrue(RetroWallSwapper.shouldHide(scene, roofed, ALL, allMeshes()));
+			assertFalse(RetroWallSwapper.shouldHide(scene, bare, ALL, allMeshes()));
+			assertFalse(RetroWallSwapper.shouldHide(scene, elsewhere, ALL, allMeshes()));
+			assertFalse(RetroWallSwapper.shouldHide(null, roofed, ALL, allMeshes()));
+		}
+		finally
+		{
+			RetroRoofMaterials.set(null);
+		}
+	}
+
+	/** A roof piece in the middle of a scene tile. */
+	private static GameObject roofAt(int sceneX, int sceneY)
+	{
+		GameObject roof = gameObject(ObjectID.FAI_VARROCK_ROOFKIT_SLATE, config(12, 0));
+		when(roof.getX()).thenReturn(sceneX * 128 + 64);
+		when(roof.getY()).thenReturn(sceneY * 128 + 64);
+		return roof;
+	}
+
+	@Test
+	public void testRetexturingSwapsOneTextureOnly()
+	{
+		RetroMesh mesh = new RetroMesh(1, 0,
+			new float[]{0, 10, 0}, new float[]{0, 0, -10}, new float[]{10, 10, 10},
+			new int[]{0, 0}, new int[]{1, 1}, new int[]{2, 2},
+			new short[]{100, 100}, null, null, null, new short[]{45, 2}, null, null, null, null, new int[0][]);
+		RetroMesh tiled = RetroWallSwapper.retextured(mesh, RetroWall.SHINGLE_TEXTURE, 6);
+		assertArrayEquals(new short[]{6, 2}, tiled.getFaceTextures());
+		assertArrayEquals(new short[]{45, 2}, mesh.getFaceTextures());
 	}
 }

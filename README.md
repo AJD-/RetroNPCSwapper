@@ -66,7 +66,7 @@ Under **Scenery**:
 - **Dairy cows**
 - **Fishing spots** - Excluding sailing-specific spots
 - **Stone circle** — the henges and dolmen south of Varrock
-- **Varrock walls**
+- **Varrock** — walls, wall walkways, shields, banners and roofs
 - **Falador walls**
 
 ![config](img/retronpcswapperconfig.png)
@@ -92,8 +92,9 @@ Scenery stand-ins draw over the live object, which stays in the scene: its click
 options are the live ones. Scenery is lit with its 2005 values, so it can read a shade darker than
 the live objects around it. Varrock's and Falador's walls keep their current shapes, placements and lighting; only their
 stone is repainted, and its roofs and floors are left as they are - but for the walkways along the top of
-Varrock's walls, which are laid in the 2005 wooden floor at their current height, and Varrock's shields, banners and
-standards, which are drawn as their 2005 counterparts. The minimap is unchanged.
+Varrock's walls, which are laid in the 2005 wooden floor at their current height, Varrock's shields, banners and
+standards, which are drawn as their 2005 counterparts, and Varrock's roofs, which keep their shape and take the
+tiles, planks, thatch or slate the 2005 building on the same spot had. The minimap is unchanged.
 
 <details>
 <summary>How it works</summary>

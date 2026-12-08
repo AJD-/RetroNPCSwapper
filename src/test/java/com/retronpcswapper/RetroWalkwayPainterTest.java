@@ -57,10 +57,77 @@ public class RetroWalkwayPainterTest
 
 	private final boolean[][] floor = new boolean[SIZE][SIZE];
 	private final int[][] battlements = new int[SIZE][SIZE];
+	private final int[][] houseWalls = new int[SIZE][SIZE];
 
 	private boolean[][] walkway()
 	{
-		return RetroWalkwayPainter.walkway(floor, battlements);
+		int[][] walls = new int[SIZE][SIZE];
+		for (int x = 0; x < SIZE; x++)
+		{
+			for (int y = 0; y < SIZE; y++)
+			{
+				walls[x][y] = battlements[x][y] | houseWalls[x][y];
+			}
+		}
+		return RetroWalkwayPainter.walkway(floor, battlements, walls);
+	}
+
+	/** As at 3229-3236,3381: the battlement on one side, a house's wall on the tile's own far edge. */
+	@Test
+	public void testFloorBetweenABattlementAndAHouseWallIsWalkway()
+	{
+		floor[3][3] = true;
+		battlements[3][2] = NORTH;
+		houseWalls[3][3] = NORTH;
+		// Inside the house, between two of its own walls
+		floor[3][5] = true;
+		houseWalls[3][5] = NORTH | SOUTH;
+		boolean[][] walkway = walkway();
+		assertTrue(walkway[3][3]);
+		assertFalse(walkway[3][5]);
+	}
+
+	/** As at 3237,3381: a corner whose walkway neighbours are both found later in the same pass. */
+	@Test
+	public void testACornerBesideWiderWalkwayIsWalkway()
+	{
+		// A walkway beside a house wall runs east to the corner at 3,3; a two-wide strip runs north from it
+		floor[2][3] = true;
+		battlements[2][2] = NORTH;
+		houseWalls[2][3] = NORTH;
+		for (int y = 4; y < SIZE; y++)
+		{
+			floor[3][y] = true;
+			floor[4][y] = true;
+			houseWalls[3][y] = WEST;
+			battlements[5][y] = WEST;
+		}
+		floor[3][3] = true;
+		battlements[3][2] = NORTH;
+		boolean[][] walkway = walkway();
+		assertTrue(walkway[2][3]);
+		assertTrue(walkway[3][5]);
+		assertTrue(walkway[3][3]);
+	}
+
+	/** As at 3203-3206,3378-3381: four by four, battlements all round. */
+	@Test
+	public void testATowersTopIsWalkway()
+	{
+		for (int i = 2; i <= 5; i++)
+		{
+			for (int j = 2; j <= 5; j++)
+			{
+				floor[i][j] = true;
+			}
+			battlements[1][i] = EAST;
+			battlements[6][i] = WEST;
+			battlements[i][1] = NORTH;
+			battlements[i][6] = SOUTH;
+		}
+		boolean[][] walkway = walkway();
+		assertTrue(walkway[2][2]);
+		assertTrue(walkway[4][3]);
 	}
 
 	/** As measured at 3273,3415: the battlements stand on the tiles either side, facing in. */

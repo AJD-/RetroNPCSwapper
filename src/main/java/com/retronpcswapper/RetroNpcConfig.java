@@ -860,8 +860,8 @@ public interface RetroNpcConfig extends Config
 
 	@ConfigItem(
 		keyName = "swapVarrockWalls",
-		name = "Varrock walls",
-		description = "Draw Varrock's walls in the 2005 brick texture, with the 2005 wall walkways, shields and banners. The walls keep their current shape and placement.",
+		name = "Varrock",
+		description = "Draw Varrock's walls in the 2005 brick texture, with the 2005 wall walkways, shields, banners and roof materials. The walls and roofs keep their current shape and placement.",
 		section = scenerySection,
 		position = 9
 	)

@@ -547,7 +547,11 @@ public class RetroAssetGenerator
 		// mesh to restore on today's layout; the live shapes keep their windows, battlements and ends
 		Spec.keyed("Varrock walls", RetroAssetBundle.REPAINTED_WALL_KEY_BASE,
 				Source.LIVE_REPAINTED, Source.LIVE_REPAINTED,
-				RetroWall.modelIds().stream().mapToInt(Integer::intValue).toArray(), new int[]{})
+				wallModels(RetroWall.Family.VARROCK, RetroWall.Family.FALADOR, RetroWall.Family.VARROCK_ROOF), new int[]{}),
+		// The same live shapes again where the poor quarter shares one: its own stone and texture
+		Spec.keyed("Varrock poor walls", RetroAssetBundle.REPAINTED_WALL_KEY_BASE + RetroWall.Family.VARROCK_POOR.keyOffset(),
+				Source.LIVE_REPAINTED, Source.LIVE_REPAINTED,
+				wallModels(RetroWall.Family.VARROCK_POOR), new int[]{})
 	);
 
 	/**
@@ -582,6 +586,16 @@ public class RetroAssetGenerator
 		RETRO_2006,
 		/** The live cache, repainted by {@link RetroWallRepainter}. Meshes only. */
 		LIVE_REPAINTED
+	}
+
+	/** The live models the families' walls draw. */
+	private static int[] wallModels(RetroWall.Family... families)
+	{
+		List<RetroWall.Family> wanted = Arrays.asList(families);
+		return RetroWall.meshKeys().stream()
+			.filter(key -> wanted.contains(RetroWall.familyOfKey(key)))
+			.mapToInt(RetroWall::modelOfKey)
+			.toArray();
 	}
 
 	public static void main(String[] args) throws IOException
@@ -638,6 +652,7 @@ public class RetroAssetGenerator
 
 			RetroAssetBundle bundle = build(store, retro, retroNov, retro2006);
 			write(bundle);
+			RetroRoofMapGenerator.write(RetroRoofMapGenerator.build(retro, RetroLocDecoder.decodeDefinitions(retroDir)));
 		}
 		finally
 		{
@@ -742,7 +757,7 @@ public class RetroAssetGenerator
 					case LIVE_REPAINTED:
 						part = decodeLiveModel(store, modelId);
 						part = part == null || RetroWall.isKept(modelId) ? part
-							: RetroWallRepainter.repaint(part, RetroWall.familyOf(modelId)::isStone);
+							: RetroWallRepainter.repaint(part, RetroWall.familyOfKey(key - RetroAssetBundle.REPAINTED_WALL_KEY_BASE));
 						break;
 					default:
 						part = decodeLiveModel(store, modelId);

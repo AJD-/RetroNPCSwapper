@@ -29,6 +29,7 @@ import java.awt.geom.Path2D;
 import java.awt.geom.PathIterator;
 import java.awt.geom.Rectangle2D;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -82,6 +83,90 @@ final class RetroWallRepainter
 	static ModelDefinition repaint(ModelDefinition live)
 	{
 		return repaint(live, GREY_STONE);
+	}
+
+	/** Repainted as a family's stone, in that family's texture and cap colour. */
+	static ModelDefinition repaint(ModelDefinition live, com.retronpcswapper.RetroWall.Family family)
+	{
+		if (family == com.retronpcswapper.RetroWall.Family.VARROCK_ROOF)
+		{
+			return reroof(live);
+		}
+		ModelDefinition m = repaint(live, family::isStone);
+		for (int f = 0; f < m.faceCount; f++)
+		{
+			if (m.faceTextures != null && m.faceTextures[f] == BRICK_TEXTURE)
+			{
+				m.faceTextures[f] = (short) family.texture();
+			}
+			else if (m.faceColors[f] == CAP_COLOR)
+			{
+				m.faceColors[f] = (short) family.capColor();
+			}
+		}
+		return m;
+	}
+
+	/**
+	 * A roof with its shingle mapped as 2005 mapped its tiles, the texture's width running down the
+	 * slope where live runs it along the eaves. Nothing else changes. In place.
+	 */
+	static ModelDefinition reroof(ModelDefinition live)
+	{
+		if (live.faceTextures == null || live.textureCoords == null)
+		{
+			return live;
+		}
+		java.util.Set<Integer> turned = new java.util.TreeSet<>();
+		for (int f = 0; f < live.faceCount; f++)
+		{
+			if (live.faceTextures[f] != com.retronpcswapper.RetroWall.SHINGLE_TEXTURE)
+			{
+				continue;
+			}
+			if (live.textureCoords[f] == -1)
+			{
+				throw new IllegalStateException("Model " + live.id + " maps a shingle face by its own corners");
+			}
+			turned.add(live.textureCoords[f] & 0xFF);
+		}
+		for (int coord : turned)
+		{
+			int p = live.texIndices1[coord];
+			int m = live.texIndices2[coord];
+			int n = live.texIndices3[coord];
+			int corner = vertex(live, live.vertexX[m] + live.vertexX[n] - live.vertexX[p],
+				live.vertexY[m] + live.vertexY[n] - live.vertexY[p],
+				live.vertexZ[m] + live.vertexZ[n] - live.vertexZ[p]);
+			live.texIndices1[coord] = (short) m;
+			live.texIndices2[coord] = (short) corner;
+			live.texIndices3[coord] = (short) p;
+		}
+		return live;
+	}
+
+	/** The vertex at a point, added when the model has none there. */
+	private static int vertex(ModelDefinition m, int x, int y, int z)
+	{
+		for (int v = 0; v < m.vertexCount; v++)
+		{
+			if (m.vertexX[v] == x && m.vertexY[v] == y && m.vertexZ[v] == z)
+			{
+				return v;
+			}
+		}
+		int v = m.vertexCount++;
+		m.vertexX = Arrays.copyOf(m.vertexX, v + 1);
+		m.vertexY = Arrays.copyOf(m.vertexY, v + 1);
+		m.vertexZ = Arrays.copyOf(m.vertexZ, v + 1);
+		m.vertexX[v] = x;
+		m.vertexY[v] = y;
+		m.vertexZ[v] = z;
+		if (m.packedVertexGroups != null)
+		{
+			m.packedVertexGroups = Arrays.copyOf(m.packedVertexGroups, v + 1);
+		}
+		return v;
 	}
 
 	static ModelDefinition repaint(ModelDefinition live, IntPredicate stoneColor)

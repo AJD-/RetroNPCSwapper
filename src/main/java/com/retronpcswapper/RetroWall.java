@@ -41,7 +41,7 @@ import net.runelite.api.gameval.ObjectID;
  * this, so it is listed here; {@code RetroWallTableTest} checks it against the live cache.
  * <p>
  * The repainted meshes are bundled at {@link com.retronpcswapper.inject.RetroAssetBundle#REPAINTED_WALL_KEY_BASE}
- * plus the live model id.
+ * plus the {@link #meshKey}.
  */
 @Getter
 public final class RetroWall
@@ -59,6 +59,38 @@ public final class RetroWall
 			}
 		},
 		/**
+		 * Varrock's poor quarter, a dirtier brick on both sides in 2005: the greys, the tinted greys
+		 * laid over them and the room side's plaster, 8377 upstairs.
+		 */
+		VARROCK_POOR
+		{
+			@Override
+			public boolean isStone(int color)
+			{
+				int hue = color >> 10 & 63;
+				int light = color & 127;
+				return saturation(color) == 0 || hue == 10 && saturation(color) == 1 && light <= 39 || color == 8377;
+			}
+
+			@Override
+			public int texture()
+			{
+				return 23;
+			}
+
+			@Override
+			public int capColor()
+			{
+				return 9098;
+			}
+
+			@Override
+			public int keyOffset()
+			{
+				return 500_000;
+			}
+		},
+		/**
 		 * Falador's warm white stone. Its rooms are plastered a near-white grey and skirted a darker
 		 * beige, l61, both kept.
 		 */
@@ -71,10 +103,46 @@ public final class RetroWall
 				int light = color & 127;
 				return saturation(color) == 1 && hue >= 5 && hue <= 8 && light >= 64;
 			}
+		},
+		/**
+		 * Varrock's roofs: nothing repainted, the shingle swapped for what {@link RetroRoofMaterials}
+		 * holds for the tile.
+		 */
+		VARROCK_ROOF
+		{
+			@Override
+			public boolean isStone(int color)
+			{
+				return false;
+			}
+
+			@Override
+			public int texture()
+			{
+				return SHINGLE_TEXTURE;
+			}
 		};
 
 		/** Whether an unlit face colour, packed HSL, is the stone that is repainted. */
 		public abstract boolean isStone(int color);
+
+		/** The texture the stone is repainted in. */
+		public int texture()
+		{
+			return 2;
+		}
+
+		/** The colour of the flat tops, which take no texture. */
+		public int capColor()
+		{
+			return 24;
+		}
+
+		/** Added to a model id for its mesh key: apart where a model is repainted two ways. */
+		public int keyOffset()
+		{
+			return 0;
+		}
 
 		private static int saturation(int color)
 		{
@@ -93,6 +161,9 @@ public final class RetroWall
 	/** Roof pieces, placement types 12 to 21: one model per type, like a wall's. */
 	public static final int FIRST_ROOF = 12;
 	public static final int LAST_ROOF = 21;
+
+	/** The live roofs' shingle, which no 2005 roof wore. */
+	public static final int SHINGLE_TEXTURE = 45;
 
 	private static final int[] NONE = {-1, -1, -1, -1, -1};
 
@@ -131,6 +202,29 @@ public final class RetroWall
 		wall(ObjectID.FAI_VARROCK_CASTLE_BATTLEMENT_CAPPED, new int[]{24665, 24666, -1, -1, 24667}).offset(0, 1, 0),
 		wall(ObjectID.FAI_VARROCK_CASTLE_WALLS_BATTLEMENT_TERM, new int[]{24670, -1, -1, -1, -1}).mirrored().contoured().recolored(new short[]{-27591, -27595, -27599, -27603, -27607, -27611}, new short[]{10287, 10283, 10279, 10275, 10270, 10266}),
 		wall(ObjectID.FAI_VARROCK_CASTLE_WALLS_BATTLEMENT_TERM_MIRROR, new int[]{24670, -1, -1, -1, -1}).contoured().recolored(new short[]{-27591, -27595, -27599, -27603, -27607, -27611}, new short[]{10287, 10283, 10279, 10275, 10270, 10266}),
+		wall(ObjectID.FAI_VARROCK_CASTLE_BATTLEMENT_JOIN, NONE).centrepiece(24644).contoured().recolored(new short[]{-27591, -27595, -27599, -27603, -27607, -27611}, new short[]{10287, 10283, 10279, 10275, 10270, 10266}),
+		wall(ObjectID.FAI_VARROCK_CASTLE_INT_FENCE_JOIN, new int[]{24648, -1, -1, -1, -1}).contoured().recolored(new short[]{6684, 6932, 6930}, new short[]{7587, 7582, 7706}),
+		poor(ObjectID.FAI_VARROCK_POOR_CASTLE_JOIN, new int[]{24752, -1, -1, -1, -1}).offset(0, 32, 0),
+		wall(ObjectID.FAI_VARROCK_CASTLE_WALL_TOPPED_LOW_MEM, NONE).centrepiece(24686).contoured().scaled(128, 130, 128).offset(0, 1, 0),
+		wall(ObjectID.FAI_VARROCK_CASTLE_WALL_TOPPED_LOW_MEM_CENTER, NONE).centrepiece(24687).contoured().scaled(128, 130, 128).offset(0, 1, 0),
+		wall(ObjectID.FAI_VARROCK_CASTLE_WALL_TOPPED_LOW_MEM_SPECIAL, NONE).centrepiece(24693).contoured().offset(0, 1, 0),
+		wall(ObjectID.FAI_VARROCK_CASTLE_WALL_TOPPED_LOW_MEM_QUARTER, NONE).centrepiece(24692).contoured().scaled(128, 130, 128).offset(0, 1, 0),
+		wall(ObjectID.FAI_VARROCK_CASTLE_WALL_TOPPED_LOW_MEM_END, NONE).centrepiece(24689).contoured().scaled(128, 130, 128).offset(0, 1, 0),
+		wall(ObjectID.FAI_VARROCK_CASTLE_WALL_TOPPED_LOW_MEM_END2, NONE).centrepiece(24690).contoured().scaled(128, 130, 128).offset(0, 1, 0),
+		wall(ObjectID.FAI_VARROCK_CASTLE_WALL_TOPPED_LOW_MEM_END3, NONE).centrepiece(24691).contoured().scaled(128, 130, 128).offset(0, 1, 0),
+		wall(ObjectID.FAI_VARROCK_CASTLE_WALL_TOPPED_LOW_MEM_WALL, NONE).centrepiece(24694).contoured().scaled(128, 130, 128).offset(0, 1, 0),
+		wall(ObjectID.FAI_VARROCK_CASTLE_WALL_TOPPED_LOW_MEM_CORNER, NONE).centrepiece(24688).contoured().scaled(128, 130, 128).offset(0, 1, 0),
+		wall(ObjectID.FAI_VARROCK_CASTLE_WALL_TOPPED_LOW_MEM_CORNER_MIRROR, NONE).centrepiece(24688).mirrored().contoured().scaled(128, 130, 128).offset(0, 1, 0),
+		wall(ObjectID.FAI_VARROCK_CASTLE_WALLS_BATTLE_INT_FILLER_R, NONE).centrepiece(24660),
+		wall(ObjectID.FAI_VARROCK_CASTLE_WALLS_BATTLE_INT_FILLER_L, NONE).centrepiece(24660).mirrored(),
+		wall(ObjectID.FAI_VARROCK_CASTLE_BATTLEMENT_SHAPE_8_RIGHT, NONE).centrepiece(24668).contoured().recolored(new short[]{-27591, -27595, -27599, -27603, -27607, -27611}, new short[]{10287, 10283, 10279, 10275, 10270, 10266}),
+		wall(ObjectID.FAI_VARROCK_CASTLE_BATTLEMENT_SHAPE_8_LEFT, NONE).centrepiece(24668).mirrored().contoured().recolored(new short[]{-27591, -27595, -27599, -27603, -27607, -27611}, new short[]{10287, 10283, 10279, 10275, 10270, 10266}),
+		wall(ObjectID.FAI_VARROCK_CASTLE_BATTLEMENT_SHAPE_8_RIGHT_2, NONE).centrepiece(24654).contoured().recolored(new short[]{-27591, -27595, -27599, -27603, -27607, -27611}, new short[]{10287, 10283, 10279, 10275, 10270, 10266}),
+		wall(ObjectID.FAI_VARROCK_CASTLE_BATTLEMENT_SHAPE_8_LEFT_2, NONE).centrepiece(24654).mirrored().contoured().recolored(new short[]{-27591, -27595, -27599, -27603, -27607, -27611}, new short[]{10287, 10283, 10279, 10275, 10270, 10266}),
+		wall(ObjectID.FAI_VARROCK_CASTLE_BATTLEMENT_SHAPE_8_LEFT_WALL, NONE).centrepiece(24669).mirrored().contoured().recolored(new short[]{-27591, -27595, -27599, -27603, -27607, -27611}, new short[]{10287, 10283, 10279, 10275, 10270, 10266}),
+		wall(ObjectID.FAI_VARROCK_CASTLE_BATTLEMENT_JOIN_MIRROR, NONE).centrepiece(24644).mirrored().contoured().recolored(new short[]{-27591, -27595, -27599, -27603, -27607, -27611}, new short[]{10287, 10283, 10279, 10275, 10270, 10266}),
+		wall(ObjectID.FAI_VARROCK_CASTLE_INT_FENCE_JOIN_MIRROR, new int[]{24648, -1, -1, -1, -1}).mirrored().contoured().recolored(new short[]{6684, 6932, 6930}, new short[]{7587, 7582, 7706}),
+		wall(ObjectID.FAI_VARROCK_SMALL_WALL_CASTLE_FIT_RIGHT, NONE).centrepiece(25111).mirrored().contoured(),
 		wall(ObjectID.FAI_VARROCK_CASTLE_CAPPED, new int[]{-1, 24645, -1, -1, -1}).contoured().scaled(128, 130, 128),
 		wall(ObjectID.FAI_VARROCK_CASTLE_WALL_NO_BACK, new int[]{24671, 24672, 24673, -1, 24674}).scaled(128, 130, 128),
 		wall(ObjectID.FAI_VARROCK_CASTLE_WALL_NO_BACK_HILLSKEW, new int[]{24671, 24672, 24673, -1, 24674}).contoured().scaled(128, 130, 128),
@@ -153,19 +247,43 @@ public final class RetroWall
 		wall(ObjectID.FAI_VARROCK_INTERIOR_WINDOW_TALL, new int[]{25127, -1, -1, -1, 25128}).offset(0, 1, 0),
 		wall(ObjectID.FAI_VARROCK_INTERIOR_WINDOW_TALL_TERM, new int[]{25126, -1, -1, -1, 25129}).offset(0, 1, 0),
 		wall(ObjectID.FAI_VARROCK_INTERIOR_WINDOW_SHUTTERS, new int[]{25103, -1, -1, -1, -1}).offset(0, 1, 0),
-		wall(ObjectID.FAI_VARROCK_POOR_WALL, new int[]{24764, 24765, 24766, -1, 24767}).offset(0, 1, 0),
-		wall(ObjectID.FAI_VARROCK_POOR_WALL_LVL2, new int[]{25096, 25097, 25098, -1, 25099}).recolored(new short[]{8377, 7706, 7587}, new short[]{10407, 8078, 7954}),
-		wall(ObjectID.FAI_VARROCK_POOR_WALL_WINDOW1, new int[]{24788, -1, -1, -1, -1}).offset(0, 1, 0),
-		wall(ObjectID.FAI_VARROCK_POOR_WALL_WINDOW2, new int[]{24787, -1, -1, -1, -1}).offset(0, 1, 0),
-		wall(ObjectID.FAI_VARROCK_POOR_WALL_TERM, new int[]{24770, -1, 24771, -1, 24772}).offset(0, 1, 0),
-		wall(ObjectID.FAI_VARROCK_POOR_WALL_HOLES, new int[]{24760, -1, -1, -1, -1}).offset(0, 1, 0),
-		wall(ObjectID.FAI_VARROCK_POOR_WALL_DOUBLE_JOINL, new int[]{24769, -1, -1, -1, -1}).offset(0, 1, 0),
-		wall(ObjectID.FAI_VARROCK_POOR_WALL_DOUBLE_JOINR, new int[]{24769, -1, -1, -1, -1}).mirrored().offset(0, 1, 0),
-		wall(ObjectID.FAI_VARROCK_POOR_WINDOW_LVL2_INTERIOR, new int[]{24789, -1, -1, -1, -1}),
-		wall(ObjectID.FAI_VARROCK_WALLS_POOR_CRUMBLE, new int[]{24782, -1, 24783, -1, -1}).contoured(),
-		wall(ObjectID.FAI_VARROCK_WALLS_POOR_CRUMBLE_LEFT, new int[]{24782, -1, 24783, -1, -1}).mirrored().contoured(),
-		wall(ObjectID.FAI_VARROCK_WALLS_POOR_CRUMBLE_INV, new int[]{24784, -1, -1, -1, -1}).contoured(),
-		wall(ObjectID.FAI_VARROCK_WALLS_POOR_CRUMBLE_INV_LEFT, new int[]{24784, -1, -1, -1, -1}).mirrored().contoured(),
+		poor(ObjectID.FAI_VARROCK_POOR_WALL, new int[]{24764, 24765, 24766, -1, 24767}).offset(0, 1, 0),
+		poor(ObjectID.FAI_VARROCK_POOR_WALL_LVL2, new int[]{25096, 25097, 25098, -1, 25099}).recolored(new short[]{8377, 7706, 7587}, new short[]{10407, 8078, 7954}),
+		poor(ObjectID.FAI_VARROCK_POOR_WALL_WINDOW1, new int[]{24788, -1, -1, -1, -1}).offset(0, 1, 0),
+		poor(ObjectID.FAI_VARROCK_POOR_WALL_WINDOW2, new int[]{24787, -1, -1, -1, -1}).offset(0, 1, 0),
+		poor(ObjectID.FAI_VARROCK_POOR_WALL_TERM, new int[]{24770, -1, 24771, -1, 24772}).offset(0, 1, 0),
+		poor(ObjectID.FAI_VARROCK_POOR_WALL_HOLES, new int[]{24760, -1, -1, -1, -1}).offset(0, 1, 0),
+		poor(ObjectID.FAI_VARROCK_POOR_WALL_DOUBLE_JOINL, new int[]{24769, -1, -1, -1, -1}).offset(0, 1, 0),
+		poor(ObjectID.FAI_VARROCK_POOR_WALL_DOUBLE_JOINR, new int[]{24769, -1, -1, -1, -1}).mirrored().offset(0, 1, 0),
+		poor(ObjectID.FAI_VARROCK_POOR_WINDOW_LVL2_INTERIOR, new int[]{24789, -1, -1, -1, -1}),
+		poor(ObjectID.FAI_VARROCK_WALLS_POOR_CRUMBLE, new int[]{24782, -1, 24783, -1, -1}).contoured(),
+		poor(ObjectID.FAI_VARROCK_WALLS_POOR_CRUMBLE_LEFT, new int[]{24782, -1, 24783, -1, -1}).mirrored().contoured(),
+		poor(ObjectID.FAI_VARROCK_WALLS_POOR_CRUMBLE_INV, new int[]{24784, -1, -1, -1, -1}).contoured(),
+		poor(ObjectID.FAI_VARROCK_WALLS_POOR_CRUMBLE_INV_LEFT, new int[]{24784, -1, -1, -1, -1}).mirrored().contoured(),
+		poor(ObjectID.FAI_VARROCK_POOR_WALL_TOP, new int[]{24773, 24774, -1, -1, -1}).offset(0, 1, 0),
+		poor(ObjectID.FAI_VARROCK_POOR_WALL_TOP_ACTIVE, new int[]{24773, 24774, -1, -1, -1}).offset(0, 1, 0),
+		poor(ObjectID.FAI_VARROCK_POOR_WALL_DOUBLE, new int[]{24755, 24756, 24757, -1, -1}).offset(0, 1, 0),
+		poor(ObjectID.FAI_VARROCK_POOR_WALL_DOUBLE_TERM, new int[]{24758, -1, -1, -1, -1}).offset(0, 1, 0),
+		poor(ObjectID.FAI_VARROCK_POOR_INT_FENCE_JOIN, new int[]{24763, -1, -1, -1, -1}).offset(0, 1, 0).recolored(new short[]{6684, 6932, 6930}, new short[]{7587, 7582, 7706}),
+		poor(ObjectID.FAI_VARROCK_POOR_INT_FENCE_JOIN_MIRROR, new int[]{24763, -1, -1, -1, -1}).mirrored().offset(0, 1, 0).recolored(new short[]{6684, 6932, 6930}, new short[]{7587, 7582, 7706}),
+		poor(ObjectID.FAI_VARROCK_POOR_WALL_LVL2_DOUBLE, new int[]{25085, 25089, 25090, -1, 25091}).recolored(new short[]{8377, 7706, 7587}, new short[]{10407, 8078, 7954}),
+		poor(ObjectID.FAI_VARROCK_POOR_WALL_LVL2_OFFSET1, new int[]{25096, 25097, 25098, -1, 25099}).offset(0, 28, 0).recolored(new short[]{8377, 7706, 7587}, new short[]{10407, 8078, 7954}),
+		poor(ObjectID.FAI_VARROCK_POOR_WALL_LVL2_OFFSET2, new int[]{25096, 25097, 25098, -1, 25099}).offset(0, 14, 0).recolored(new short[]{8377, 7706, 7587}, new short[]{10407, 8078, 7954}),
+		poor(ObjectID.FAI_VARROCK_WALLS_POOR_CRUMBLE_DOUBLE, new int[]{24753, -1, -1, -1, -1}).contoured(),
+		poor(ObjectID.FAI_VARROCK_WALLS_POOR_CRUMBLE_DOUBLE_LEFT, new int[]{24753, -1, -1, -1, -1}).mirrored().contoured(),
+		poor(ObjectID.FAI_VARROCK_WALLS_POOR_CRUMBLE_DOUBLE_SMALL, new int[]{24749, -1, -1, -1, -1}).contoured(),
+		poor(ObjectID.FAI_VARROCK_WALLS_POOR_CRUMBLE_SMALL, new int[]{24785, -1, -1, -1, -1}).contoured(),
+		poor(ObjectID.FAI_VARROCK_WALLS_POOR_CRUMBLE_SMALL_LEFT, new int[]{24785, -1, -1, -1, -1}).mirrored().contoured(),
+		poor(ObjectID.FAI_VARROCK_WALLS_POOR_CRUMBLE_SMALL_INV, new int[]{24786, -1, -1, -1, -1}).contoured(),
+		poor(ObjectID.FAI_VARROCK_WALLS_POOR_CRUMBLE_SMALL_INV_LEFT, new int[]{24786, -1, -1, -1, -1}).mirrored().contoured(),
+		poor(ObjectID.FAI_VARROCK_WALLS_POOR_CRUMBLE_LVL2_SMALL, new int[]{24792, -1, -1, -1, -1}).contoured(),
+		poor(ObjectID.FAI_VARROCK_WALLS_POOR_CRUMBLE_LVL2, new int[]{24793, -1, -1, -1, -1}).contoured(),
+		poor(ObjectID.FAI_VARROCK_WALLS_POOR_CRUMBLE_LVL2_LEFT, new int[]{24793, -1, -1, -1, -1}).mirrored().contoured(),
+		poor(ObjectID.FAI_VARROCK_POOR_FILLER, NONE).centrepiece(24759),
+		poor(ObjectID.FAI_VARROCK_POOR_HORRIBLE_FILLER, NONE).centrepiece(24761),
+		poor(ObjectID.FAI_VARROCK_POOR_HORRIBLE_FILLER2, NONE).centrepiece(24762),
+		poor(ObjectID.FAI_VARROCK_POOR_INTERIOR_FILLER, NONE).centrepiece(24768),
+		poor(ObjectID.FAI_VARROCK_POOR_INTERIOR_FILLER_MIRROR, NONE).centrepiece(24768).mirrored(),
 		wall(ObjectID.FAI_VARROCK_SMALL_WALL, new int[]{25105, 25106, 25107, -1, 25108}).contoured(),
 		wall(ObjectID.FAI_VARROCK_SMALL_WALL_FILLER, new int[]{25112, -1, -1, -1, -1}),
 		wall(ObjectID.FAI_VARROCK_SMALL_WALL_FILLER_MIRROR, new int[]{25112, -1, -1, -1, -1}).mirrored(),
@@ -179,16 +297,21 @@ public final class RetroWall
 		wall(ObjectID.FAI_VARROCK_SHANTY_WALL_END_RIGHT, new int[]{24940, -1, -1, -1, -1}),
 		wall(ObjectID.FAI_VARROCK_SHANTY_WALL_END_LEFT, new int[]{24940, -1, -1, -1, -1}).mirrored(),
 		wall(ObjectID.FAI_VARROCK_SHANTY_STRONGER_JOIN, new int[]{24928, -1, -1, -1, -1}),
-		wall(ObjectID.FAI_VARROCK_CRUMBLY_WALL_JOINT, new int[]{24967, -1, -1, -1, -1}),
-		wall(ObjectID.FAI_VARROCK_CRUMBLY_WALL2, new int[]{24958, 24959, -1, -1, -1}).offset(0, 1, 0),
-		wall(ObjectID.FAI_VARROCK_CRUMBLY_WALL2_MIRROR, new int[]{24958, 24959, -1, -1, -1}).mirrored().offset(0, 1, 0),
-		wall(ObjectID.FAI_VARROCK_CRUMBLY_WALL3, new int[]{24960, -1, -1, -1, -1}).offset(0, 1, 0),
-		wall(ObjectID.FAI_VARROCK_CRUMBLY_WALL3_INSIDE, new int[]{24961, -1, -1, -1, -1}).offset(0, 1, 0),
-		wall(ObjectID.FAI_VARROCK_CRUMBLY_WALL4, new int[]{24962, -1, -1, -1, -1}).offset(0, 1, 0),
-		wall(ObjectID.FAI_VARROCK_CRUMBLY_WALL5, new int[]{24963, -1, -1, -1, -1}).offset(0, 1, 0),
-		wall(ObjectID.FAI_VARROCK_CRUMBLY_WALL5_INSIDE, new int[]{24964, -1, -1, -1, -1}).offset(0, 1, 0),
-		wall(ObjectID.FAI_VARROCK_CRUMBLY_WALL5_MIRROR, new int[]{24963, -1, -1, -1, -1}).mirrored().offset(0, 1, 0),
-		wall(ObjectID.FAI_VARROCK_CRUMBLY_WALL7, new int[]{24966, -1, -1, -1, -1}).offset(0, 1, 0),
+		wall(ObjectID.FAI_VARROCK_SHANTY_STRONGER_BLEND, new int[]{-1, -1, -1, -1, 24954}),
+		wall(ObjectID.FAI_VARROCK_SHANTY_STRONGER_BLEND_MIRROR, new int[]{-1, -1, -1, -1, 24949}),
+		poor(ObjectID.FAI_VARROCK_CRUMBLY_WALL_JOINT, new int[]{24967, -1, -1, -1, -1}),
+		poor(ObjectID.FAI_VARROCK_CRUMBLY_WALL2, new int[]{24958, 24959, -1, -1, -1}).offset(0, 1, 0),
+		poor(ObjectID.FAI_VARROCK_CRUMBLY_WALL2_MIRROR, new int[]{24958, 24959, -1, -1, -1}).mirrored().offset(0, 1, 0),
+		poor(ObjectID.FAI_VARROCK_CRUMBLY_WALL3, new int[]{24960, -1, -1, -1, -1}).offset(0, 1, 0),
+		poor(ObjectID.FAI_VARROCK_CRUMBLY_WALL3_INSIDE, new int[]{24961, -1, -1, -1, -1}).offset(0, 1, 0),
+		poor(ObjectID.FAI_VARROCK_CRUMBLY_WALL4, new int[]{24962, -1, -1, -1, -1}).offset(0, 1, 0),
+		poor(ObjectID.FAI_VARROCK_CRUMBLY_WALL5, new int[]{24963, -1, -1, -1, -1}).offset(0, 1, 0),
+		poor(ObjectID.FAI_VARROCK_CRUMBLY_WALL5_INSIDE, new int[]{24964, -1, -1, -1, -1}).offset(0, 1, 0),
+		poor(ObjectID.FAI_VARROCK_CRUMBLY_WALL5_MIRROR, new int[]{24963, -1, -1, -1, -1}).mirrored().offset(0, 1, 0),
+		poor(ObjectID.FAI_VARROCK_CRUMBLY_WALL7, new int[]{24966, -1, -1, -1, -1}).offset(0, 1, 0),
+		poor(ObjectID.FAI_VARROCK_CRUMBLY_WALL4_MIRROR, new int[]{24962, -1, -1, -1, -1}).mirrored().offset(0, 1, 0),
+		poor(ObjectID.FAI_VARROCK_CRUMBLY_WALL5_INSIDE_MIRROR, new int[]{24964, -1, -1, -1, -1}).mirrored().offset(0, 1, 0),
+		poor(ObjectID.FAI_VARROCK_CRUMBLY_WALL6, new int[]{24965, -1, -1, -1, -1}).offset(0, 1, 0),
 		// Buttresses stand against the castle walls as scenery, the tuft at their foot a second part
 		wall(ObjectID.FAI_VARROCK_BUTRESS, NONE).centrepiece(24642, 24643).contoured()
 			.recolored(new short[]{82, 61, 41}, new short[]{17694, 17694, 17694}),
@@ -294,6 +417,18 @@ public final class RetroWall
 		falador(ObjectID.FAI_DEATH_CRYPT_ENTRANCE, NONE).centrepiece(40601).lit(20, 375),
 		falador(ObjectID.FAI_DEATH_CRYPT_ENTRANCE_TOP, NONE).centrepiece(40600).lit(20, 375),
 
+		// Varrock's roofs, each in the material 2005 gave its building
+		roofkit(ObjectID.FAI_VARROCK_ROOFKIT_SLATE).roof(12, 15211).roof(13, 15227).roof(14, 15223).roof(15, 15224).roof(16, 15225).roof(17, 15226).roof(18, 15234).roof(19, 15233).roof(20, 15212).roof(21, 15228).recolored(new short[]{8076, 6024}, new short[]{7587, 7830}),
+		roofkit(ObjectID.FAI_VARROCK_ROOFKIT_SLATE_RAISED).roof(12, 15211).roof(13, 15227).roof(14, 15223).roof(15, 15224).roof(16, 15225).roof(17, 15226).roof(18, 15234).roof(19, 15233).roof(20, 15212).roof(21, 15228).offset(0, -120, 0).recolored(new short[]{8076, 6024}, new short[]{7587, 7830}),
+		roofkit(ObjectID.FAI_VARROCK_ROOFKIT_SLATE_CUT).roof(12, 15210).roof(13, 15221).roof(14, 15218).roof(15, 15219).roof(16, 25122).roof(17, 15220).roof(18, 15222).recolored(new short[]{8076, 6024}, new short[]{7587, 7830}),
+		roofkit(ObjectID.FAI_VARROCK_ROOFKIT_SLATE_CUT_MIRROR).roof(12, 15210).roof(13, 15221).roof(14, 15218).roof(15, 15219).roof(16, 25122).roof(17, 15220).roof(18, 15222).mirrored().recolored(new short[]{8076, 6024}, new short[]{7587, 7830}),
+		roofkit(ObjectID.FAI_VARROCK_ROOFKIT_SLATE_CUT_CORNER).roof(12, 15213).roof(13, 15217).roof(14, 15214).roof(16, 15215).roof(17, 15216).recolored(new short[]{8076, 6024}, new short[]{7587, 7830}),
+		roofkit(ObjectID.FAI_VARROCK_ROOFKIT_SLATE_CUT_CORNER_MIRROR).roof(12, 15213).roof(13, 15217).roof(14, 15214).roof(16, 15215).roof(17, 15216).mirrored().recolored(new short[]{8076, 6024}, new short[]{7587, 7830}),
+		roofkit(ObjectID.FAI_VARROCK_ROOFKIT_SLATE_WALL).roof(12, 15229).roof(17, 15231).roof(18, 15232).recolored(new short[]{8076, 6024}, new short[]{7587, 7830}),
+		roofkit(ObjectID.FAI_VARROCK_ROOFKIT_SLATE_WALL_CUT).roof(17, 15230).recolored(new short[]{8076, 6024}, new short[]{7587, 7830}),
+		roofkit(ObjectID.FAI_VARROCK_ROOFKIT_SLATE_CUT_MIRROR1).roof(16, 25123).recolored(new short[]{8076, 6024}, new short[]{7587, 7830}),
+		roofkit(ObjectID.FAI_VARROCK_ROOFKIT_SLATE_HORIZ_CUT).roof(12, 25124).roof(16, 25125),
+		roofkit(ObjectID.FAI_VARROCK_ROOFKIT_SLATE_HORIZ_CUT_CORNER).roof(12, 25121),
 		// The gable ends under Falador's slate roofs: roof pieces, white stone under the slates
 		falador(ObjectID.FAI_FALADOR_ROOF_EDGE_OFFSET_UP, NONE).roof(18, 11850).roof(19, 11849).roof(20, 11839).roof(21, 11848).offset(0, -28, 0).lit(20, 375)
 			.recolored(new short[]{551, 916}, new short[]{10330, 10316}),
@@ -404,10 +539,24 @@ public final class RetroWall
 		return new RetroWall(objectId, models);
 	}
 
+	private static RetroWall poor(int objectId, int[] models)
+	{
+		RetroWall wall = new RetroWall(objectId, models);
+		wall.family = Family.VARROCK_POOR;
+		return wall;
+	}
+
 	private static RetroWall falador(int objectId, int[] models)
 	{
 		RetroWall wall = new RetroWall(objectId, models);
 		wall.family = Family.FALADOR;
+		return wall;
+	}
+
+	private static RetroWall roofkit(int objectId)
+	{
+		RetroWall wall = new RetroWall(objectId, NONE);
+		wall.family = Family.VARROCK_ROOF;
 		return wall;
 	}
 
@@ -499,15 +648,19 @@ public final class RetroWall
 		return WALLS;
 	}
 
-	/**
-	 * The family whose stone a model is repainted as. Each model belongs to one: the bundle holds
-	 * one repaint of it.
-	 */
-	public static Family familyOf(int model)
+	/** The key a model's repaint is held under: the bundle's, less its base. */
+	public int meshKey(int model)
+	{
+		return family.keyOffset() + model;
+	}
+
+	/** The family whose stone a mesh is repainted as. Each key belongs to one. */
+	public static Family familyOfKey(int key)
 	{
 		Family found = null;
 		for (RetroWall wall : WALLS)
 		{
+			int model = key - wall.family.keyOffset();
 			boolean uses = Arrays.stream(wall.models).anyMatch(m -> m == model)
 				|| Arrays.stream(wall.centrepiece).anyMatch(m -> m == model)
 				|| Arrays.stream(wall.roofs).anyMatch(m -> m == model);
@@ -517,11 +670,45 @@ public final class RetroWall
 			}
 			if (found != null && found != wall.family)
 			{
-				throw new IllegalStateException("Model " + model + " is drawn by both " + found + " and " + wall.family);
+				throw new IllegalStateException("Mesh " + key + " is drawn by both " + found + " and " + wall.family);
 			}
 			found = wall.family;
 		}
 		return found;
+	}
+
+	/** The live model a mesh key repaints. */
+	public static int modelOfKey(int key)
+	{
+		return key - familyOfKey(key).keyOffset();
+	}
+
+	/** Every repaint the bundle carries, by {@link #meshKey}. */
+	public static Set<Integer> meshKeys()
+	{
+		Set<Integer> keys = new TreeSet<>();
+		for (RetroWall wall : WALLS)
+		{
+			for (int model : wall.models)
+			{
+				if (model != -1)
+				{
+					keys.add(wall.meshKey(model));
+				}
+			}
+			for (int model : wall.centrepiece)
+			{
+				keys.add(wall.meshKey(model));
+			}
+			for (int model : wall.roofs)
+			{
+				if (model != -1)
+				{
+					keys.add(wall.meshKey(model));
+				}
+			}
+		}
+		return keys;
 	}
 
 	/** Whether a part is bundled as it is rather than repainted. */

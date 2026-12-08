@@ -1230,6 +1230,7 @@ public class RetroNpcSwapperPlugin extends Plugin
 			RetroAssetBundle bundle;
 			try
 			{
+				RetroRoofMaterials.load();
 				bundle = assetSource.load();
 			}
 			catch (IOException ex)
@@ -1331,6 +1332,8 @@ public class RetroNpcSwapperPlugin extends Plugin
 		if (config.swapVarrockWalls())
 		{
 			wanted.add(RetroWall.Family.VARROCK);
+			wanted.add(RetroWall.Family.VARROCK_POOR);
+			wanted.add(RetroWall.Family.VARROCK_ROOF);
 		}
 		if (config.swapFaladorWalls())
 		{
