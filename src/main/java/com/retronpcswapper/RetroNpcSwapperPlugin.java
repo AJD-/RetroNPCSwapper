@@ -1013,6 +1013,12 @@ public class RetroNpcSwapperPlugin extends Plugin
 			|| gameStateChanged.getGameState() == GameState.LOGGING_IN
 			|| gameStateChanged.getGameState() == GameState.HOPPING)
 		{
+			// Ahead of the scene: the tick guard first runs once it has loaded, and walls switched on
+			// then have every zone they stand in built a second time
+			if (wrapper == null || !RendererChain.contains(client.getDrawCallbacks(), wrapper))
+			{
+				attach();
+			}
 			scenerySwapper.onLoading();
 			wallSwapper.onLoading();
 			targetTracker.onLoading();

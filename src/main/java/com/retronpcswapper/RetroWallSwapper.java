@@ -114,6 +114,12 @@ public class RetroWallSwapper implements RenderCallback
 	private static final int WALKWAY_CARRIER = 2064;
 	private static final int HALF_TILE = 64;
 
+	/** The switch came while zones could not be rebuilt: they are, once the scene has loaded. */
+	private boolean stale;
+
+	/** Whether a scene has loaded yet, and so whether the renderer may hold zones to reuse. */
+	private boolean sceneSeen;
+
 	/** One part of a placed wall: its type, the live model, the quarter turns it is drawn at, and whether mirrored. */
 	@Value
 	static class Part
@@ -311,7 +317,11 @@ public class RetroWallSwapper implements RenderCallback
 		scanLoadedScene();
 		zones.addAll(zonesOfPlaced());
 		zones.addAll(paintWalkways());
-		invalidate(zones);
+		if (!invalidate(zones) && (sceneSeen || client.getGameState() == GameState.LOADING))
+		{
+			// Before the first scene there are no zones, and those built for it leave these walls out
+			stale = true;
+		}
 	}
 
 	public void onSpawned(TileObject object)
@@ -344,7 +354,7 @@ public class RetroWallSwapper implements RenderCallback
 					object.getId(), object.getWorldLocation());
 				continue;
 			}
-			standIns.add(new RetroWallController(object, carrier, wall.contoured));
+			standIns.add(new RetroWallController(object, carrier, wall.contoured && carrier != shared(wall, part, material)));
 		}
 
 		placed.put(object, standIns);
@@ -379,22 +389,25 @@ public class RetroWallSwapper implements RenderCallback
 	 */
 	public void onLoaded()
 	{
+		sceneSeen = true;
 		if (active.isEmpty())
 		{
 			return;
 		}
-		Set<TileObject> before = new HashSet<>(placed.keySet());
+		long started = System.nanoTime();
 		scanLoadedScene();
+		// The zones were built with these walls already left out, so only a switch that could not
+		// rebuild them leaves any to do. A rebuilt zone is not reused by the next scene, either
 		Set<Integer> zones = new HashSet<>();
-		for (TileObject object : placed.keySet())
+		if (stale)
 		{
-			if (!before.contains(object))
-			{
-				zones.addAll(zonesOf(object));
-			}
+			zones.addAll(zonesOfPlaced());
+			zones.addAll(walkwayZones);
 		}
 		zones.addAll(paintWalkways());
-		invalidate(zones);
+		stale = !invalidate(zones);
+		log.debug("Walls loaded: {} placed, {} zones invalidated, {} ms",
+			placed.size(), zones.size(), (System.nanoTime() - started) / 1_000_000);
 	}
 
 	/** Paints the loaded scene's walkways while Varrock's walls are drawn, returning the zones newly painted. */
@@ -588,8 +601,7 @@ public class RetroWallSwapper implements RenderCallback
 	private Model contoured(RetroWall wall, Part part, TileObject object, int material)
 	{
 		Piece piece = piece(wall, part, material);
-		Model carrier = piece == null ? null : carrier(wall, part);
-		if (carrier == null)
+		if (piece == null)
 		{
 			return null;
 		}
@@ -597,6 +609,17 @@ public class RetroWallSwapper implements RenderCallback
 		RetroMesh mesh = piece.getMesh();
 		float[] y = mesh.getVerticesY().clone();
 		contour(mesh.getVerticesX(), y, mesh.getVerticesZ(), mesh.getVerticesCount(), object);
+		if (Arrays.equals(y, mesh.getVerticesY()))
+		{
+			// On flat ground the bend changes nothing, and the wall can share its piece like any other
+			carried.put(piece.getCarrier(), piece.getModel());
+			return piece.getCarrier();
+		}
+		Model carrier = carrier(wall, part);
+		if (carrier == null)
+		{
+			return null;
+		}
 		RetroMesh bent = new RetroMesh(mesh.getId(), mesh.getPriority(), mesh.getVerticesX(), y, mesh.getVerticesZ(),
 			mesh.getFaceIndices1(), mesh.getFaceIndices2(), mesh.getFaceIndices3(),
 			mesh.getFaceColors(), mesh.getFaceRenderTypes(), mesh.getFaceTransparencies(),
@@ -820,18 +843,19 @@ public class RetroWallSwapper implements RenderCallback
 	 * Has the renderer rebuild the zones holding the walls switched, so the live geometry it already
 	 * uploaded is dropped or put back. Only the top-level scene: the walls are part of no boat.
 	 */
-	private void invalidate(Set<Integer> zones)
+	private boolean invalidate(Set<Integer> zones)
 	{
 		DrawCallbacks drawCallbacks = client.getDrawCallbacks();
 		WorldView worldView = client.getTopLevelWorldView();
 		Scene scene = worldView == null ? null : worldView.getScene();
 		if (drawCallbacks == null || scene == null || client.getGameState() != GameState.LOGGED_IN)
 		{
-			return;
+			return false;
 		}
 		for (int zone : zones)
 		{
 			drawCallbacks.invalidateZone(scene, zone >>> 16, zone & 0xFFFF);
 		}
+		return true;
 	}
 }
