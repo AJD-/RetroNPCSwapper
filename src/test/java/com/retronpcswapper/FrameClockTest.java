@@ -79,11 +79,37 @@ public class FrameClockTest
 	}
 
 	@Test
-	public void testGapBeyondLengthRebaselines()
+	public void testUnpolledGapRebaselines()
 	{
 		FrameClock clock = new FrameClock();
 		clock.elapsed(5, 2, 100, 4);
-		assertEquals(0, clock.elapsed(5, 2, 110, 4));
+		assertEquals(0, clock.elapsed(5, 2, 100 + FrameClock.STALE_GAP + 1, 4));
+	}
+
+	@Test
+	public void testHeldFrameStaysClamped()
+	{
+		// A delayed action parks on frame 0 while the client waits
+		FrameClock clock = new FrameClock();
+		for (int cycle = 100; cycle < 104; cycle++)
+		{
+			clock.elapsed(5, 0, cycle, 4);
+		}
+		for (int cycle = 104; cycle < 200; cycle++)
+		{
+			assertEquals(3, clock.elapsed(5, 0, cycle, 4));
+		}
+	}
+
+	@Test
+	public void testHeldFrameSurvivesSparsePolling()
+	{
+		FrameClock clock = new FrameClock();
+		for (int cycle = 100; cycle < 300; cycle += 5)
+		{
+			clock.elapsed(5, 0, cycle, 4);
+		}
+		assertEquals(3, clock.elapsed(5, 0, 300, 4));
 	}
 
 	@Test
