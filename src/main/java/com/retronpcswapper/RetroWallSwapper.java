@@ -809,7 +809,7 @@ public class RetroWallSwapper implements RenderCallback
 			mesh.getVerticesCount(), mesh.getVerticesX(), mesh.getVerticesY(), mesh.getVerticesZ(),
 			faceCount, mesh.getFaceIndices1(), mesh.getFaceIndices2(), mesh.getFaceIndices3(),
 			mesh.getFaceColors(), mesh.getFaceRenderTypes(), mesh.getFaceTextures(),
-			ModelData.DEFAULT_AMBIENT + wall.ambient, ModelData.DEFAULT_CONTRAST + wall.contrast,
+			ModelData.DEFAULT_AMBIENT + wall.ambient, ModelData.DEFAULT_CONTRAST + wall.drawnContrast,
 			ModelData.DEFAULT_X, ModelData.DEFAULT_Y, ModelData.DEFAULT_Z,
 			colors1, colors2, colors3);
 		return new int[][]{colors1, colors2, colors3};

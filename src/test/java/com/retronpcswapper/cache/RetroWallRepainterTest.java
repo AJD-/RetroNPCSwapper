@@ -29,7 +29,10 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assume.assumeTrue;
 import com.retronpcswapper.RetroWall;
+import com.retronpcswapper.inject.RetroLighter;
 import java.io.File;
+import net.runelite.api.ModelData;
+import net.runelite.api.gameval.ObjectID;
 import net.runelite.cache.IndexType;
 import net.runelite.cache.ObjectManager;
 import net.runelite.cache.definitions.ModelDefinition;
@@ -451,5 +454,67 @@ public class RetroWallRepainterTest
 	private static double dot(double[] a, double[] b)
 	{
 		return a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+	}
+
+	/**
+	 * The castle arches' brick is no darker than the castle wall's beside it. Their definitions carry
+	 * no contrast, and lit with that their shadowed side came out at half the wall's brightness.
+	 */
+	@Test
+	public void testArchBrickIsLitLikeTheWallBesideIt() throws Exception
+	{
+		File liveDir = RetroAssetGenerator.resolveLiveCacheDir();
+		assumeTrue("live cache not present", liveDir != null);
+
+		try (Store store = new Store(liveDir))
+		{
+			store.load();
+			int beside = darkestBrick(store, row(ObjectID.FAI_VARROCK_CASTLEWALL));
+			for (int id : new int[]{ObjectID.FAI_VARROCK_CASTLE_ARCH_L, ObjectID.FAI_VARROCK_CASTLE_ARCH_R, ObjectID.FAI_VARROCK_CASTLE_ARCH_TOP})
+			{
+				assertEquals("object " + id + " darkest brick", beside, darkestBrick(store, row(id)), 4);
+			}
+		}
+	}
+
+	private static RetroWall row(int objectId)
+	{
+		return RetroWall.all().stream().filter(w -> w.getObjectId() == objectId).findFirst().get();
+	}
+
+	/** The lowest lit lightness on a straight wall's brick, lit as the stand-in is. */
+	private static int darkestBrick(Store store, RetroWall wall) throws Exception
+	{
+		ModelDefinition m = RetroWallRepainter.repaint(live(store, wall.modelFor(0)), wall.getFamily());
+		float[] x = new float[m.vertexCount];
+		float[] y = new float[m.vertexCount];
+		float[] z = new float[m.vertexCount];
+		for (int v = 0; v < m.vertexCount; v++)
+		{
+			x[v] = m.vertexX[v];
+			y[v] = m.vertexY[v];
+			z[v] = m.vertexZ[v];
+		}
+		int[] c1 = new int[m.faceCount];
+		int[] c2 = new int[m.faceCount];
+		int[] c3 = new int[m.faceCount];
+		RetroLighter.light(m.vertexCount, x, y, z, m.faceCount, m.faceIndices1, m.faceIndices2, m.faceIndices3,
+			m.faceColors, m.faceRenderTypes, m.faceTextures,
+			ModelData.DEFAULT_AMBIENT + wall.getAmbient(), ModelData.DEFAULT_CONTRAST + wall.getDrawnContrast(),
+			ModelData.DEFAULT_X, ModelData.DEFAULT_Y, ModelData.DEFAULT_Z, c1, c2, c3);
+		int darkest = 127;
+		for (int f = 0; f < m.faceCount; f++)
+		{
+			if (m.faceTextures[f] == -1 || c3[f] == RetroLighter.HIDDEN)
+			{
+				continue;
+			}
+			darkest = Math.min(darkest, c1[f] & 127);
+			if (c3[f] != RetroLighter.FLAT_SHADED)
+			{
+				darkest = Math.min(darkest, Math.min(c2[f] & 127, c3[f] & 127));
+			}
+		}
+		return darkest;
 	}
 }

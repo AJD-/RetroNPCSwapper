@@ -193,9 +193,9 @@ public final class RetroWall
 		wall(ObjectID.FAI_VARROCK_CASTLE_INTERIOR_MIRROR_TERM_LIP_MIRROR, new int[]{24655, -1, -1, -1, -1}).mirrored(),
 		wall(ObjectID.FAI_VARROCK_CASTLE_GARDEN_FILL, new int[]{24646, -1, -1, -1, -1}),
 		wall(ObjectID.FAI_VARROCK_CASTLE_GARDEN_FILL_2, new int[]{24647, -1, -1, -1, -1}),
-		wall(ObjectID.FAI_VARROCK_CASTLE_ARCH_L, new int[]{24701, -1, -1, -1, -1}).offset(0, 1, 0).lit(25, 0),
-		wall(ObjectID.FAI_VARROCK_CASTLE_ARCH_R, new int[]{24701, -1, -1, -1, -1}).mirrored().offset(0, 1, 0).lit(25, 0),
-		wall(ObjectID.FAI_VARROCK_CASTLE_ARCH_TOP, new int[]{24702, -1, -1, -1, -1}).mirrored().offset(0, 1, 0).lit(25, 0),
+		wall(ObjectID.FAI_VARROCK_CASTLE_ARCH_L, new int[]{24701, -1, -1, -1, -1}).offset(0, 1, 0).lit(25, 0).drawnContrast(625),
+		wall(ObjectID.FAI_VARROCK_CASTLE_ARCH_R, new int[]{24701, -1, -1, -1, -1}).mirrored().offset(0, 1, 0).lit(25, 0).drawnContrast(625),
+		wall(ObjectID.FAI_VARROCK_CASTLE_ARCH_TOP, new int[]{24702, -1, -1, -1, -1}).mirrored().offset(0, 1, 0).lit(25, 0).drawnContrast(625),
 		wall(ObjectID.FAI_VARROCK_CASTLE_BATTLEMENT, new int[]{24661, 24662, 24663, -1, 24664}).offset(0, 1, 0),
 		wall(ObjectID.FAI_VARROCK_CASTLE_BATTLEMENT_HILLSKEW, new int[]{24661, 24662, 24663, -1, 24664}).contoured().offset(0, 1, 0),
 		wall(ObjectID.FAI_VARROCK_CASTLE_BATTLEMENT_HILLSKEW_SHARELIGHT, new int[]{24661, 24662, 24663, -1, 24664}).contoured().offset(0, 1, 0),
@@ -515,6 +515,8 @@ public final class RetroWall
 	/** The definition's lighting, on top of the client's base; contrast as the cache holds it, times 25. */
 	int ambient = 25;
 	int contrast = 625;
+	/** The contrast the stand-in is lit with: the definition's, unless brick shows it up beside its neighbours. */
+	int drawnContrast = 625;
 	int scaleX = 128;
 	int scaleY = 128;
 	int scaleZ = 128;
@@ -611,6 +613,13 @@ public final class RetroWall
 	{
 		this.ambient = ambient;
 		this.contrast = contrast;
+		this.drawnContrast = contrast;
+		return this;
+	}
+
+	private RetroWall drawnContrast(int contrast)
+	{
+		drawnContrast = contrast;
 		return this;
 	}
 
