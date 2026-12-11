@@ -861,25 +861,25 @@ public interface RetroNpcConfig extends Config
 	@ConfigItem(
 		keyName = "swapVarrockWalls",
 		name = "Varrock",
-		description = "Draw Varrock's walls in the 2005 brick texture, with the 2005 wall walkways, shields, banners and roof materials. The walls and roofs keep their current shape and placement.",
+		description = "Draw Varrock with the 2005 brick textures, walkways, shields, banners and roof materials. Redraws every wall in the city; may lower frame rate on slower PCs or at high draw distance.",
 		section = scenerySection,
 		position = 9
 	)
 	default boolean swapVarrockWalls()
 	{
-		return true;
+		return false;
 	}
 
 	@ConfigItem(
 		keyName = "swapFaladorWalls",
 		name = "Falador walls",
-		description = "Draw Falador's walls in the 2005 brick texture. The walls keep their current shape and placement.",
+		description = "Draw Falador's walls in the 2005 brick texture. Redraws every wall in the city; may lower frame rate on slower PCs or at high draw distance.",
 		section = scenerySection,
 		position = 10
 	)
 	default boolean swapFaladorWalls()
 	{
-		return true;
+		return false;
 	}
 
 	@ConfigSection(
