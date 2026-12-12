@@ -116,7 +116,8 @@ public interface RetroNpcConfig extends Config
 	@ConfigItem(
 		keyName = "swapChickens",
 		name = "Chickens",
-		description = "Swap modern Chicken models and animations to their 2004/2005 retro variants.",
+		description = "Swap modern Chicken models and animations to their 2004/2005 retro variants, "
+			+ "and the Swordchick to its early 2007 model.",
 		section = npcTogglesSection,
 		position = 1
 	)
@@ -263,8 +264,8 @@ public interface RetroNpcConfig extends Config
 		keyName = "swapCows",
 		name = "Cows",
 		description = "<html><body style='width:170px'>Swap modern Cow models and animations to "
-			+ "their 2004/2005 retro variants.<br><br>Needs <b>Use Converted 2005 Assets</b>, "
-			+ "which is on by default.</body></html>",
+			+ "their 2004/2005 retro variants, and the Unicow to its early 2007 model.<br><br>Cows need "
+			+ "<b>Use Converted 2005 Assets</b>, which is on by default.</body></html>",
 		section = npcTogglesSection,
 		position = 12
 	)
@@ -552,8 +553,9 @@ public interface RetroNpcConfig extends Config
 		keyName = "swapChompyBirds",
 		name = "Chompy Birds",
 		description = "<html><body style='width:170px'>Swap chompy birds and their chicks to their 2005 "
-			+ "retro models and animations, and jubbly birds to their December 2006 model.<br><br>"
-			+ "Both birds need <b>Use Converted 2005 Assets</b>, which is on by default.</body></html>",
+			+ "retro models and animations, jubbly birds to their December 2006 model, and the Jubster to "
+			+ "its early 2007 model.<br><br>"
+			+ "Chompy and jubbly birds need <b>Use Converted 2005 Assets</b>, which is on by default.</body></html>",
 		section = npcTogglesSection,
 		position = 32
 	)

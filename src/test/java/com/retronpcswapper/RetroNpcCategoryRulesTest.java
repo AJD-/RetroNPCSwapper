@@ -119,7 +119,7 @@ public class RetroNpcCategoryRulesTest
 		assertOwns(RetroNpcConfig::swapImps, IMPS);
 		assertOwns(RetroNpcConfig::swapCyclops, CYCLOPS);
 		assertOwns(RetroNpcConfig::swapGuards, GUARDS);
-		assertOwns(RetroNpcConfig::swapCows, COWS);
+		assertOwns(RetroNpcConfig::swapCows, COWS, UNICOWS);
 		assertOwns(RetroNpcConfig::swapHellhounds, HELLHOUNDS);
 		assertOwns(RetroNpcConfig::swapGiantRats, GIANT_RATS);
 		assertOwns(RetroNpcConfig::swapScorpions, SCORPIONS, SMALL_SCORPIONS);
@@ -133,7 +133,7 @@ public class RetroNpcCategoryRulesTest
 		assertOwns(RetroNpcConfig::swapBarbarians, BARBARIANS);
 		assertOwns(RetroNpcConfig::swapSheep, SHEEP, RAMS);
 		assertOwns(RetroNpcConfig::swapUnicorns, UNICORNS, ANGRY_UNICORNS);
-		assertOwns(RetroNpcConfig::swapChompyBirds, CHOMPY_BIRDS);
+		assertOwns(RetroNpcConfig::swapChompyBirds, CHOMPY_BIRDS, JUBSTERS);
 		assertOwns(RetroNpcConfig::swapMiscBirds, MISC_BIRDS, MISC_BIRD_DUCKS);
 		assertOwns(RetroNpcConfig::swapMummies, MUMMIES, OTHER_MUMMIES);
 		assertOwns(RetroNpcConfig::swapFishingSpots, FISHING_SPOTS);
@@ -235,7 +235,7 @@ public class RetroNpcCategoryRulesTest
 			WEREWOLVES, CANIFIS_CITIZENS, FROST_DRAGONS, LAVA_DRAGONS, MUMMIES, OTHER_MUMMIES, CHOMPY_BIRDS,
 			DARK_WIZARDS, CAVE_BUGS, DARK_BEASTS,
 
-			RAMS, BATS, SMALL_BATS, OOMLIE_BIRDS);
+			RAMS, BATS, SMALL_BATS, OOMLIE_BIRDS, UNICOWS, JUBSTERS);
 
 		for (RetroNpcCategory category : RetroNpcCategory.values())
 		{
