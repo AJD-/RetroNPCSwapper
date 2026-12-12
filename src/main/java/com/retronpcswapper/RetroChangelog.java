@@ -46,7 +46,8 @@ final class RetroChangelog
 			new Release("2.9.2", "Added Terrorbirds, Misc Birds, GPU (Experimental) plugin compatibility, and animation smoothing"),
 			new Release("2.9.3", "Added Wolves, Werewolves, Frost Dragons, Lava Dragons, bugfix for KQ phase transition"),
 			new Release("2.9.4", "Added Mummies, Chompy/Jubbly Birds, Dark Wizards, Jungle Demon, Agrith Naar, Cave Bugs, and Dark Beasts"),
-			new Release("2.9.5", "Added Bats, Rams, Gauntlet NPCs, the Angry Rat/Bear, and Oomlie Birds")
+			new Release("2.9.5", "Added Bats, Rams, Gauntlet NPCs, the Angry Rat/Bear, and Oomlie Birds"),
+			new Release("2.9.6", "Fixed Animation Smoothing on retro models")
 	);
 
 	private final Release latest;
