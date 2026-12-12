@@ -2136,6 +2136,15 @@ public class RetroNpcMapping
 	// No 2006 def: 128 x 64 / 128
 	public static final RetroNpcData JUBBLY_JIVE_BIRD = jubbly(64).build();
 
+	public static final Set<Integer> JUBSTER_MODERN_DEATHS =
+		Set.of(AnimationID.JUBBLY_UPDATE_DEATH, AnimationID.JUBSTER_UPDATE_DEATH);
+
+	// Mar-2007 def 5596, on the Jubbly's clips
+	public static final RetroNpcData JUBSTER = jubbly(128)
+		.category(RetroNpcCategory.JUBSTERS)
+		.retroModelIds(new int[]{22632})
+		.modernDeathAnims(JUBSTER_MODERN_DEATHS).build();
+
 	/**
 	 * The 2005 body every giant and the cyclops is built on. Preserved in the live cache - 177
 	 * vertices in both, 355 faces against 347 - so the cache-backed path can still load it.
@@ -2266,6 +2275,22 @@ public class RetroNpcMapping
 	public static final RetroNpcData OOMLIE_BIRD =
 		chicken(RetroNpcCategory.OOMLIE_BIRDS, OOMLIE_BIRD_FIND, OOMLIE_BIRD_REPLACE, 287);
 
+	// Mar-2007 def 5595, scale 192 x 204/128
+	public static final RetroNpcData SWORDCHICK = RetroNpcData.builder()
+		.category(RetroNpcCategory.CHICKENS)
+		.retroModelIds(new int[]{22628})
+		.idleAnimationId(AnimationID.CHICKEN_READY)
+		.walkAnimationId(AnimationID.TOL_SWORDCHICK_WALK01)
+		.attackAnimationId(AnimationID.CHICKEN_ATTACK)
+		.defendAnimationId(AnimationID.CHICKEN_BLOCK)
+		.deathAnimationId(AnimationID.CHICKEN_DEATH)
+		.scaleXZ(306)
+		.scaleY(306)
+		.modernAttackAnims(CHICKEN_MODERN_ATTACKS)
+		.modernDefendAnims(CHICKEN_MODERN_DEFENDS)
+		.modernDeathAnims(CHICKEN_MODERN_DEATHS)
+		.build();
+
 	// Cows are the guard case: both 2005 meshes are still at their own ids and 98% intact, but their
 	// vertex groups were renumbered onto a different rig, so the live copies animate off the wrong
 	// joints. Mesh, rig and clips all come from the bundle
@@ -2318,6 +2343,22 @@ public class RetroNpcMapping
 	// 68 against the cow's 128.
 	public static final RetroNpcData COW_CALF = cow(
 		new short[]{26, 10363, 30}, new short[]{10365, 5784, 10365}, 68);
+
+	// Mar-2007 def 5603, on the live cow clips
+	public static final RetroNpcData UNICOW = RetroNpcData.builder()
+		.category(RetroNpcCategory.UNICOWS)
+		.retroModelIds(new int[]{22629})
+		.idleAnimationId(AnimationID.COW_JUST_READY)
+		.walkAnimationId(AnimationID.COW_WALK)
+		.attackAnimationId(AnimationID.COW_ATTACK)
+		.defendAnimationId(AnimationID.COW_BLOCK)
+		.deathAnimationId(AnimationID.COW_DEATH)
+		.miscAnimationId(AnimationID.COW_JUST_READY)
+		.modernAttackAnims(COW_MODERN_ATTACKS)
+		.modernDefendAnims(COW_MODERN_DEFENDS)
+		.modernDeathAnims(COW_MODERN_DEATHS)
+		.modernMiscAnims(COW_MODERN_MISC)
+		.build();
 
 	// The 2005 goblin is a four-part kit - 2951 body, 2953 torso, 2955 legs, 2956 arms - with two
 	// substitutions on top, and that is the whole of the family. 2957 is the weapon an armed goblin
@@ -4114,6 +4155,7 @@ public class RetroNpcMapping
 		registerMapping(JUBBLY_BIRD, NpcID._100_JUBBLY_BIRD);
 		registerMapping(JUBBLY_BIRD_DEAD, NpcID._100_JUBBLY_BIRD_DEAD);
 		registerMapping(JUBBLY_JIVE_BIRD, NpcID.SAILING_BT_JUBBLY_JIVE_BIRD);
+		registerMapping(JUBSTER, NpcID.TOL_JUBSTER);
 
 		// The giant family. All five are the same 2005 body with a variant head, so they share the
 		// animations and differ only in their parts and their 2005 recolor pairs.
@@ -4169,6 +4211,7 @@ public class RetroNpcMapping
 		registerMapping(COW_BROWN, NpcID.COW2);
 		registerMapping(COW_GREY, NpcID.COW3);
 		registerMapping(COW_CALF, NpcID.COW2_CALF, NpcID.COW3_CALF, NpcID.CALF);
+		registerMapping(UNICOW, NpcID.TOL_UNICOW);
 
 		// Roosters
 		NAME_MAPPINGS.put("rooster", ROOSTER);
@@ -4180,6 +4223,7 @@ public class RetroNpcMapping
 
 		// Oomlie bird, by id only
 		registerMapping(OOMLIE_BIRD, NpcID.OOMLIE_BIRD);
+		registerMapping(SWORDCHICK, NpcID.TOL_SWORDCHICK);
 
 		// Goblins resolve by id where the color matters and by name everywhere else. The 2005
 		// family is six definitions over one name, so the generated row can only ever carry one of
