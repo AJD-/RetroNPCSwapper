@@ -37,7 +37,7 @@ import net.runelite.api.gameval.ObjectID;
 /**
  * The live Varrock stone walls - and the buttresses against them - drawn in the 2005 brick texture, and how each definition builds its
  * model: the model per wall type and the definition's own mirror, contour, scale, offset,
- * recolours and lighting, which the client applies after the quarter turns. ObjectComposition exposes none of
+ * recolors and lighting, which the client applies after the quarter turns. ObjectComposition exposes none of
  * this, so it is listed here; {@code RetroWallTableTest} checks it against the live cache.
  * <p>
  * The repainted meshes are bundled at {@link com.retronpcswapper.inject.RetroAssetBundle#REPAINTED_WALL_KEY_BASE}
@@ -46,10 +46,10 @@ import net.runelite.api.gameval.ObjectID;
 @Getter
 public final class RetroWall
 {
-	/** A town's walls, each with its own toggle and its own idea of which colours are its stone. */
+	/** A town's walls, each with its own toggle and its own idea of which colors are its stone. */
 	public enum Family
 	{
-		/** Grey stone, unsaturated. */
+		/** Gray stone, unsaturated. */
 		VARROCK
 		{
 			@Override
@@ -59,7 +59,7 @@ public final class RetroWall
 			}
 		},
 		/**
-		 * Varrock's poor quarter, a dirtier brick on both sides in 2005: the greys, the tinted greys
+		 * Varrock's poor quarter, a dirtier brick on both sides in 2005: the grays, the tinted grays
 		 * laid over them and the room side's plaster, 8377 upstairs.
 		 */
 		VARROCK_POOR
@@ -91,7 +91,7 @@ public final class RetroWall
 			}
 		},
 		/**
-		 * Falador's warm white stone. Its rooms are plastered a near-white grey and skirted a darker
+		 * Falador's warm white stone. Its rooms are plastered a near-white gray and skirted a darker
 		 * beige, l61, both kept.
 		 */
 		FALADOR
