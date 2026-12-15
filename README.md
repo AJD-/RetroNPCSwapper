@@ -9,7 +9,7 @@ are in the OSRS cache where they survived, and a bundled 2005 set where they did
 
 Each category can be toggled individually under **NPC Toggles** in the plugin config:
 
-- **Chickens**
+- **Chickens** — including the Swordchick
 - **Goblins** — Modern, 2004/05 (one 2005 kit) or 2006 (the variant 2006 goblins); includes Generals Bentnoze and Wartface, Grubfoot, and the Lost Tribe cave goblins (same 2005 look in both eras)
 - **Skeletons**
 - **Zombies**
@@ -40,7 +40,7 @@ Also in **NPC Toggles**, gated behind *Use Converted 2005 Assets*:
 - **Imps**
 - **Cyclopes**
 - **Guards**
-- **Cows**
+- **Cows** — including the Unicow
 - **Scorpions**
 - **Elves**
 - **Kalphites** — KQ, Guardians, Soldiers, Workers, Larvae
@@ -51,7 +51,7 @@ Also in **NPC Toggles**, gated behind *Use Converted 2005 Assets*:
 - **Unicorns** — unicorns, black unicorns and foals
 - **Misc Birds** — ducks and ducklings
 - **Werewolves** — under All, the citizens of Canifis in their 2005 human forms
-- **Chompy Birds**
+- **Chompy Birds** — Chompy Birds, Jubbly birds, and the Jubster
 - **Dark Wizards**
 - **Cave Bugs**
 - **Chatheads** — Swaps chatheads for NPCs with dialogue. Follows each NPC's own toggle.
@@ -64,7 +64,7 @@ Under **Scenery**:
 - **Trees** — oak and magic trees
 - **Picnic benches**
 - **Dairy cows**
-- **Fishing spots** - Excluding sailing-specific spots
+- **Fishing spots** — Excluding sailing-specific spots
 - **Stone circle** — the henges and dolmen south of Varrock
 - **Varrock** — walls, wall walkways, shields, banners and roofs
 - **Falador walls**

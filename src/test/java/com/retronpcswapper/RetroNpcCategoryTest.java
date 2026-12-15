@@ -1604,6 +1604,82 @@ public class RetroNpcCategoryTest
 		assertFalse(RetroNpcMapping.requiresInjectedGeometry(RetroNpcCategory.OOMLIE_BIRDS));
 	}
 
+	/** Mar-2007 def 5595: its own mesh on the chicken clips, by id. */
+	@Test
+	public void testSwordchick()
+	{
+		RetroNpcData data = RetroNpcMapping.SWORDCHICK;
+		assertEquals(RetroNpcCategory.CHICKENS, data.getCategory());
+		assertArrayEquals(new int[]{22628}, data.getRetroModelIds());
+		assertEquals(306, data.getScaleXZ());
+		assertEquals(306, data.getScaleY());
+		assertEquals(192, RetroNpcMapping.at2005Size(data).getScaleXZ());
+		assertEquals(192, RetroNpcMapping.at2005Size(data).getScaleY());
+
+		assertEquals(AnimationID.TOL_SWORDCHICK_WALK01, data.getWalkAnimationId());
+		assertEquals(AnimationID.CHICKEN_READY, data.getIdleAnimationId());
+		assertEquals(AnimationID.CHICKEN_ATTACK, data.getAttackAnimationId());
+		assertEquals(AnimationID.CHICKEN_BLOCK, data.getDefendAnimationId());
+		assertEquals(AnimationID.CHICKEN_DEATH, data.getDeathAnimationId());
+
+		assertTrue(data.isAttackAnimation(AnimationID.LORE_CHICKEN_ATTACK));
+		assertTrue(data.isDefendAnimation(AnimationID.LORE_CHICKEN_DEFEND));
+		assertTrue(data.isDeathAnimation(AnimationID.LORE_CHICKEN_DEATH));
+
+		assertSame(data, RetroNpcMapping.get(NpcID.TOL_SWORDCHICK, "Swordchick"));
+		assertNull(RetroNpcMapping.get(0, "Swordchick"));
+	}
+
+	/** Mar-2007 def 5603: cache-backed beside the bundle-only cows. */
+	@Test
+	public void testUnicow()
+	{
+		RetroNpcData data = RetroNpcMapping.UNICOW;
+		assertEquals(RetroNpcCategory.UNICOWS, data.getCategory());
+		assertArrayEquals(new int[]{22629}, data.getRetroModelIds());
+
+		assertEquals(AnimationID.COW_JUST_READY, data.getIdleAnimationId());
+		assertEquals(AnimationID.COW_WALK, data.getWalkAnimationId());
+		assertEquals(AnimationID.COW_ATTACK, data.getAttackAnimationId());
+		assertEquals(AnimationID.COW_BLOCK, data.getDefendAnimationId());
+		assertEquals(AnimationID.COW_DEATH, data.getDeathAnimationId());
+
+		assertTrue(data.isAttackAnimation(AnimationID.COW_UPDATE_ATTACK));
+		assertTrue(data.isDefendAnimation(AnimationID.COW_UPDATE_DEFEND));
+		assertTrue(data.isDeathAnimation(AnimationID.COW_UPDATE_DEATH));
+
+		assertSame(data, RetroNpcMapping.get(NpcID.TOL_UNICOW, "Unicow"));
+		assertNull(RetroNpcMapping.get(0, "Unicow"));
+
+		assertFalse(RetroNpcMapping.usesInjectedGeometry(RetroNpcCategory.UNICOWS));
+	}
+
+	/** Mar-2007 def 5596: cache-backed on the Jubbly's clips. */
+	@Test
+	public void testJubster()
+	{
+		RetroNpcData data = RetroNpcMapping.JUBSTER;
+		assertEquals(RetroNpcCategory.JUBSTERS, data.getCategory());
+		assertArrayEquals(new int[]{22632}, data.getRetroModelIds());
+
+		assertEquals(AnimationID._100_JUBBLY_READY, data.getIdleAnimationId());
+		assertEquals(AnimationID._100_JUBBLY_WALK, data.getWalkAnimationId());
+		assertEquals(AnimationID.CHOMPY_ATTACK, data.getAttackAnimationId());
+		assertEquals(AnimationID._100_JUBBLY_DEFEND, data.getDefendAnimationId());
+		assertEquals(AnimationID._100_JUBBLY_DEATH, data.getDeathAnimationId());
+
+		assertTrue(data.isAttackAnimation(AnimationID.JUBBLY_UPDATE_ATTACK));
+		assertTrue(data.isDefendAnimation(AnimationID.JUBBLY_UPDATE_DEFEND));
+		assertTrue(data.isDeathAnimation(AnimationID.JUBBLY_UPDATE_DEATH));
+		assertTrue(data.isDeathAnimation(AnimationID.JUBSTER_UPDATE_DEATH));
+		assertFalse(RetroNpcMapping.JUBBLY_BIRD.isDeathAnimation(AnimationID.JUBSTER_UPDATE_DEATH));
+
+		assertSame(data, RetroNpcMapping.get(NpcID.TOL_JUBSTER, "Jubster"));
+		assertNull(RetroNpcMapping.get(0, "Jubster"));
+
+		assertFalse(RetroNpcMapping.usesInjectedGeometry(RetroNpcCategory.JUBSTERS));
+	}
+
 	@Test
 	public void testUnicorns()
 	{

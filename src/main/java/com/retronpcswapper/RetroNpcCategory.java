@@ -57,6 +57,8 @@ public enum RetroNpcCategory
 	CYCLOPS(RetroNpcConfig::swapCyclops, Geometry.BUNDLE_ONLY),
 	CHICKENS(RetroNpcConfig::swapChickens, Geometry.CACHE, Trait.DEFINITION_RECOLORS),
 	COWS(RetroNpcConfig::swapCows, Geometry.BUNDLE_ONLY),
+	// Shares the Cows toggle; the Mar-2007 Unicow survives in live on the later cow rig
+	UNICOWS(RetroNpcConfig::swapCows, Geometry.CACHE, Trait.ID_ONLY),
 	HELLHOUNDS(RetroNpcConfig::swapHellhounds, Geometry.CACHE),
 	GIANT_RATS(RetroNpcConfig::swapGiantRats, Geometry.CACHE),
 	SCORPIONS(RetroNpcConfig::swapScorpions, Geometry.BUNDLE_ONLY),
@@ -80,6 +82,8 @@ public enum RetroNpcCategory
 	// Shares the Misc Birds toggle
 	MISC_BIRD_DUCKS(RetroNpcConfig::swapMiscBirds, Geometry.BUNDLE_ONLY, Trait.ID_ONLY),
 	CHOMPY_BIRDS(RetroNpcConfig::swapChompyBirds, Geometry.BUNDLE_ONLY, Trait.ID_ONLY),
+	// Shares the Chompy Birds toggle; the Mar-2007 Jubster survives in live
+	JUBSTERS(RetroNpcConfig::swapChompyBirds, Geometry.CACHE, Trait.ID_ONLY),
 	FISHING_SPOTS(RetroNpcConfig::swapFishingSpots, Geometry.CACHE),
 	TERRORBIRDS(RetroNpcConfig::swapTerrorbirds, Geometry.CACHE, Trait.ID_ONLY),
 	WOLVES(RetroNpcConfig::swapWolves, Geometry.CACHE, Trait.ID_ONLY),
