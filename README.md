@@ -29,6 +29,7 @@ Each category can be toggled individually under **NPC Toggles** in the plugin co
 - **Dark Beasts**
 - **Bats**
 - **Oomlie Birds**
+- **Penguins**
 
 Also in **NPC Toggles**, gated behind *Use Converted 2005 Assets*:
 
@@ -54,6 +55,7 @@ Also in **NPC Toggles**, gated behind *Use Converted 2005 Assets*:
 - **Chompy Birds** — Chompy Birds, Jubbly birds, and the Jubster
 - **Dark Wizards**
 - **Cave Bugs**
+- **Skavids**
 - **Chatheads** — Swaps chatheads for NPCs with dialogue. Follows each NPC's own toggle.
 
 Under **Scenery**:

@@ -571,7 +571,7 @@ public class ChompyBirdClipsTest
 		return true;
 	}
 
-	private static boolean sameFrame(FrameDefinition a, FrameDefinition b)
+	static boolean sameFrame(FrameDefinition a, FrameDefinition b)
 	{
 		return Arrays.equals(a.framemap.types, b.framemap.types)
 			&& Arrays.deepEquals(a.framemap.frameMaps, b.framemap.frameMaps)
@@ -581,7 +581,7 @@ public class ChompyBirdClipsTest
 			&& Arrays.equals(a.translator_z, b.translator_z);
 	}
 
-	private static Map<Integer, byte[]> seqFiles(Store store) throws IOException
+	static Map<Integer, byte[]> seqFiles(Store store) throws IOException
 	{
 		Map<Integer, byte[]> files = new HashMap<>();
 		Archive archive = store.getIndex(IndexType.CONFIGS).getArchive(SEQ_ARCHIVE);
@@ -605,7 +605,7 @@ public class ChompyBirdClipsTest
 		return cached;
 	}
 
-	private static FrameDefinition[] loadFrames(Store store, int[] packed) throws IOException
+	static FrameDefinition[] loadFrames(Store store, int[] packed) throws IOException
 	{
 		FrameDefinition[] out = new FrameDefinition[packed.length];
 		for (int i = 0; i < packed.length; i++)

@@ -30,7 +30,9 @@ import java.io.File;
 import java.util.Arrays;
 import java.util.Map;
 import net.runelite.cache.IndexType;
+import net.runelite.cache.definitions.FrameDefinition;
 import net.runelite.cache.definitions.ModelDefinition;
+import net.runelite.cache.definitions.SequenceDefinition;
 import net.runelite.cache.definitions.loaders.ModelLoader;
 import net.runelite.cache.fs.Archive;
 import net.runelite.cache.fs.Store;
@@ -53,9 +55,10 @@ public class RetroSep2006CacheTest
 		{3645, "Angry bear", RetroNpcMapping.ANGRY_BEAR},
 		{3664, "Angry bear", RetroNpcMapping.ANGRY_BEAR},
 		{3647, "Angry giant rat", RetroNpcMapping.ANGRY_GIANT_RAT},
-		{3662, "Angry giant rat", RetroNpcMapping.ANGRY_GIANT_RAT}};
+		{3662, "Angry giant rat", RetroNpcMapping.ANGRY_GIANT_RAT},
+		{4252, "Macaroni Penguin", RetroNpcMapping.MACARONI_PENGUIN}};
 
-	private static final int[] MESHES = {2941, 14322, 3784, 2966, 2959, 14288};
+	private static final int[] MESHES = {2941, 14322, 3784, 2966, 2959, 14288, 15292};
 
 	private Retro2006CacheReader reader;
 
@@ -124,6 +127,34 @@ public class RetroSep2006CacheTest
 				assertArrayEquals("face c " + id, retro.faceIndices3, live.faceIndices3);
 				assertArrayEquals("colours " + id, retro.faceColors, live.faceColors);
 				assertArrayEquals("rig " + id, retro.getVertexGroups(), live.getVertexGroups());
+			}
+		}
+	}
+
+	/** MACARONI_PENGUIN_WALK and _READY: nothing live plays them, but they hold the 2006 frames. */
+	@Test
+	public void testTheMacaroniPenguinClipsAreIdenticalInLive() throws Exception
+	{
+		File liveDir = RetroAssetGenerator.resolveLiveCacheDir();
+		assumeTrue("live cache not found", liveDir != null);
+
+		try (Store live = new Store(liveDir); Store old = new Store(SEP_2006_DIR))
+		{
+			live.load();
+			old.load();
+			Map<Integer, byte[]> oldSeqs = ChompyBirdClipsTest.seqFiles(old);
+			for (int seq : new int[]{4137, 4138})
+			{
+				int[][] parsed = Retro2006CacheReader.parseSequence(oldSeqs.get(seq));
+				SequenceDefinition now = RetroAssetGenerator.loadSequence(live, seq);
+				FrameDefinition[] thenFrames = ChompyBirdClipsTest.loadFrames(old, parsed[0]);
+				FrameDefinition[] nowFrames = ChompyBirdClipsTest.loadFrames(live, now.frameIDs);
+				assertEquals("frames " + seq, thenFrames.length, nowFrames.length);
+				for (int i = 0; i < thenFrames.length; i++)
+				{
+					assertTrue(seq + " frame " + i, ChompyBirdClipsTest.sameFrame(thenFrames[i], nowFrames[i]));
+				}
+				assertArrayEquals("lengths " + seq, parsed[1], now.frameLengths);
 			}
 		}
 	}

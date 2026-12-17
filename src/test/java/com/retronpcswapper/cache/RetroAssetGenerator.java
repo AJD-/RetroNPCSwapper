@@ -207,6 +207,10 @@ public class RetroAssetGenerator
 			new int[]{7, 8, 8, 9}),
 		// The small bat. Live 3782 gained a ground shadow and lost its pivot; the clips are unchanged
 		new Spec("Bats", Source.RETRO, Source.LIVE, new int[]{3782}, new int[]{29, 30, 31, 35, 36}),
+		// Live keeps mesh 3003, but the death and block were edited by Sep-2006
+		new Spec("Penguins", Source.RETRO, Source.RETRO, new int[]{3003}, new int[]{234, 235, 236, 237, 238}),
+		// Live keeps mesh 2999 but moved its clips to the Dec-2006 skavid's rig
+		new Spec("Skavids", Source.RETRO, Source.RETRO, new int[]{2999}, new int[]{254, 255, 256, 257, 258}),
 		// The dog family. Live keeps every mesh and clip as 2005 had them; bundled only so the one
 		// no-bone vertex each dog mesh carries is bound, which the death otherwise tears. 6503 is the
 		// Nov-2005 jackal and 14106 the Dec-2006 house-dog collar, both unchanged in live
@@ -514,13 +518,14 @@ public class RetroAssetGenerator
 		// the Carnillean guard 887 (60), and the ghosts - 491 the plain Ghost (10), the Restless
 		// ghost (28, 78), the Gardener ghost (5179) and the Port Phasmatys townsfolk (5202-5205) -
 		// and Arthur's court, whose heads follow, then the Gypsy's 103 and the barbarians' 75 and 101,
-		// Canifis' 67, 115 and 131 with the 3483/3484 hair they add, and the werewolf guard's 5188.
+		// Canifis' 67, 115 and 131 with the 3483/3484 hair they add, the werewolf guard's 5188 and
+		// the skavids' unrigged 146.
 		// Drawn by the chathead overlay, posed by the human emotes from the same cache
 		new Spec("Chatheads", Source.RETRO, Source.RETRO,
 			new int[]{4011, 4012, 4013, 113, 60, 10, 28, 78, 5179, 5202, 5203, 5204, 5205,
 				46, 49, 81, 53, 84, 43, 56, 65, 83, 66, 80, 57, 52, 82, 44, 35, 59, 55, 85, 34,
 				103, 75, 101,
-				67, 115, 131, 3483, 3484, 5188},
+				67, 115, 131, 3483, 3484, 5188, 146},
 			HUMAN_CHAT_EMOTES),
 		// The Lletya elves' heads. Nov re-authored the human rig, heads included, so these and their
 		// emotes sit in the Nov namespace beside the bodies. 41 is Gethin's chef's hat, the second
