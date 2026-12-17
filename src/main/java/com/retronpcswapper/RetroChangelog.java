@@ -48,7 +48,8 @@ final class RetroChangelog
 			new Release("2.9.4", "Added Mummies, Chompy/Jubbly Birds, Dark Wizards, Jungle Demon, Agrith Naar, Cave Bugs, and Dark Beasts"),
 			new Release("2.9.5", "Added Bats, Rams, Gauntlet NPCs, the Angry Rat/Bear, and Oomlie Birds"),
 			new Release("2.9.6", "Fixed Animation Smoothing on retro models"),
-			new Release("2.9.7", "Added Jubsters, Unicows, and Swordchicks")
+			new Release("2.9.7", "Added Jubsters, Unicows, and Swordchicks"),
+			new Release("2.9.8", "Added Penguins and Skavids")
 	);
 
 	private final Release latest;

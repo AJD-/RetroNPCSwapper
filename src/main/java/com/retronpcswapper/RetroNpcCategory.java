@@ -105,7 +105,13 @@ public enum RetroNpcCategory
 	BATS(RetroNpcConfig::swapBats, Geometry.CACHE, Trait.ID_ONLY),
 	// Shares the Bats toggle; live 3782 gained a shadow and lost its pivot
 	SMALL_BATS(RetroNpcConfig::swapBats, Geometry.BUNDLE_PREFERRED, Trait.ID_ONLY),
-	OOMLIE_BIRDS(RetroNpcConfig::swapOomlieBirds, Geometry.CACHE, Trait.ID_ONLY);
+	OOMLIE_BIRDS(RetroNpcConfig::swapOomlieBirds, Geometry.CACHE, Trait.ID_ONLY),
+	// The death and block clips were edited by Sep-2006
+	PENGUINS(RetroNpcConfig::swapPenguins, Geometry.BUNDLE_PREFERRED, Trait.ID_ONLY),
+	// Shares the Penguins toggle; the Sep-2006 Macaroni Penguin survives in live
+	MACARONI_PENGUINS(RetroNpcConfig::swapPenguins, Geometry.CACHE, Trait.ID_ONLY),
+	// Live moved the clips to the Dec-2006 skavid's rig
+	SKAVIDS(RetroNpcConfig::swapSkavids, Geometry.BUNDLE_ONLY, Trait.ID_ONLY);
 
 	/** Where a category's 2005 geometry and clips come from. */
 	enum Geometry

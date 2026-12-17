@@ -1604,6 +1604,105 @@ public class RetroNpcCategoryTest
 		assertFalse(RetroNpcMapping.requiresInjectedGeometry(RetroNpcCategory.OOMLIE_BIRDS));
 	}
 
+	/** Def 131 for the Penguin, Sep-2006 def 4252 for the Macaroni Penguin, by id only. */
+	@Test
+	public void testPenguins()
+	{
+		RetroNpcData data = RetroNpcMapping.PENGUIN;
+		assertEquals(RetroNpcCategory.PENGUINS, data.getCategory());
+		assertArrayEquals(new int[]{3003}, data.getRetroModelIds());
+		assertEquals(128, data.getScaleXZ());
+		assertEquals(128, data.getScaleY());
+		assertFalse(data.hasRecolors());
+		assertFalse(data.hasChathead());
+
+		assertEquals(AnimationID.PENGUIN_WALK, data.getWalkAnimationId());
+		assertEquals(AnimationID.PENGUIN_READY, data.getIdleAnimationId());
+		assertEquals(AnimationID.PENGUIN_ATTACK, data.getAttackAnimationId());
+		assertEquals(AnimationID.PENGUIN_BLOCK, data.getDefendAnimationId());
+		assertEquals(AnimationID.PENGUIN_DEATH, data.getDeathAnimationId());
+
+		assertTrue(data.isAttackAnimation(AnimationID.PENG_GENTOO_ATTACK));
+		assertTrue(data.isDefendAnimation(AnimationID.PENG_GENTOO_DEFEND));
+		assertTrue(data.isDeathAnimation(AnimationID.PENG_GENTOO_DEATH));
+
+		RetroNpcData macaroni = RetroNpcMapping.MACARONI_PENGUIN;
+		assertEquals(RetroNpcCategory.MACARONI_PENGUINS, macaroni.getCategory());
+		assertArrayEquals(new int[]{15292}, macaroni.getRetroModelIds());
+		assertEquals(128, macaroni.getScaleXZ());
+		assertEquals(128, macaroni.getScaleY());
+		assertFalse(macaroni.hasRecolors());
+		assertFalse(macaroni.hasChathead());
+		assertEquals(AnimationID.MACARONI_PENGUIN_WALK, macaroni.getWalkAnimationId());
+		assertEquals(AnimationID.MACARONI_PENGUIN_READY, macaroni.getIdleAnimationId());
+
+		assertEquals(2063, NpcID.PENGUIN);
+		assertEquals(233, NpcID.MACARONI_PENGUIN);
+		assertSame(data, RetroNpcMapping.get(NpcID.PENGUIN, "Penguin"));
+		assertSame(macaroni, RetroNpcMapping.get(NpcID.MACARONI_PENGUIN, "Macaroni Penguin"));
+		assertNull(RetroNpcMapping.get(0, "Penguin"));
+		assertNull(RetroNpcMapping.get(0, "Macaroni Penguin"));
+
+		// The Cold War penguins, the penguin suits and the museum display
+		for (int id : new int[]{830, 831, 832, 845, 846, 849, 850, 851, 6012, 9257})
+		{
+			assertNull("npc " + id + " must not be swapped", RetroNpcMapping.get(id, "Penguin"));
+		}
+
+		// The penguin prefers the bundle's 2005 clips; the macaroni penguin takes the cache path
+		assertFalse(RetroNpcMapping.requiresInjectedGeometry(RetroNpcCategory.PENGUINS));
+		assertTrue(RetroNpcMapping.usesInjectedGeometry(RetroNpcCategory.PENGUINS));
+		assertFalse(RetroNpcMapping.usesInjectedGeometry(RetroNpcCategory.MACARONI_PENGUINS));
+	}
+
+	/** Defs 863-869: one mesh and head, the Mad skavid recoloured, by id only. */
+	@Test
+	public void testSkavids()
+	{
+		// archetype, recoloured, live ids, live name
+		Object[][] rows = {
+			{RetroNpcMapping.SKAVID, false, new int[]{4374}, "Scared skavid"},
+			{RetroNpcMapping.SKAVID, false, new int[]{4376, 4377, 4378, 4379, 4380}, "Skavid"},
+			{RetroNpcMapping.MAD_SKAVID, true, new int[]{4375}, "Mad skavid"}};
+
+		for (Object[] row : rows)
+		{
+			RetroNpcData data = (RetroNpcData) row[0];
+			assertEquals(RetroNpcCategory.SKAVIDS, data.getCategory());
+			assertArrayEquals(new int[]{2999}, data.getRetroModelIds());
+			assertArrayEquals(new int[]{146}, data.getChatheadModelIds());
+			assertEquals(128, data.getScaleXZ());
+			assertEquals(128, data.getScaleY());
+			assertEquals(row[1], data.hasRecolors());
+
+			assertEquals(AnimationID.SKAVID_WALK, data.getWalkAnimationId());
+			assertEquals(AnimationID.SKAVID_READY, data.getIdleAnimationId());
+			assertEquals(AnimationID.SKAVID_ATTACK, data.getAttackAnimationId());
+			assertEquals(AnimationID.SKAVID_BLOCK, data.getDefendAnimationId());
+			assertEquals(AnimationID.SKAVID_DEATH, data.getDeathAnimationId());
+
+			for (int id : (int[]) row[2])
+			{
+				assertSame("npc " + id, data, RetroNpcMapping.get(id, (String) row[3]));
+			}
+			assertNull((String) row[3], RetroNpcMapping.get(0, (String) row[3]));
+		}
+
+		assertArrayEquals(new short[]{9647}, RetroNpcMapping.MAD_SKAVID.getOriginalColors());
+		assertArrayEquals(new short[]{11154}, RetroNpcMapping.MAD_SKAVID.getReplacementColors());
+
+		assertEquals(4374, NpcID.SCARED_SKAVID);
+		assertEquals(4375, NpcID.MAD_SKAVID);
+		assertEquals(4376, NpcID.SKAVIDTALKER1);
+		assertEquals(4380, NpcID.SKAVIDTALKER5);
+
+		// The attackable Skavid was not asked for
+		assertNull(RetroNpcMapping.get(NpcID.SKAVID, "Skavid"));
+
+		// Live 254-258 no longer fit the mesh, so there is no cache fallback
+		assertTrue(RetroNpcMapping.requiresInjectedGeometry(RetroNpcCategory.SKAVIDS));
+	}
+
 	/** Mar-2007 def 5595: its own mesh on the chicken clips, by id. */
 	@Test
 	public void testSwordchick()
@@ -4597,6 +4696,8 @@ public class RetroNpcCategoryTest
 		assertTrue("swapWolves must default to true", config.swapWolves());
 		assertTrue("swapBats must default to true", config.swapBats());
 		assertTrue("swapOomlieBirds must default to true", config.swapOomlieBirds());
+		assertTrue("swapPenguins must default to true", config.swapPenguins());
+		assertTrue("swapSkavids must default to true", config.swapSkavids());
 		assertEquals("werewolfMode must default to All", WerewolfMode.ALL, config.werewolfMode());
 		assertEquals("frostDragons must default to Variant 1", FrostDragonLook.VARIANT_1, config.frostDragons());
 		assertTrue("swapLavaDragons must default to true", config.swapLavaDragons());

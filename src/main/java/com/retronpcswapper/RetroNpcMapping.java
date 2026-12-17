@@ -420,6 +420,11 @@ public class RetroNpcMapping
 		AnimationID.BAT_REWORK_DEATH, AnimationID.BAT_REWORK_DEATH_SMALL, AnimationID.FIREBAT_DEATH
 	);
 
+	// PENGUIN_* (234-238) are the surviving 2005 seqs; the live penguin plays the Cold War set
+	public static final Set<Integer> PENGUIN_MODERN_ATTACKS = Set.of(AnimationID.PENG_GENTOO_ATTACK);
+	public static final Set<Integer> PENGUIN_MODERN_DEFENDS = Set.of(AnimationID.PENG_GENTOO_DEFEND);
+	public static final Set<Integer> PENGUIN_MODERN_DEATHS = Set.of(AnimationID.PENG_GENTOO_DEATH);
+
 	// Every modern terrorbird clip is on framemap 1533, which none of the retro rigs fit
 	public static final Set<Integer> TERRORBIRD_MODERN_ATTACKS = Set.of(AnimationID.POG_TERROR_BIRD_ATTACK);
 	public static final Set<Integer> TERRORBIRD_MODERN_DEFENDS = Set.of(AnimationID.POG_TERROR_BIRD_DEFEND);
@@ -2969,6 +2974,51 @@ public class RetroNpcMapping
 		.recolors(BAT_COLOR_SLOTS, new short[]{576, 697, 960})
 		.build();
 
+	// Def 131. Mesh 3003 survives in live, but death 236 and block 238 were edited by Sep-2006, so
+	// the bundle holds the 2005 clips
+	public static final RetroNpcData PENGUIN = RetroNpcData.builder()
+		.category(RetroNpcCategory.PENGUINS)
+		.retroModelIds(new int[]{3003})
+		.idleAnimationId(AnimationID.PENGUIN_READY)
+		.walkAnimationId(AnimationID.PENGUIN_WALK)
+		.attackAnimationId(AnimationID.PENGUIN_ATTACK)
+		.defendAnimationId(AnimationID.PENGUIN_BLOCK)
+		.deathAnimationId(AnimationID.PENGUIN_DEATH)
+		.modernAttackAnims(PENGUIN_MODERN_ATTACKS)
+		.modernDefendAnims(PENGUIN_MODERN_DEFENDS)
+		.modernDeathAnims(PENGUIN_MODERN_DEATHS)
+		.build();
+
+	// Sep-2006 def 4252; there is no macaroni penguin in either 2005 cache
+	public static final RetroNpcData MACARONI_PENGUIN = RetroNpcData.builder()
+		.category(RetroNpcCategory.MACARONI_PENGUINS)
+		.retroModelIds(new int[]{15292})
+		.idleAnimationId(AnimationID.MACARONI_PENGUIN_READY)
+		.walkAnimationId(AnimationID.MACARONI_PENGUIN_WALK)
+		.build();
+
+	// Defs 863 and 865-869. Mesh 2999 survives in live, but 254-258 moved to the Dec-2006 skavid's
+	// rig and pose it a few units out, so the clips come from the bundle
+	private static RetroNpcData.Builder skavid()
+	{
+		return RetroNpcData.builder()
+			.category(RetroNpcCategory.SKAVIDS)
+			.retroModelIds(new int[]{2999})
+			.chathead(146)
+			.idleAnimationId(AnimationID.SKAVID_READY)
+			.walkAnimationId(AnimationID.SKAVID_WALK)
+			.attackAnimationId(AnimationID.SKAVID_ATTACK)
+			.defendAnimationId(AnimationID.SKAVID_BLOCK)
+			.deathAnimationId(AnimationID.SKAVID_DEATH);
+	}
+
+	public static final RetroNpcData SKAVID = skavid().build();
+
+	// Def 864
+	public static final RetroNpcData MAD_SKAVID = skavid()
+		.recolors(new short[]{9647}, new short[]{11154})
+		.build();
+
 	// Meshes 3011-3013 and clips 321-331 survive in the live cache unchanged, unused by any live NPC.
 	// No 2005 def has recolours or a resize, so the live colour and size variants all take one look
 	private static final int TERRORBIRD_BODY = 3011;
@@ -4457,6 +4507,15 @@ public class RetroNpcMapping
 		registerMapping(ALBINO_BAT, NpcID.HARMLESS_ISLAND_ALBINO_BAT);
 		registerMapping(CRYSTALLINE_BAT, NpcID.CRYSTAL_BAT);
 		registerMapping(CORRUPTED_BAT, NpcID.CRYSTAL_BAT_HM);
+
+		// Penguins, by id only. Every other live penguin is a Cold War one
+		registerMapping(PENGUIN, NpcID.PENGUIN);
+		registerMapping(MACARONI_PENGUIN, NpcID.MACARONI_PENGUIN);
+
+		// The Skavid caves, by id only
+		registerMapping(SKAVID, NpcID.SCARED_SKAVID, NpcID.SKAVIDTALKER1, NpcID.SKAVIDTALKER2,
+			NpcID.SKAVIDTALKER3, NpcID.SKAVIDTALKER4, NpcID.SKAVIDTALKER5);
+		registerMapping(MAD_SKAVID, NpcID.MAD_SKAVID);
 
 		// Terrorbirds, by id only. The name would also take the Terrorbird Guards and the Mutated and
 		// Warped Terrorbirds
