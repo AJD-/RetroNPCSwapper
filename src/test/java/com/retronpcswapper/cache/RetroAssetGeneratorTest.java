@@ -65,6 +65,10 @@ public class RetroAssetGeneratorTest
 	/** SKAVID_WALK through SKAVID_DEATH. */
 	private static final int[] SKAVID_SEQUENCES = {254, 255, 256, 257, 258};
 
+	private static final int[] GOAT_KIT = {3783, 3785, 3787};
+	/** SHEEP_WALK through SHEEP_DEATH. */
+	private static final int[] SHEEP_SEQUENCES = {249, 250, 251, 252, 253};
+
 	/** TERRORBIRD_WALK through TERRORBIRD_DEATH. */
 	private static final int[] TERRORBIRD_SEQUENCES = {321, 322, 323, 324, 325};
 
@@ -742,6 +746,42 @@ public class RetroAssetGeneratorTest
 		{
 			retro.close();
 		}
+	}
+
+	/**
+	 * What the Goats category rests on. Nov-2005 renumbered the sheep rig and rebound the kit to it;
+	 * live holds those clips and meshes as Nov left them, so the Feb copies no longer match.
+	 */
+	@Test
+	public void testLiveSheepClipsAndGoatKitAreTheirNov2005Selves() throws Exception
+	{
+		assertClipPathsAgree(NOV_CACHE_DIR, SHEEP_SEQUENCES);
+
+		File liveDir = RetroAssetGenerator.resolveLiveCacheDir();
+		RetroCacheReader nov = new RetroCacheReader(NOV_CACHE_DIR);
+		assertTrue(nov.init());
+		try (Store store = new Store(liveDir))
+		{
+			store.load();
+			for (int id : GOAT_KIT)
+			{
+				ModelDefinition old = RetroAssetGenerator.decodeRetroModel(nov, id);
+				ModelDefinition live = loadLiveModel(store, id);
+				assertArrayEquals("x " + id, old.vertexX, live.vertexX);
+				assertArrayEquals("y " + id, old.vertexY, live.vertexY);
+				assertArrayEquals("z " + id, old.vertexZ, live.vertexZ);
+				assertArrayEquals("colours " + id, old.faceColors, live.faceColors);
+				assertArrayEquals("alpha " + id, old.faceTransparencies, live.faceTransparencies);
+				assertArrayEquals("rig " + id, old.getVertexGroups(), live.getVertexGroups());
+			}
+		}
+		finally
+		{
+			nov.close();
+		}
+
+		assertEquals(Arrays.asList(249, 250, 251, 252, 253),
+			liveClipsPosingTheMeshUnlike2005(GOAT_KIT[0], SHEEP_SEQUENCES));
 	}
 
 	/** Penguin 3003 and skavid 2999 are their 2005 selves in live. */

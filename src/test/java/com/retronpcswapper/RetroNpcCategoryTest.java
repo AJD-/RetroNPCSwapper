@@ -1604,6 +1604,83 @@ public class RetroNpcCategoryTest
 		assertFalse(RetroNpcMapping.requiresInjectedGeometry(RetroNpcCategory.OOMLIE_BIRDS));
 	}
 
+	/** The Nov-2005 Mountain Goats by scale and colour, and the Wyrmscraig Goat in its live colours. */
+	@Test
+	public void testGoats()
+	{
+		// archetype, skin, coat, scale, live ids, live name
+		Object[][] rows = {
+			{RetroNpcMapping.MOUNTAIN_GOAT, 10322, 10312, 128, new int[]{4117}, "Mountain goat"},
+			{RetroNpcMapping.TROLL_GOAT_LARGE, 7498, 8530, 138, new int[]{4145}, "Mountain goat"},
+			{RetroNpcMapping.TROLL_GOAT, 7498, 8530, 128, new int[]{4146}, "Mountain goat"},
+			{RetroNpcMapping.TROLL_GOAT_SMALL, 7498, 8530, 118, new int[]{4147}, "Mountain goat"},
+			{RetroNpcMapping.CAMP_GOAT_UNDERFED, 8406, 7504, 100, new int[]{1384}, "Mountain Goat"},
+			{RetroNpcMapping.CAMP_GOAT, 8406, 7504, 128, new int[]{1385}, "Mountain Goat"},
+			{RetroNpcMapping.CAMP_GOAT_YOUNG, 8406, 7504, 110, new int[]{1386, 1387}, "Mountain Goat"},
+			{RetroNpcMapping.WYRMSCRAIG_GOAT, 5018, 3982, 128, new int[]{16298, 16300, 16301, 16302, 16303},
+				"Wyrmscraig Goat"}};
+
+		int registered = 0;
+		for (Object[] row : rows)
+		{
+			RetroNpcData data = (RetroNpcData) row[0];
+			boolean wyrmscraig = data == RetroNpcMapping.WYRMSCRAIG_GOAT;
+			assertEquals(RetroNpcCategory.GOATS, data.getCategory());
+			assertArrayEquals(new int[]{3783, 3785, 3787}, data.getRetroModelIds());
+			short skin = (short) (int) row[1];
+			short coat = (short) (int) row[2];
+			assertArrayEquals(wyrmscraig ? new short[]{10297, 7283, 7240} : new short[]{10297, 7283},
+				data.getOriginalColors());
+			assertArrayEquals(wyrmscraig ? new short[]{skin, coat, 8481} : new short[]{skin, coat},
+				data.getReplacementColors());
+			assertEquals((int) row[3], data.getScaleXZ());
+			assertEquals((int) row[3], data.getScaleY());
+			assertFalse(data.hasChathead());
+
+			assertEquals(AnimationID.SHEEP_READY, data.getIdleAnimationId());
+			assertEquals(AnimationID.SHEEP_WALK, data.getWalkAnimationId());
+			assertEquals(AnimationID.SHEEP_ATTACK, data.getAttackAnimationFor(AnimationID.GOAT_UPDATE_ATTACK));
+			assertEquals(AnimationID.SHEEP_BLOCK, data.getDefendAnimationId());
+			assertTrue(data.isDefendAnimation(AnimationID.GOAT_UPDATE_DEFEND));
+			assertEquals(AnimationID.SHEEP_DEATH, data.getDeathAnimationId());
+			assertTrue(data.isDeathAnimation(AnimationID.GOAT_UPDATE_DEATH));
+			assertTrue(data.isDeathAnimation(AnimationID.GOAT_HUNTING_JUMP_DEATH));
+			assertTrue(data.isDeathAnimation(AnimationID.GOAT_HUNTING_TELEGRAB_DEATH));
+			assertEquals(AnimationID.SHEEP_READY, data.getMiscAnimationId());
+			assertTrue(data.isMiscAnimation(AnimationID.GOAT_HUNTING_TELEGRAB_END));
+
+			// The 2005 clips themselves are left to play
+			for (int retro = AnimationID.SHEEP_WALK; retro <= AnimationID.SHEEP_DEATH; retro++)
+			{
+				assertFalse(data.isAttackAnimation(retro));
+				assertFalse(data.isDefendAnimation(retro));
+				assertFalse(data.isDeathAnimation(retro));
+				assertFalse(data.isMiscAnimation(retro));
+			}
+
+			for (int id : (int[]) row[4])
+			{
+				assertSame("npc " + id, data, RetroNpcMapping.get(id, (String) row[5]));
+				registered++;
+			}
+		}
+		assertEquals(13, registered);
+
+		// Cache path: live holds the Nov-2005 kit and clips
+		assertFalse(RetroNpcMapping.requiresInjectedGeometry(RetroNpcCategory.GOATS));
+		assertFalse(RetroNpcMapping.usesInjectedGeometry(RetroNpcCategory.GOATS));
+
+		// By registered id only
+		assertNull(RetroNpcMapping.get(0, "Mountain Goat"));
+		assertNull(RetroNpcMapping.get(0, "Wyrmscraig Goat"));
+
+		// The desert, Death Plateau and Varlamore goats, the pit's helper and its pet
+		for (int id : new int[]{1792, 1793, 1794, 1795, 1796, 1797, 4116, 13760, 13761, 16299, 16316, 16333})
+		{
+			assertNull("npc " + id + " must not be swapped", RetroNpcMapping.get(id, "Goat"));
+		}
+	}
+
 	/** Def 131 for the Penguin, Sep-2006 def 4252 for the Macaroni Penguin, by id only. */
 	@Test
 	public void testPenguins()

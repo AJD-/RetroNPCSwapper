@@ -35,12 +35,14 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.EnumSet;
 import java.util.HashMap;
+import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.Future;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.function.BiFunction;
+import java.util.function.Consumer;
 import java.util.function.Function;
 import javax.inject.Inject;
 
@@ -78,9 +80,11 @@ import net.runelite.api.RuneLiteObjectController;
 import net.runelite.api.TileItem;
 import net.runelite.api.TileObject;
 import net.runelite.api.WorldType;
+import net.runelite.api.WorldEntity;
 import net.runelite.api.WorldView;
 import net.runelite.api.events.AnimationChanged;
 import net.runelite.api.events.BeforeRender;
+import net.runelite.api.events.ClientTick;
 import net.runelite.api.events.DecorativeObjectDespawned;
 import net.runelite.api.events.DecorativeObjectSpawned;
 import net.runelite.api.events.GameObjectDespawned;
@@ -98,6 +102,7 @@ import net.runelite.api.events.PlayerDespawned;
 import net.runelite.api.events.PostItemComposition;
 import net.runelite.api.events.VarbitChanged;
 import net.runelite.api.events.WorldChanged;
+import net.runelite.api.events.WorldViewUnloaded;
 import net.runelite.api.hooks.DrawCallbacks;
 import net.runelite.client.callback.ClientThread;
 import net.runelite.client.callback.RenderCallbackManager;
@@ -200,6 +205,12 @@ public class RetroNpcSwapperPlugin extends Plugin
 
 	// Client cycle the modern death would have ended on, per dying NPC index
 	private final Map<Integer, Integer> deathHolds = new HashMap<>();
+
+	// The NPCs standing in a retro row, whichever world view they are in
+	private final Map<NPC, RetroNpcData> swappedNpcs = new IdentityHashMap<>();
+
+	// Those of them whose stance the game puts back, checked every client tick
+	private final Map<NPC, RetroNpcData> poseWatched = new IdentityHashMap<>();
 
 	/**
 	 * NPC ids a partner plugin - Custom NPC Models or Custom Servants - is drawing, kept per source,
@@ -536,6 +547,27 @@ public class RetroNpcSwapperPlugin extends Plugin
 	}
 
 	@Subscribe
+	public void onClientTick(ClientTick event)
+	{
+		// A Telekinetic Grab puts a Wyrmscraig Goat back on its definition's stance without an
+		// event, and those clips do not fit the retro mesh
+		if (client.getGameState() != GameState.LOGGED_IN)
+		{
+			return;
+		}
+
+		for (Map.Entry<NPC, RetroNpcData> swapped : poseWatched.entrySet())
+		{
+			NPC npc = swapped.getKey();
+			if (OriginalNpcState.poseReplaced(npc, swapped.getValue()))
+			{
+				log.debug("Pose of NPC '{}' (ID: {}) was replaced; re-applying the retro one", npc.getName(), npc.getId());
+				applyRetroSwap(npc, swapped.getValue());
+			}
+		}
+	}
+
+	@Subscribe
 	public void onGameTick(GameTick event)
 	{
 		targetTracker.onGameTick();
@@ -732,6 +764,8 @@ public class RetroNpcSwapperPlugin extends Plugin
 			// id, not index, and is shared by every instance of that type, so it is left alone.
 			originalNpcState.remove(npc.getIndex());
 			deathHolds.remove(npc.getIndex());
+			swappedNpcs.remove(npc);
+			poseWatched.remove(npc);
 			modelCache.forget(npc);
 		}
 	}
@@ -922,6 +956,10 @@ public class RetroNpcSwapperPlugin extends Plugin
 			log.debug("SWAPPING MODERN-ONLY ANIMATION for NPC '{}' (ID: {}): {} -> {}", npc.getName(), npc.getId(), anim, data.getMiscAnimationId());
 			npc.setAnimation(data.getMiscAnimationId());
 		}
+		else
+		{
+			log.debug("UNMAPPED ANIMATION for NPC '{}' (ID: {}): {}", npc.getName(), npc.getId(), anim);
+		}
 	}
 
 	/**
@@ -981,6 +1019,8 @@ public class RetroNpcSwapperPlugin extends Plugin
 		{
 			originalNpcState.clear();
 			deathHolds.clear();
+			swappedNpcs.clear();
+			poseWatched.clear();
 			modelCache.clearClocks();
 			targetTracker.reset();
 		}
@@ -1006,6 +1046,14 @@ public class RetroNpcSwapperPlugin extends Plugin
 		{
 			clientThread.invoke(this::recheckLoadedNpcs);
 		}
+	}
+
+	@Subscribe
+	public void onWorldViewUnloaded(WorldViewUnloaded event)
+	{
+		// A boat that leaves takes its NPCs with it
+		swappedNpcs.keySet().removeIf(npc -> npc.getWorldView() == event.getWorldView());
+		poseWatched.keySet().removeIf(npc -> npc.getWorldView() == event.getWorldView());
 	}
 
 	@Subscribe
@@ -1070,6 +1118,15 @@ public class RetroNpcSwapperPlugin extends Plugin
 		}
 
 		modelCache.setSubstituted(npc.getId());
+		swappedNpcs.put(npc, data);
+		if (data.getCategory().resetsPose())
+		{
+			poseWatched.put(npc, data);
+		}
+		else
+		{
+			poseWatched.remove(npc);
+		}
 		applyRetroSwap(npc, data);
 		swapActionAnimation(npc, data);
 	}
@@ -1135,6 +1192,8 @@ public class RetroNpcSwapperPlugin extends Plugin
 				npc.getName(), npc.getIdlePoseAnimation(), data.getIdleAnimationId());
 			npc.setIdlePoseAnimation(data.getIdleAnimationId());
 			npc.setPoseAnimation(data.getIdleAnimationId());
+			// The frame the old pose was on may not exist in this one
+			npc.setPoseAnimationFrame(0);
 			npc.setIdleRotateLeft(data.getIdleAnimationId());
 			npc.setIdleRotateRight(data.getIdleAnimationId());
 		}
@@ -1158,6 +1217,8 @@ public class RetroNpcSwapperPlugin extends Plugin
 	private void resetNpc(NPC npc)
 	{
 		deathHolds.remove(npc.getIndex());
+		swappedNpcs.remove(npc);
+		poseWatched.remove(npc);
 		OriginalNpcState state = originalNpcState.remove(npc.getIndex());
 		if (state == null)
 		{
@@ -1266,7 +1327,12 @@ public class RetroNpcSwapperPlugin extends Plugin
 			return;
 		}
 
-		WorldView worldView = client.getTopLevelWorldView();
+		forEachNpc(client.getTopLevelWorldView(), this::processNpc);
+	}
+
+	/** Every NPC in a world view and in the ones nested in it, such as a boat's. */
+	static void forEachNpc(WorldView worldView, Consumer<NPC> action)
+	{
 		if (worldView == null)
 		{
 			return;
@@ -1276,8 +1342,12 @@ public class RetroNpcSwapperPlugin extends Plugin
 		{
 			if (npc != null)
 			{
-				processNpc(npc);
+				action.accept(npc);
 			}
+		}
+		for (WorldEntity entity : worldView.worldEntities())
+		{
+			forEachNpc(entity.getWorldView(), action);
 		}
 	}
 
@@ -1350,21 +1420,13 @@ public class RetroNpcSwapperPlugin extends Plugin
 	 */
 	private void resetAllModifiedNpcs()
 	{
-		if (client.getGameState() == GameState.LOGGED_IN)
+		for (NPC npc : new ArrayList<>(swappedNpcs.keySet()))
 		{
-			WorldView worldView = client.getTopLevelWorldView();
-			if (worldView != null)
-			{
-				for (NPC npc : worldView.npcs())
-				{
-					if (npc != null && originalNpcState.containsKey(npc.getIndex()))
-					{
-						resetNpc(npc);
-					}
-				}
-			}
+			resetNpc(npc);
 		}
 
+		swappedNpcs.clear();
+		poseWatched.clear();
 		originalNpcState.clear();
 		deathHolds.clear();
 	}

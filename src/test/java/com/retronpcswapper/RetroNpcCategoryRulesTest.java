@@ -55,7 +55,8 @@ public class RetroNpcCategoryRulesTest
 		RetroNpcConfig::swapWolves, RetroNpcConfig::swapLavaDragons, RetroNpcConfig::swapUnicorns,
 		RetroNpcConfig::swapMummies, RetroNpcConfig::swapChompyBirds, RetroNpcConfig::swapCaveBugs,
 		RetroNpcConfig::swapDarkBeasts, RetroNpcConfig::swapDarkWizards, RetroNpcConfig::swapBats,
-		RetroNpcConfig::swapOomlieBirds, RetroNpcConfig::swapPenguins, RetroNpcConfig::swapSkavids);
+		RetroNpcConfig::swapOomlieBirds, RetroNpcConfig::swapPenguins, RetroNpcConfig::swapSkavids,
+		RetroNpcConfig::swapGoats);
 
 	/** Every toggle stubbed on: a bare mock answers false, and a null era reads as not Modern. */
 	private static RetroNpcConfig allOn()
@@ -147,6 +148,7 @@ public class RetroNpcCategoryRulesTest
 		assertOwns(RetroNpcConfig::swapOomlieBirds, OOMLIE_BIRDS);
 		assertOwns(RetroNpcConfig::swapPenguins, PENGUINS, MACARONI_PENGUINS);
 		assertOwns(RetroNpcConfig::swapSkavids, SKAVIDS);
+		assertOwns(RetroNpcConfig::swapGoats, GOATS);
 	}
 
 	@Test
@@ -233,6 +235,15 @@ public class RetroNpcCategoryRulesTest
 	}
 
 	@Test
+	public void testOnlyGoatsHaveTheirStanceWatched()
+	{
+		for (RetroNpcCategory category : RetroNpcCategory.values())
+		{
+			assertEquals(category.name(), category == GOATS, category.resetsPose());
+		}
+	}
+
+	@Test
 	public void testTheCategoriesMatchedByIdAlone()
 	{
 		Set<RetroNpcCategory> idOnly = EnumSet.of(GUARDS, ELVES, ROUND_TABLE, VARROCK, BARBARIANS, SHEEP,
@@ -240,7 +251,8 @@ public class RetroNpcCategoryRulesTest
 			WEREWOLVES, CANIFIS_CITIZENS, FROST_DRAGONS, LAVA_DRAGONS, MUMMIES, OTHER_MUMMIES, CHOMPY_BIRDS,
 			DARK_WIZARDS, CAVE_BUGS, DARK_BEASTS,
 
-			RAMS, BATS, SMALL_BATS, OOMLIE_BIRDS, UNICOWS, JUBSTERS, PENGUINS, MACARONI_PENGUINS, SKAVIDS);
+			RAMS, BATS, SMALL_BATS, OOMLIE_BIRDS, UNICOWS, JUBSTERS, PENGUINS, MACARONI_PENGUINS, SKAVIDS,
+			GOATS);
 
 		for (RetroNpcCategory category : RetroNpcCategory.values())
 		{

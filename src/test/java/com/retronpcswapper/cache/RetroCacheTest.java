@@ -360,6 +360,42 @@ public class RetroCacheTest
 		}
 	}
 
+	private static final Object[][] GOAT_NOV_DEFINITIONS = {
+		{1094, RetroNpcMapping.MOUNTAIN_GOAT},
+		{1140, RetroNpcMapping.TROLL_GOAT_LARGE}, {1141, RetroNpcMapping.TROLL_GOAT_SMALL},
+		{1819, RetroNpcMapping.CAMP_GOAT_UNDERFED}, {1820, RetroNpcMapping.CAMP_GOAT}};
+
+	/** Every Nov-2005 Mountain Goat; Feb has the first three, and no other goat exists. */
+	@Test
+	public void testGoatArchetypesAreTheirNov2005Definitions() throws Exception
+	{
+		assumeTrue("2005 cache not present at " + CACHE_DIR, CACHE_DIR.exists());
+		assumeTrue("Nov-2005 cache not present at " + NOV_CACHE_DIR, NOV_CACHE_DIR.exists());
+
+		Map<Integer, RetroNpcDefinition> nov = NpcMappingGenerator.decodeDefinitions(NOV_CACHE_DIR);
+		for (Object[] row : GOAT_NOV_DEFINITIONS)
+		{
+			assertEquals("Mountain Goat", nov.get((int) row[0]).getName());
+			assertSheepDefinition(nov.get((int) row[0]), (RetroNpcData) row[1]);
+		}
+
+		int goats = 0;
+		for (RetroNpcDefinition def : nov.values())
+		{
+			if (def.getName() != null && def.getName().toLowerCase().contains("goat"))
+			{
+				goats++;
+			}
+		}
+		assertEquals(GOAT_NOV_DEFINITIONS.length, goats);
+
+		Map<Integer, RetroNpcDefinition> feb = NpcMappingGenerator.decodeDefinitions(CACHE_DIR);
+		for (Object[] row : Arrays.copyOf(GOAT_NOV_DEFINITIONS, 3))
+		{
+			assertSheepDefinition(feb.get((int) row[0]), (RetroNpcData) row[1]);
+		}
+	}
+
 	private static final Object[][] UNICORN_FEB_DEFINITIONS = {
 		{89, RetroNpcMapping.UNICORN}, {987, RetroNpcMapping.UNICORN},
 		{133, RetroNpcMapping.BLACK_UNICORN},

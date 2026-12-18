@@ -68,6 +68,16 @@ public class OriginalNpcStateTest
 	}
 
 	@Test
+	public void testAGoatPutBackOnItsDefinitionStanceIsReplaced()
+	{
+		// What a Telekinetic Grab leaves the Wyrmscraig Goat in, with no event
+		NPC moved = standing(AnimationID.GOAT_UPDATE_READY, AnimationID.GOAT_UPDATE_WALK_MERGE);
+		assertTrue(OriginalNpcState.poseReplaced(moved, RetroNpcMapping.WYRMSCRAIG_GOAT));
+		assertFalse(OriginalNpcState.poseReplaced(standing(AnimationID.SHEEP_READY, AnimationID.SHEEP_WALK),
+			RetroNpcMapping.WYRMSCRAIG_GOAT));
+	}
+
+	@Test
 	public void testOnlyTheTransformGraphicsAreTheWerewolfTransform()
 	{
 		assertTrue(RetroNpcSwapperPlugin.isWerewolfTransform(1079));

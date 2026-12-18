@@ -1729,6 +1729,54 @@ public class RetroNpcMapping
 	// Sep-2006 def 3673
 	public static final RetroNpcData RAM_WOOLLY = ram(14322, 3784).build();
 
+	// The hunted Wyrmscraig goat dies on clips of its own
+	public static final Set<Integer> GOAT_MODERN_DEATHS = Set.of(AnimationID.GOAT_UPDATE_DEATH,
+		AnimationID.GOAT_HUNTING_JUMP_DEATH, AnimationID.GOAT_HUNTING_TELEGRAB_DEATH);
+
+	private static final short GOAT_HORN = 7240;
+
+	// Body 3783 and legs 3787 are the shorn sheep's, under horned head 3785. Nov-2005 kit and clips,
+	// which live still holds
+	private static RetroNpcData.Builder goat(int skin, int coat)
+	{
+		return RetroNpcData.builder()
+			.category(RetroNpcCategory.GOATS)
+			.retroModelIds(new int[]{3783, 3785, 3787})
+			.idleAnimationId(AnimationID.SHEEP_READY)
+			.walkAnimationId(AnimationID.SHEEP_WALK)
+			.attackAnimationId(AnimationID.SHEEP_ATTACK)
+			.defendAnimationId(AnimationID.SHEEP_BLOCK)
+			.deathAnimationId(AnimationID.SHEEP_DEATH)
+			.miscAnimationId(AnimationID.SHEEP_READY)
+			.modernAttackAnims(AnimationID.GOAT_UPDATE_ATTACK)
+			.modernDefendAnims(AnimationID.GOAT_UPDATE_DEFEND)
+			.modernDeathAnims(GOAT_MODERN_DEATHS)
+			.modernMiscAnims(AnimationID.GOAT_HUNTING_TELEGRAB_END)
+			.recolors(new short[]{SHEEP_SKIN, SHEEP_SHORN_BODY}, new short[]{(short) skin, (short) coat});
+	}
+
+	private static RetroNpcData.Builder goat(int skin, int coat, int scale)
+	{
+		return goat(skin, coat).scaleXZ(scale).scaleY(scale);
+	}
+
+	/** Definition 1094. */
+	public static final RetroNpcData MOUNTAIN_GOAT = goat(10322, 10312).build();
+
+	/** Definitions 1140 and 1141, Trollheim's. No 2005 goat wears these colours at 128. */
+	public static final RetroNpcData TROLL_GOAT_LARGE = goat(7498, 8530, 138).build();
+	public static final RetroNpcData TROLL_GOAT = goat(7498, 8530).build();
+	public static final RetroNpcData TROLL_GOAT_SMALL = goat(7498, 8530, 118).build();
+
+	/** Nov-2005 definitions 1819 and 1820, the Mountain Camp's. Live adds a pair at 110. */
+	public static final RetroNpcData CAMP_GOAT_UNDERFED = goat(8406, 7504, 100).build();
+	public static final RetroNpcData CAMP_GOAT = goat(8406, 7504).build();
+	public static final RetroNpcData CAMP_GOAT_YOUNG = goat(8406, 7504, 110).build();
+
+	// No 2005 definition: the kit in the live goat's coat 3982, markings 5018 and horn 8481
+	public static final RetroNpcData WYRMSCRAIG_GOAT = goat(5018, 3982)
+		.recolors(new short[]{SHEEP_SKIN, SHEEP_SHORN_BODY, GOAT_HORN}, new short[]{5018, 3982, 8481}).build();
+
 	/** Dec-2006 definition 3579. Live replaced both meshes at the same ids; its clips survive. */
 	public static final RetroNpcData THE_THING = RetroNpcData.builder()
 		.category(RetroNpcCategory.SHEEP)
@@ -4143,6 +4191,17 @@ public class RetroNpcMapping
 		registerMapping(RAM_SHEARED, NpcID.RAMSHEERED);
 		registerMapping(RAM_WOOLLY, NpcID.RAMUNSHEERED, NpcID.RAMUNSHEERED2, NpcID.RAMUNSHEERED3,
 			NpcID.RAMUNSHEEREDSHAGGY);
+
+		// Goats, by id only. The desert, Varlamore and Death Plateau goats have no 2005 counterpart
+		registerMapping(MOUNTAIN_GOAT, NpcID.MOUNTAIN_GOAT2);
+		registerMapping(TROLL_GOAT_LARGE, NpcID.TROLL_MOUNTAIN_GOAT);
+		registerMapping(TROLL_GOAT, NpcID.TROLL_MOUNTAIN_GOAT2);
+		registerMapping(TROLL_GOAT_SMALL, NpcID.TROLL_MOUNTAIN_GOAT_SMALLER);
+		registerMapping(CAMP_GOAT_UNDERFED, NpcID.MDAUGHTER_GOAT);
+		registerMapping(CAMP_GOAT, NpcID.MDAUGHTER_GOAT2);
+		registerMapping(CAMP_GOAT_YOUNG, NpcID.MDAUGHTER_GOAT3, NpcID.MDAUGHTER_GOAT4);
+		registerMapping(WYRMSCRAIG_GOAT, NpcID.GOAT_PIT_GOAT, NpcID.GOAT_PIT_GOAT_SHIP,
+			NpcID.GOAT_PIT_GOAT_SHIP_MULTI, NpcID.GOAT_PIT_GOAT_RETIRED, NpcID.GOAT_PIT_GOAT_RETIRED_MULTI);
 
 		// Unicorns
 		registerMapping(UNICORN, NpcID.UNICORN, NpcID.UNICORN_LOWWANDER, NpcID.UNICORN_UPASS_VIS);

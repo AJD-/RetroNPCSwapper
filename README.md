@@ -30,6 +30,7 @@ Each category can be toggled individually under **NPC Toggles** in the plugin co
 - **Bats**
 - **Oomlie Birds**
 - **Penguins**
+- **Goats** — Mountain Goats, and the Wyrmscraig Goat as a recolored 2005 goat
 
 Also in **NPC Toggles**, gated behind *Use Converted 2005 Assets*:
 
