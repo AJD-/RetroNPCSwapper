@@ -105,7 +105,15 @@ public enum RetroNpcCategory
 	BATS(RetroNpcConfig::swapBats, Geometry.CACHE, Trait.ID_ONLY),
 	// Shares the Bats toggle; live 3782 gained a shadow and lost its pivot
 	SMALL_BATS(RetroNpcConfig::swapBats, Geometry.BUNDLE_PREFERRED, Trait.ID_ONLY),
-	OOMLIE_BIRDS(RetroNpcConfig::swapOomlieBirds, Geometry.CACHE, Trait.ID_ONLY);
+	OOMLIE_BIRDS(RetroNpcConfig::swapOomlieBirds, Geometry.CACHE, Trait.ID_ONLY),
+	// The death and block clips were edited by Sep-2006
+	PENGUINS(RetroNpcConfig::swapPenguins, Geometry.BUNDLE_PREFERRED, Trait.ID_ONLY),
+	// Shares the Penguins toggle; the Sep-2006 Macaroni Penguin survives in live
+	MACARONI_PENGUINS(RetroNpcConfig::swapPenguins, Geometry.CACHE, Trait.ID_ONLY),
+	// Live moved the clips to the Dec-2006 skavid's rig
+	SKAVIDS(RetroNpcConfig::swapSkavids, Geometry.BUNDLE_ONLY, Trait.ID_ONLY),
+	// Live holds the kit and the sheep clips as Nov-2005 left them
+	GOATS(RetroNpcConfig::swapGoats, Geometry.CACHE, Trait.ID_ONLY, Trait.POSE_RESET);
 
 	/** Where a category's 2005 geometry and clips come from. */
 	enum Geometry
@@ -123,7 +131,9 @@ public enum RetroNpcCategory
 		/** One mesh serves several NPCs, told apart by their 2005 definition's recolor pairs. */
 		DEFINITION_RECOLORS,
 		/** Matched by registered id only, never by name. */
-		ID_ONLY
+		ID_ONLY,
+		/** The game puts its stance back on the modern clips without an event. */
+		POSE_RESET
 	}
 
 	private final Predicate<RetroNpcConfig> toggle;
@@ -163,5 +173,10 @@ public enum RetroNpcCategory
 	public boolean isIdOnly()
 	{
 		return traits.contains(Trait.ID_ONLY);
+	}
+
+	public boolean resetsPose()
+	{
+		return traits.contains(Trait.POSE_RESET);
 	}
 }

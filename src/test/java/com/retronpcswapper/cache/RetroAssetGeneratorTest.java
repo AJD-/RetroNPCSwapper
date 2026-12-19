@@ -3,6 +3,7 @@ package com.retronpcswapper.cache;
 import java.io.File;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -57,6 +58,16 @@ public class RetroAssetGeneratorTest
 
 	/** BAT_WALK, BAT_ATTACK, BAT_PARRY, BAT_READY and BAT_DEATH. */
 	private static final int[] BAT_SEQUENCES = {29, 30, 31, 35, 36};
+
+	private static final int PENGUIN_MESH = 3003;
+
+	private static final int SKAVID_MESH = 2999;
+	/** SKAVID_WALK through SKAVID_DEATH. */
+	private static final int[] SKAVID_SEQUENCES = {254, 255, 256, 257, 258};
+
+	private static final int[] GOAT_KIT = {3783, 3785, 3787};
+	/** SHEEP_WALK through SHEEP_DEATH. */
+	private static final int[] SHEEP_SEQUENCES = {249, 250, 251, 252, 253};
 
 	/** TERRORBIRD_WALK through TERRORBIRD_DEATH. */
 	private static final int[] TERRORBIRD_SEQUENCES = {321, 322, 323, 324, 325};
@@ -642,6 +653,36 @@ public class RetroAssetGeneratorTest
 	@Test
 	public void testLiveWerewolfClipsPoseTheMeshAsIn2005() throws Exception
 	{
+		assertEquals(Collections.emptyList(), liveClipsPosingTheMeshUnlike2005(WEREWOLF_MESH, WEREWOLF_SEQUENCES));
+	}
+
+	/**
+	 * Why the penguin prefers the bundle: live still poses mesh 3003 as 2005 did on the walk, ready
+	 * and attack, but by Sep-2006 the death had gained a whole-body move (transforms 21 and 22) and
+	 * the rig's lean (4 and 6) had taken in groups 10 and 11, which changes the block.
+	 */
+	@Test
+	public void testThePenguinDeathAndBlockWereEditedAfter2005() throws Exception
+	{
+		assertEquals(Collections.emptyList(),
+			liveClipsPosingTheMeshUnlike2005(PENGUIN_MESH, new int[]{234, 235, 237}));
+		assertEquals(Arrays.asList(236, 238), liveClipsPosingTheMeshUnlike2005(PENGUIN_MESH, new int[]{236, 238}));
+	}
+
+	/**
+	 * Why the skavids need the bundle: the Dec-2006 skavid kept 254-258 and took them to its own rig,
+	 * so every one poses mesh 2999 a few units out.
+	 */
+	@Test
+	public void testLiveSkavidClipsNoLongerFitThe2005Mesh() throws Exception
+	{
+		assertEquals(Arrays.asList(254, 255, 256, 257, 258),
+			liveClipsPosingTheMeshUnlike2005(SKAVID_MESH, SKAVID_SEQUENCES));
+	}
+
+	/** The sequences that pose the mesh differently in live, on any frame. */
+	private static List<Integer> liveClipsPosingTheMeshUnlike2005(int meshId, int[] sequenceIds) throws Exception
+	{
 		File liveDir = RetroAssetGenerator.resolveLiveCacheDir();
 		assumeTrue("live cache not present", liveDir != null);
 		assumeTrue("2005 cache not present at " + RETRO_CACHE_DIR, RETRO_CACHE_DIR.exists());
@@ -653,10 +694,10 @@ public class RetroAssetGeneratorTest
 		{
 			store.load();
 
-			RetroMesh retroMesh = RetroAssetGenerator.toMeshForTest(WEREWOLF_MESH,
-				RetroAssetGenerator.decodeRetroModel(retro, WEREWOLF_MESH));
-			RetroMesh liveMesh = RetroAssetGenerator.toMeshForTest(WEREWOLF_MESH,
-				loadLiveModel(store, WEREWOLF_MESH));
+			RetroMesh retroMesh = RetroAssetGenerator.toMeshForTest(meshId,
+				RetroAssetGenerator.decodeRetroModel(retro, meshId));
+			RetroMesh liveMesh = RetroAssetGenerator.toMeshForTest(meshId,
+				loadLiveModel(store, meshId));
 			int count = retroMesh.getVerticesCount();
 			assertEquals("vertex count", count, liveMesh.getVerticesCount());
 			assertArrayEquals("rest x", retroMesh.getVerticesX(), liveMesh.getVerticesX(), 0f);
@@ -669,9 +710,11 @@ public class RetroAssetGeneratorTest
 			RetroSkinner skinner = new RetroSkinner();
 			float[][] was = new float[3][count];
 			float[][] now = new float[3][count];
+			List<Integer> differing = new ArrayList<>();
 
-			for (int sequenceId : WEREWOLF_SEQUENCES)
+			for (int sequenceId : sequenceIds)
 			{
+				boolean same = true;
 				RetroClip live = RetroAssetGenerator.buildClip(store, sequenceId, rigs);
 				RetroClip retroClip =
 					RetroAssetGenerator.buildRetroClip(store, sequenceId, frames, sequences, rigs);
@@ -689,9 +732,81 @@ public class RetroAssetGeneratorTest
 						live, frame, now[0], now[1], now[2]));
 					for (int axis = 0; axis < 3; axis++)
 					{
-						assertArrayEquals(where + " axis " + axis, was[axis], now[axis], 0f);
+						same &= Arrays.equals(was[axis], now[axis]);
 					}
 				}
+				if (!same)
+				{
+					differing.add(sequenceId);
+				}
+			}
+			return differing;
+		}
+		finally
+		{
+			retro.close();
+		}
+	}
+
+	/**
+	 * What the Goats category rests on. Nov-2005 renumbered the sheep rig and rebound the kit to it;
+	 * live holds those clips and meshes as Nov left them, so the Feb copies no longer match.
+	 */
+	@Test
+	public void testLiveSheepClipsAndGoatKitAreTheirNov2005Selves() throws Exception
+	{
+		assertClipPathsAgree(NOV_CACHE_DIR, SHEEP_SEQUENCES);
+
+		File liveDir = RetroAssetGenerator.resolveLiveCacheDir();
+		RetroCacheReader nov = new RetroCacheReader(NOV_CACHE_DIR);
+		assertTrue(nov.init());
+		try (Store store = new Store(liveDir))
+		{
+			store.load();
+			for (int id : GOAT_KIT)
+			{
+				ModelDefinition old = RetroAssetGenerator.decodeRetroModel(nov, id);
+				ModelDefinition live = loadLiveModel(store, id);
+				assertArrayEquals("x " + id, old.vertexX, live.vertexX);
+				assertArrayEquals("y " + id, old.vertexY, live.vertexY);
+				assertArrayEquals("z " + id, old.vertexZ, live.vertexZ);
+				assertArrayEquals("colours " + id, old.faceColors, live.faceColors);
+				assertArrayEquals("alpha " + id, old.faceTransparencies, live.faceTransparencies);
+				assertArrayEquals("rig " + id, old.getVertexGroups(), live.getVertexGroups());
+			}
+		}
+		finally
+		{
+			nov.close();
+		}
+
+		assertEquals(Arrays.asList(249, 250, 251, 252, 253),
+			liveClipsPosingTheMeshUnlike2005(GOAT_KIT[0], SHEEP_SEQUENCES));
+	}
+
+	/** Penguin 3003 and skavid 2999 are their 2005 selves in live. */
+	@Test
+	public void testThePenguinAndSkavidMeshesAreIdenticalInLive() throws Exception
+	{
+		File liveDir = RetroAssetGenerator.resolveLiveCacheDir();
+		assumeTrue("live cache not present", liveDir != null);
+		assumeTrue("2005 cache not present at " + RETRO_CACHE_DIR, RETRO_CACHE_DIR.exists());
+
+		RetroCacheReader retro = new RetroCacheReader(RETRO_CACHE_DIR);
+		assertTrue(retro.init());
+		try (Store store = new Store(liveDir))
+		{
+			store.load();
+			for (int id : new int[]{PENGUIN_MESH, SKAVID_MESH})
+			{
+				ModelDefinition old = RetroAssetGenerator.decodeRetroModel(retro, id);
+				ModelDefinition live = loadLiveModel(store, id);
+				assertArrayEquals("x " + id, old.vertexX, live.vertexX);
+				assertArrayEquals("y " + id, old.vertexY, live.vertexY);
+				assertArrayEquals("z " + id, old.vertexZ, live.vertexZ);
+				assertArrayEquals("colours " + id, old.faceColors, live.faceColors);
+				assertArrayEquals("alpha " + id, old.faceTransparencies, live.faceTransparencies);
+				assertArrayEquals("rig " + id, old.getVertexGroups(), live.getVertexGroups());
 			}
 		}
 		finally
