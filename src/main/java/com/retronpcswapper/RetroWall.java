@@ -26,9 +26,8 @@ package com.retronpcswapper;
 
 import java.util.Arrays;
 import java.util.Collections;
-import java.util.HashMap;
+import java.util.Comparator;
 import java.util.List;
-import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
 import lombok.Getter;
@@ -153,7 +152,6 @@ public final class RetroWall
 	/** The wall placement types a definition can carry a model for, in {@link #models} order. */
 	public static final int[] TYPES = {0, 1, 2, 3, 9};
 
-	static final int TYPE_STRAIGHT = 0;
 	static final int TYPE_CORNER = 2;
 	static final int TYPE_DIAGONAL = 9;
 	static final int TYPE_CENTREPIECE = 10;
@@ -484,15 +482,21 @@ public final class RetroWall
 			.recolored(new short[]{551, 916}, new short[]{10330, 10316})
 	));
 
-	private static final Map<Integer, RetroWall> BY_OBJECT_ID = new HashMap<>();
+	/** The walls by object id, in id order. Arrays, as the lookup runs for everything drawn each frame. */
+	private static final int[] OBJECT_IDS;
+	private static final RetroWall[] BY_OBJECT_ID;
 
 	static
 	{
-		for (RetroWall wall : WALLS)
+		BY_OBJECT_ID = WALLS.toArray(new RetroWall[0]);
+		Arrays.sort(BY_OBJECT_ID, Comparator.comparingInt(wall -> wall.objectId));
+		OBJECT_IDS = new int[BY_OBJECT_ID.length];
+		for (int i = 0; i < OBJECT_IDS.length; i++)
 		{
-			if (BY_OBJECT_ID.put(wall.objectId, wall) != null)
+			OBJECT_IDS[i] = BY_OBJECT_ID[i].objectId;
+			if (i > 0 && OBJECT_IDS[i] == OBJECT_IDS[i - 1])
 			{
-				throw new IllegalStateException("Wall " + wall.objectId + " is listed twice");
+				throw new IllegalStateException("Wall " + OBJECT_IDS[i] + " is listed twice");
 			}
 		}
 	}
@@ -649,7 +653,8 @@ public final class RetroWall
 
 	static RetroWall forObject(int objectId)
 	{
-		return BY_OBJECT_ID.get(objectId);
+		int index = Arrays.binarySearch(OBJECT_IDS, objectId);
+		return index < 0 ? null : BY_OBJECT_ID[index];
 	}
 
 	public static List<RetroWall> all()

@@ -1774,14 +1774,15 @@ public class RetroNpcSwapperPlugin extends Plugin
 		{
 			return shieldSwapper.substituteGroundItem(renderable, vanilla);
 		}
-		Model scenery = scenerySwapper.substitute(vanilla);
-		return scenery != null ? scenery : wallSwapper.substitute(vanilla);
+		// Walls first: switched on, they are most of what is drawn
+		Model wall = wallSwapper.substitute(vanilla);
+		return wall != null ? wall : scenerySwapper.substitute(vanilla);
 	}
 
 	/** Whether a scenery or wall stand-in sits where the renderer hides scenery this frame. */
 	private boolean isStandInHidden(Scene scene, GameObject gameObject, Model model, RetroDrawCallbacks.SceneLevels levels)
 	{
-		return scenerySwapper.isHidden(scene, gameObject, model, levels)
-			|| wallSwapper.isHidden(scene, gameObject, model, levels);
+		return wallSwapper.isHidden(scene, gameObject, model, levels)
+			|| scenerySwapper.isHidden(scene, gameObject, model, levels);
 	}
 }

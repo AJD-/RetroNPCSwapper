@@ -74,8 +74,6 @@ import net.runelite.client.callback.RenderCallback;
 @Singleton
 public class RetroWallSwapper implements RenderCallback
 {
-	private static final int QUARTER_TURNS = 4;
-
 	/** The unscaled size, as the client's resize reads it. */
 	private static final int UNSCALED = 128;
 
@@ -512,7 +510,8 @@ public class RetroWallSwapper implements RenderCallback
 	 */
 	public boolean isHidden(Scene scene, GameObject gameObject, Model model, RetroDrawCallbacks.SceneLevels levels)
 	{
-		return model != null && carried.containsKey(model) && RetroScenerySwapper.isHiddenAt(scene, gameObject, levels);
+		return model != null && !active.isEmpty() && carried.containsKey(model)
+			&& RetroScenerySwapper.isHiddenAt(scene, gameObject, levels);
 	}
 
 	/** Whether the renderer draws floors from the scene's own paint. 117 HD lays materials of its own. */
