@@ -26,6 +26,7 @@ package com.retronpcswapper;
 
 import net.runelite.client.config.ConfigManager;
 import org.junit.Test;
+import static org.junit.Assert.assertEquals;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
@@ -177,7 +178,7 @@ public class RetroConfigMigrationTest
 	private static void migrateGoblins(ConfigManager configManager)
 	{
 		RetroConfigMigrations.migrateLegacyToggleToChoice(configManager, RetroNpcConfig.LEGACY_SWAP_GOBLINS,
-			RetroNpcConfig.GOBLIN_ERA, GoblinEra.MODERN.name(), GoblinEra.RETRO_2005.name());
+			RetroNpcConfig.GOBLIN_ERA, GoblinEra.RETRO_2005.name(), GoblinEra.MODERN.name(), GoblinEra.RETRO_2005.name());
 	}
 
 	@Test
@@ -224,6 +225,46 @@ public class RetroConfigMigrationTest
 		migrateGoblins(configManager);
 		verify(configManager).getConfiguration(GROUP, RetroNpcConfig.LEGACY_SWAP_GOBLINS);
 		verifyNoMoreInteractions(configManager);
+	}
+
+	private static ConfigManager varrockManager(String legacy, String chosen)
+	{
+		ConfigManager configManager = mock(ConfigManager.class);
+		when(configManager.getConfiguration(GROUP, RetroNpcConfig.VARROCK_MODE)).thenReturn(chosen);
+		return configManager;
+	}
+
+	@Test
+	public void testTheVarrockCheckboxTickedBecomesTexturesOnly()
+	{
+		// varrockMode holds the default RuneLite saved before startUp, which is not the ticked value
+		ConfigManager configManager = varrockManager("true", VarrockMode.MODERN.name());
+		RetroConfigMigrations.run(configManager);
+		verify(configManager).setConfiguration(GROUP, RetroNpcConfig.VARROCK_MODE, VarrockMode.TEXTURES_ONLY.name());
+	}
+
+	@Test
+	public void testTheVarrockCheckboxUntickedStaysModern()
+	{
+		ConfigManager configManager = varrockManager("false", VarrockMode.MODERN.name());
+		RetroConfigMigrations.run(configManager);
+		verify(configManager).setConfiguration(GROUP, RetroNpcConfig.VARROCK_MODE, VarrockMode.MODERN.name());
+	}
+
+	@Test
+	public void testAChosenVarrockModeIsNotOverwritten()
+	{
+		ConfigManager configManager = varrockManager("true", VarrockMode.ALL.name());
+		RetroConfigMigrations.run(configManager);
+		verify(configManager, never()).setConfiguration(GROUP, RetroNpcConfig.VARROCK_MODE, VarrockMode.TEXTURES_ONLY.name());
+	}
+
+	@Test
+	public void testVarrockIsModernUntilChosen()
+	{
+		assertEquals(VarrockMode.MODERN, new RetroNpcConfig()
+		{
+		}.varrockMode());
 	}
 
 	@Test

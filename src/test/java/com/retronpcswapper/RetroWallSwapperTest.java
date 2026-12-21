@@ -257,6 +257,31 @@ public class RetroWallSwapperTest
 		}
 	}
 
+	/** Each windowed wall is there, its plain wall with more on it, and the plain wall is one the bundle repaints. */
+	@Test
+	public void testTheShippedBundleCarriesEveryWindow() throws Exception
+	{
+		RetroAssetBundle bundle;
+		try (InputStream in = RetroNpcSwapperPlugin.class.getResourceAsStream("retro-assets.dat"))
+		{
+			bundle = RetroAssetCodec.read(in);
+		}
+
+		assertEquals(13, RetroWall.windowKeys().size());
+		for (Map.Entry<Integer, RetroWall> window : RetroWall.windowKeys().entrySet())
+		{
+			RetroWall wall = window.getValue();
+			int model = window.getKey() - RetroWall.WINDOW_KEY_OFFSET - wall.getFamily().keyOffset();
+			RetroMesh windowed = bundle.getMesh(RetroAssetBundle.REPAINTED_WALL_KEY_BASE + window.getKey());
+			RetroMesh plain = bundle.getMesh(RetroAssetBundle.REPAINTED_WALL_KEY_BASE + wall.meshKey(wall.plainFor(model)));
+			assertNotNull("windowed wall " + model, windowed);
+			assertNotNull("plain wall of " + model, plain);
+			assertTrue("window " + model + " adds nothing", windowed.getFaceCount() > plain.getFaceCount() + 100);
+			assertTrue("window " + model + " carries no texture", hasTexture(windowed, wall.getFamily().texture()));
+			assertEquals("window " + model, plain.getTextureTriangleCount(), windowed.getTextureTriangleCount());
+		}
+	}
+
 	@Test
 	public void testEveryListedWallDrawsSomething()
 	{

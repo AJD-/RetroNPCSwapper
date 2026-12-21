@@ -149,6 +149,35 @@ public final class RetroWall
 		}
 	}
 
+	/**
+	 * A 2005 window: the wall decorations that hung outside and inside, by 2005 object id. Live
+	 * cuts its windows into the wall itself.
+	 */
+	@Getter
+	public enum Window
+	{
+		PLAIN(1821, 1821),
+		CURTAINED(1823, 1823),
+		SHUTTERED(1826, 1826),
+		/** Latticed, with curtains in the colours the house hung. */
+		HOUSE(1828, 1830),
+		CASTLE(1828, 1832),
+		CHURCH(1848, 1848),
+		ARROW_SLIT(1938, 1938);
+
+		private final int outside;
+		private final int inside;
+
+		Window(int outside, int inside)
+		{
+			this.outside = outside;
+			this.inside = inside;
+		}
+	}
+
+	/** Added to a {@link #meshKey} for the same wall with its 2005 window. */
+	public static final int WINDOW_KEY_OFFSET = 250_000;
+
 	/** The wall placement types a definition can carry a model for, in {@link #models} order. */
 	public static final int[] TYPES = {0, 1, 2, 3, 9};
 
@@ -177,10 +206,10 @@ public final class RetroWall
 		wall(ObjectID.FAI_VARROCK_CASTLE_INTERIOR_TERM_RESIZE, new int[]{15247, -1, -1, -1, 15248}).scaled(128, 130, 128).offset(0, 2, 0),
 		wall(ObjectID.FAI_VARROCK_CASTLE_INTERIOR_SHARELIGHT, new int[]{15235, 15238, 15239, -1, 15240}),
 		wall(ObjectID.FAI_VARROCK_CASTLE_INTERIOR_MIRROR1, new int[]{-1, -1, -1, -1, 24651}),
-		wall(ObjectID.FAI_VARROCK_CASTLE_INTERIOR_WINDOW_LARGE, new int[]{15245, -1, -1, -1, -1}).offset(0, 1, 0),
-		wall(ObjectID.FAI_VARROCK_CASTLE_INTERIOR_WINDOW_LARGE_OFFSET, new int[]{15245, -1, -1, -1, -1}).offset(0, -56, 0),
-		wall(ObjectID.FAI_VARROCK_CASTLE_INTERIOR_WINDOW_CHURCH, new int[]{24659, -1, -1, -1, -1}),
-		wall(ObjectID.FAI_VARROCK_CASTLE_INTERIOR_WINDOW, new int[]{15249, -1, -1, -1, -1}),
+		wall(ObjectID.FAI_VARROCK_CASTLE_INTERIOR_WINDOW_LARGE, new int[]{15245, -1, -1, -1, -1}).offset(0, 1, 0).window(Window.CASTLE, 15235, -1),
+		wall(ObjectID.FAI_VARROCK_CASTLE_INTERIOR_WINDOW_LARGE_OFFSET, new int[]{15245, -1, -1, -1, -1}).offset(0, -56, 0).window(Window.CASTLE, 15235, -1),
+		wall(ObjectID.FAI_VARROCK_CASTLE_INTERIOR_WINDOW_CHURCH, new int[]{24659, -1, -1, -1, -1}).window(Window.CHURCH, 15235, -1),
+		wall(ObjectID.FAI_VARROCK_CASTLE_INTERIOR_WINDOW, new int[]{15249, -1, -1, -1, -1}).window(Window.PLAIN, 15235, -1),
 		wall(ObjectID.FAI_VARROCK_CASTLE_INTERIOR_PUB_WINDOW, new int[]{24656, -1, -1, -1, -1}),
 		wall(ObjectID.FAI_VARROCK_CASTLE_INTERIOR_PUB_WINDOW_JOIN_RIGHT, new int[]{24657, -1, -1, -1, -1}),
 		wall(ObjectID.FAI_VARROCK_CASTLE_INTERIOR_PUB_WINDOW_JOIN_LEFT, new int[]{24657, -1, -1, -1, -1}).mirrored(),
@@ -233,27 +262,27 @@ public final class RetroWall
 		wall(ObjectID.FAI_VARROCK_CASTLEWALL, new int[]{15250, 15251, 15252, 15253, 15254}).offset(0, 1, 0),
 		wall(ObjectID.FAI_VARROCK_CASTLEWALL_TERM_LEFT, new int[]{24679, -1, -1, -1, -1}).offset(0, 1, 0),
 		wall(ObjectID.FAI_VARROCK_CASTLEWALL_TERM_RIGHT, new int[]{24680, -1, -1, -1, -1}).offset(0, 1, 0),
-		wall(ObjectID.FAI_VARROCK_CASTLE_WALLS_WINDOW, new int[]{24696, -1, -1, -1, -1}),
+		wall(ObjectID.FAI_VARROCK_CASTLE_WALLS_WINDOW, new int[]{24696, -1, -1, -1, -1}).window(Window.ARROW_SLIT, 15250, -1),
 		wall(ObjectID.FAI_VARROCKWALL, new int[]{15015, 15016, 15017, 15018, 15019}).offset(0, 1, 0),
 		wall(ObjectID.FAI_VARROCKWALL_HILLSKEW, new int[]{15015, 15016, 15017, 15018, 15019}).contoured().offset(0, 1, 0),
 		wall(ObjectID.FAI_VARROCK_INTERIORWALL, new int[]{25096, 25097, 25098, -1, 25099}).offset(0, 1, 0),
 		wall(ObjectID.FAI_VARROCK_INTERIORWALL_TERM, new int[]{25100, -1, 25101, -1, 25102}).offset(0, 1, 0),
 		wall(ObjectID.FAI_VARROCK_INTERIORWALL_BLACK, new int[]{25096, 25097, 25098, -1, 25099}).offset(0, 1, 0).recolored(new short[]{8377, 7587, 7706}, new short[]{0, 0, 0}),
 		wall(ObjectID.FAI_VARROCK_INTERIORWALL_BLACK_TOP, new int[]{-1, -1, -1, -1, 25087}).offset(0, 1, 0).recolored(new short[]{8377, 7587, 7706}, new short[]{0, 0, 0}),
-		wall(ObjectID.FAI_VARROCK_INTERIOR_WINDOW, new int[]{25104, -1, -1, -1, -1}).offset(0, 1, 0),
-		wall(ObjectID.FAI_VARROCK_INTERIOR_WINDOW_TYPE1, new int[]{25104, -1, -1, -1, -1}).offset(0, 1, 0),
-		wall(ObjectID.FAI_VARROCK_INTERIOR_WINDOW_TALL, new int[]{25127, -1, -1, -1, 25128}).offset(0, 1, 0),
-		wall(ObjectID.FAI_VARROCK_INTERIOR_WINDOW_TALL_TERM, new int[]{25126, -1, -1, -1, 25129}).offset(0, 1, 0),
-		wall(ObjectID.FAI_VARROCK_INTERIOR_WINDOW_SHUTTERS, new int[]{25103, -1, -1, -1, -1}).offset(0, 1, 0),
+		wall(ObjectID.FAI_VARROCK_INTERIOR_WINDOW, new int[]{25104, -1, -1, -1, -1}).offset(0, 1, 0).window(Window.HOUSE, 25096, -1),
+		wall(ObjectID.FAI_VARROCK_INTERIOR_WINDOW_TYPE1, new int[]{25104, -1, -1, -1, -1}).offset(0, 1, 0).window(Window.HOUSE, 25096, -1),
+		wall(ObjectID.FAI_VARROCK_INTERIOR_WINDOW_TALL, new int[]{25127, -1, -1, -1, 25128}).offset(0, 1, 0).window(Window.HOUSE, 25096, 25099),
+		wall(ObjectID.FAI_VARROCK_INTERIOR_WINDOW_TALL_TERM, new int[]{25126, -1, -1, -1, 25129}).offset(0, 1, 0).window(Window.HOUSE, 25100, 25102),
+		wall(ObjectID.FAI_VARROCK_INTERIOR_WINDOW_SHUTTERS, new int[]{25103, -1, -1, -1, -1}).offset(0, 1, 0).window(Window.SHUTTERED, 25096, -1),
 		poor(ObjectID.FAI_VARROCK_POOR_WALL, new int[]{24764, 24765, 24766, -1, 24767}).offset(0, 1, 0),
 		poor(ObjectID.FAI_VARROCK_POOR_WALL_LVL2, new int[]{25096, 25097, 25098, -1, 25099}).recolored(new short[]{8377, 7706, 7587}, new short[]{10407, 8078, 7954}),
-		poor(ObjectID.FAI_VARROCK_POOR_WALL_WINDOW1, new int[]{24788, -1, -1, -1, -1}).offset(0, 1, 0),
-		poor(ObjectID.FAI_VARROCK_POOR_WALL_WINDOW2, new int[]{24787, -1, -1, -1, -1}).offset(0, 1, 0),
+		poor(ObjectID.FAI_VARROCK_POOR_WALL_WINDOW1, new int[]{24788, -1, -1, -1, -1}).offset(0, 1, 0).window(Window.PLAIN, 24764, -1),
+		poor(ObjectID.FAI_VARROCK_POOR_WALL_WINDOW2, new int[]{24787, -1, -1, -1, -1}).offset(0, 1, 0).window(Window.CURTAINED, 24764, -1),
 		poor(ObjectID.FAI_VARROCK_POOR_WALL_TERM, new int[]{24770, -1, 24771, -1, 24772}).offset(0, 1, 0),
 		poor(ObjectID.FAI_VARROCK_POOR_WALL_HOLES, new int[]{24760, -1, -1, -1, -1}).offset(0, 1, 0),
 		poor(ObjectID.FAI_VARROCK_POOR_WALL_DOUBLE_JOINL, new int[]{24769, -1, -1, -1, -1}).offset(0, 1, 0),
 		poor(ObjectID.FAI_VARROCK_POOR_WALL_DOUBLE_JOINR, new int[]{24769, -1, -1, -1, -1}).mirrored().offset(0, 1, 0),
-		poor(ObjectID.FAI_VARROCK_POOR_WINDOW_LVL2_INTERIOR, new int[]{24789, -1, -1, -1, -1}),
+		poor(ObjectID.FAI_VARROCK_POOR_WINDOW_LVL2_INTERIOR, new int[]{24789, -1, -1, -1, -1}).window(Window.PLAIN, 25096, -1),
 		poor(ObjectID.FAI_VARROCK_WALLS_POOR_CRUMBLE, new int[]{24782, -1, 24783, -1, -1}).contoured(),
 		poor(ObjectID.FAI_VARROCK_WALLS_POOR_CRUMBLE_LEFT, new int[]{24782, -1, 24783, -1, -1}).mirrored().contoured(),
 		poor(ObjectID.FAI_VARROCK_WALLS_POOR_CRUMBLE_INV, new int[]{24784, -1, -1, -1, -1}).contoured(),
@@ -530,6 +559,12 @@ public final class RetroWall
 	short[] recolorFind = new short[0];
 	short[] recolorReplace = new short[0];
 
+	/** The 2005 window hung on this wall in place of its own, or null. */
+	private Window window;
+
+	/** The windowless live wall the 2005 window hangs on, per type in {@link #TYPES}, or -1. */
+	private int[] plain = NONE;
+
 	private RetroWall(int objectId, int[] models)
 	{
 		if (models.length != TYPES.length)
@@ -627,6 +662,14 @@ public final class RetroWall
 		return this;
 	}
 
+	/** A 2005 window in place of the live one, on the plain wall of the same kit: straight, and diagonal. */
+	private RetroWall window(Window window, int straight, int diagonal)
+	{
+		this.window = window;
+		this.plain = new int[]{straight, -1, -1, -1, diagonal};
+		return this;
+	}
+
 	private RetroWall recolored(short[] find, short[] replace)
 	{
 		recolorFind = find;
@@ -666,6 +709,52 @@ public final class RetroWall
 	public int meshKey(int model)
 	{
 		return family.keyOffset() + model;
+	}
+
+	/** Whether a model of this wall has a 2005 window to wear. */
+	public boolean hasWindow(int model)
+	{
+		return plainFor(model) != -1;
+	}
+
+	/** The windowless live model a model's 2005 window hangs on, or -1. */
+	public int plainFor(int model)
+	{
+		for (int i = 0; i < models.length; i++)
+		{
+			if (models[i] == model && model != -1)
+			{
+				return plain[i];
+			}
+		}
+		return -1;
+	}
+
+	/** The key the model is held under with its 2005 window. */
+	public int windowKey(int model)
+	{
+		return meshKey(model) + WINDOW_KEY_OFFSET;
+	}
+
+	/** Every windowed wall the bundle carries, by {@link #windowKey}, with a wall that draws it. */
+	public static java.util.Map<Integer, RetroWall> windowKeys()
+	{
+		java.util.Map<Integer, RetroWall> keys = new java.util.TreeMap<>();
+		for (RetroWall wall : WALLS)
+		{
+			for (int model : wall.models)
+			{
+				if (wall.hasWindow(model))
+				{
+					RetroWall other = keys.putIfAbsent(wall.windowKey(model), wall);
+					if (other != null && (other.window != wall.window || other.plainFor(model) != wall.plainFor(model)))
+					{
+						throw new IllegalStateException("Window " + wall.windowKey(model) + " is listed two ways");
+					}
+				}
+			}
+		}
+		return keys;
 	}
 
 	/** The family whose stone a mesh is repainted as. Each key belongs to one. */

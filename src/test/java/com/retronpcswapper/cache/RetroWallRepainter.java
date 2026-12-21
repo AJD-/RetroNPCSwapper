@@ -107,6 +107,179 @@ final class RetroWallRepainter
 		return m;
 	}
 
+	/** How far a hung window's back stands off the wall, and each of its layers off the one behind. */
+	static final int WINDOW_GAP = 1;
+
+	/**
+	 * A repainted wall with a 2005 window hung on each face: wall decorations, flat against the
+	 * tile's west edge and facing east, turned onto the wall's two faces. Inside is the face left
+	 * unpainted, plaster; on a wall that is stone both sides, the west or south one, as live builds
+	 * its rooms.
+	 * <p>
+	 * A decoration layers its lattice over its glass in one plane by render priority, which here
+	 * becomes depth: each priority step stands a unit further out, and the whole window draws at
+	 * the wall's highest priority, so no stone is biased over it.
+	 */
+	static ModelDefinition hang(ModelDefinition wall, ModelDefinition outside, ModelDefinition inside)
+	{
+		// The axis the wall faces along, by area
+		double[] area = new double[DIRECTIONS.length];
+		for (int f = 0; f < wall.faceCount; f++)
+		{
+			double[] n = faceNormal(wall, f);
+			double size = length(n);
+			for (int d = 0; size > 1e-6 && d < DIRECTIONS.length; d++)
+			{
+				double along = (n[0] * DIRECTIONS[d][0] + n[2] * DIRECTIONS[d][1]) / (size * Math.hypot(DIRECTIONS[d][0], DIRECTIONS[d][1]));
+				if (Math.abs(along) > FACING)
+				{
+					area[d] += size;
+				}
+			}
+		}
+		int axis = 0;
+		for (int d = 1; d < DIRECTIONS.length; d++)
+		{
+			axis = area[d] > area[axis] ? d : axis;
+		}
+		double scale = Math.hypot(DIRECTIONS[axis][0], DIRECTIONS[axis][1]);
+		double ax = DIRECTIONS[axis][0] / scale;
+		double az = DIRECTIONS[axis][1] / scale;
+
+		// Each side's face: the plane holding the most of it
+		double[] offset = new double[2];
+		boolean[] textured = new boolean[2];
+		for (int side = 0; side < 2; side++)
+		{
+			double sign = side == 0 ? 1 : -1;
+			Map<Long, double[]> planes = new HashMap<>();
+			for (int f = 0; f < wall.faceCount; f++)
+			{
+				double[] n = faceNormal(wall, f);
+				double size = length(n);
+				if (size < 1e-6 || sign * (n[0] * ax + n[2] * az) / size < FACING)
+				{
+					continue;
+				}
+				int v = wall.faceIndices1[f];
+				double at = sign * (wall.vertexX[v] * ax + wall.vertexZ[v] * az);
+				double[] plane = planes.computeIfAbsent(Math.round(at), k -> new double[3]);
+				plane[0] += size;
+				plane[1] = at;
+				plane[2] += wall.faceTextures != null && wall.faceTextures[f] != -1 ? size : -size;
+			}
+			double[] widest = null;
+			for (double[] plane : planes.values())
+			{
+				widest = widest == null || plane[0] > widest[0] ? plane : widest;
+			}
+			if (widest == null)
+			{
+				throw new IllegalStateException("Wall " + wall.id + " has no face to hang a window on");
+			}
+			offset[side] = widest[1];
+			textured[side] = widest[2] > 0;
+		}
+		int insideSide = textured[0] == textured[1] ? 1 : textured[0] ? 1 : 0;
+
+		byte priority = wall.priority;
+		for (int f = 0; wall.faceRenderPriorities != null && f < wall.faceCount; f++)
+		{
+			priority = (byte) Math.max(priority, wall.faceRenderPriorities[f]);
+		}
+
+		ModelDefinition hung = wall;
+		for (int side = 0; side < 2; side++)
+		{
+			double sign = side == 0 ? 1 : -1;
+			hung = append(hung, side == insideSide ? inside : outside, sign * ax, sign * az, offset[side], priority);
+		}
+		return hung;
+	}
+
+	/** A wall with a decoration added, its back on the plane facing (nx, nz) at an offset. */
+	private static ModelDefinition append(ModelDefinition wall, ModelDefinition decoration, double nx, double nz,
+		double offset, byte priority)
+	{
+		if (decoration.faceTextures != null)
+		{
+			for (short texture : decoration.faceTextures)
+			{
+				if (texture != -1)
+				{
+					throw new IllegalStateException("Window " + decoration.id + " is textured");
+				}
+			}
+		}
+		int lowest = Integer.MAX_VALUE;
+		for (int f = 0; f < decoration.faceCount; f++)
+		{
+			lowest = Math.min(lowest, decoration.faceRenderPriorities == null ? 0 : decoration.faceRenderPriorities[f]);
+		}
+
+		int vertices = wall.vertexCount;
+		int faces = wall.faceCount;
+		int added = decoration.faceCount;
+		ModelDefinition m = new ModelDefinition();
+		m.id = wall.id;
+		m.priority = wall.priority;
+		m.vertexCount = vertices + 3 * added;
+		m.vertexX = Arrays.copyOf(wall.vertexX, m.vertexCount);
+		m.vertexY = Arrays.copyOf(wall.vertexY, m.vertexCount);
+		m.vertexZ = Arrays.copyOf(wall.vertexZ, m.vertexCount);
+		m.faceCount = faces + added;
+		m.faceIndices1 = Arrays.copyOf(wall.faceIndices1, m.faceCount);
+		m.faceIndices2 = Arrays.copyOf(wall.faceIndices2, m.faceCount);
+		m.faceIndices3 = Arrays.copyOf(wall.faceIndices3, m.faceCount);
+		m.faceColors = Arrays.copyOf(wall.faceColors, m.faceCount);
+		m.faceTextures = Arrays.copyOf(wall.faceTextures, m.faceCount);
+		m.textureCoords = Arrays.copyOf(wall.textureCoords, m.faceCount);
+		m.faceRenderTypes = Arrays.copyOf(wall.faceRenderTypes, m.faceCount);
+		m.faceTransparencies = Arrays.copyOf(wall.faceTransparencies, m.faceCount);
+		m.faceRenderPriorities = Arrays.copyOf(wall.faceRenderPriorities, m.faceCount);
+		m.numTextureFaces = wall.numTextureFaces;
+		m.texIndices1 = wall.texIndices1;
+		m.texIndices2 = wall.texIndices2;
+		m.texIndices3 = wall.texIndices3;
+		m.textureRenderTypes = wall.textureRenderTypes;
+
+		for (int f = 0; f < added; f++)
+		{
+			int layer = (decoration.faceRenderPriorities == null ? 0 : decoration.faceRenderPriorities[f]) - lowest;
+			int[] corners = {decoration.faceIndices1[f], decoration.faceIndices2[f], decoration.faceIndices3[f]};
+			for (int c = 0; c < 3; c++)
+			{
+				int v = vertices + 3 * f + c;
+				// Out from the wall by how far the vertex stands off the tile edge it was made against
+				double out = offset + decoration.vertexX[corners[c]] + HALF_TILE + WINDOW_GAP * (1 + layer);
+				double across = decoration.vertexZ[corners[c]];
+				m.vertexX[v] = (int) Math.round(nx * out - nz * across);
+				m.vertexY[v] = decoration.vertexY[corners[c]];
+				m.vertexZ[v] = (int) Math.round(nz * out + nx * across);
+			}
+			int face = faces + f;
+			m.faceIndices1[face] = vertices + 3 * f;
+			m.faceIndices2[face] = vertices + 3 * f + 1;
+			m.faceIndices3[face] = vertices + 3 * f + 2;
+			m.faceColors[face] = decoration.faceColors[f];
+			m.faceTextures[face] = -1;
+			m.textureCoords[face] = -1;
+			m.faceRenderTypes[face] = 0;
+			m.faceTransparencies[face] = decoration.faceTransparencies == null ? 0 : decoration.faceTransparencies[f];
+			m.faceRenderPriorities[face] = priority;
+		}
+		return m;
+	}
+
+	private static double[] faceNormal(ModelDefinition m, int f)
+	{
+		int a = m.faceIndices1[f];
+		int b = m.faceIndices2[f];
+		int c = m.faceIndices3[f];
+		return normal(m.vertexX[a], m.vertexY[a], m.vertexZ[a], m.vertexX[b], m.vertexY[b], m.vertexZ[b],
+			m.vertexX[c], m.vertexY[c], m.vertexZ[c]);
+	}
+
 	/**
 	 * A roof with its shingle mapped as 2005 mapped its tiles, the texture's width running down the
 	 * slope where live runs it along the eaves. Nothing else changes. In place.

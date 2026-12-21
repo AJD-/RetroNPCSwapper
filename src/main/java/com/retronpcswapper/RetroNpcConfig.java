@@ -47,6 +47,8 @@ public interface RetroNpcConfig extends Config
 	 */
 	String LEGACY_SWAP_GOBLINS = "swapGoblins";
 
+	String VARROCK_MODE = "varrockMode";
+
 	/** Retired when the toggle was split into {@link #swapSmallSpiders()} and {@link #swapGiantSpiders()}. */
 	String LEGACY_SWAP_SPIDERS = "swapSpiders";
 
@@ -901,16 +903,18 @@ public interface RetroNpcConfig extends Config
 	}
 
 	@ConfigItem(
-		keyName = "swapVarrockWalls",
+		keyName = VARROCK_MODE,
 		name = "Varrock",
-		description = "Draw Varrock with the 2005 brick textures, walkways, shields, banners and roof materials. "
-			+ "Redraws every wall in the city; may lower frame rate on slower PCs or at high draw distance.",
+		description = "<html><body style='width:170px'>Draw Varrock with the 2005 brick textures, "
+			+ "walkways, shields, banners and roof materials, and with <b>All</b> its 2005 windows as "
+			+ "well. Redraws every wall in the city; may lower frame rate on slower PCs or at high "
+			+ "draw distance.</body></html>",
 		section = scenerySection,
 		position = 9
 	)
-	default boolean swapVarrockWalls()
+	default VarrockMode varrockMode()
 	{
-		return false;
+		return VarrockMode.MODERN;
 	}
 
 	@ConfigItem(

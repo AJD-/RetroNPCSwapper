@@ -1397,7 +1397,8 @@ public class RetroNpcSwapperPlugin extends Plugin
 		shieldSwapper.refresh(shield, shield);
 		// Likewise the scenery
 		scenerySwapper.refresh(allowed && wrapper != null ? wantedScenery(config) : EnumSet.noneOf(RetroScenery.class));
-		wallSwapper.refresh(allowed && wrapper != null ? wantedWalls(config) : EnumSet.noneOf(RetroWall.Family.class));
+		wallSwapper.refresh(allowed && wrapper != null ? wantedWalls(config) : EnumSet.noneOf(RetroWall.Family.class),
+			config.varrockMode() == VarrockMode.ALL);
 		publishModels();
 	}
 
@@ -1405,7 +1406,7 @@ public class RetroNpcSwapperPlugin extends Plugin
 	static Set<RetroWall.Family> wantedWalls(RetroNpcConfig config)
 	{
 		Set<RetroWall.Family> wanted = EnumSet.noneOf(RetroWall.Family.class);
-		if (config.swapVarrockWalls())
+		if (config.varrockMode() != VarrockMode.MODERN)
 		{
 			wanted.add(RetroWall.Family.VARROCK);
 			wanted.add(RetroWall.Family.VARROCK_POOR);
@@ -1459,7 +1460,7 @@ public class RetroNpcSwapperPlugin extends Plugin
 			wanted.add(RetroScenery.STONE_CIRCLE_DOLMEN);
 			wanted.add(RetroScenery.STONE_CIRCLE_UPPER);
 		}
-		if (config.swapVarrockWalls())
+		if (config.varrockMode() != VarrockMode.MODERN)
 		{
 			wanted.add(RetroScenery.VARROCK_WALL_SHIELD);
 			wanted.add(RetroScenery.VARROCK_STANDARD);

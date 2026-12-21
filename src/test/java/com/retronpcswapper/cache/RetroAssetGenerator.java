@@ -556,7 +556,15 @@ public class RetroAssetGenerator
 		// The same live shapes again where the poor quarter shares one: its own stone and texture
 		Spec.keyed("Varrock poor walls", RetroAssetBundle.REPAINTED_WALL_KEY_BASE + RetroWall.Family.VARROCK_POOR.keyOffset(),
 				Source.LIVE_REPAINTED, Source.LIVE_REPAINTED,
-				wallModels(RetroWall.Family.VARROCK_POOR), new int[]{})
+				wallModels(RetroWall.Family.VARROCK_POOR), new int[]{}),
+		// The live window walls again, as the plain wall of their kit with the 2005 window hung on it
+		Spec.keyed("Varrock windows", RetroAssetBundle.REPAINTED_WALL_KEY_BASE + RetroWall.WINDOW_KEY_OFFSET,
+				Source.LIVE_WINDOWED, Source.LIVE_WINDOWED,
+				windowModels(RetroWall.Family.VARROCK), new int[]{}),
+		Spec.keyed("Varrock poor windows", RetroAssetBundle.REPAINTED_WALL_KEY_BASE + RetroWall.WINDOW_KEY_OFFSET
+				+ RetroWall.Family.VARROCK_POOR.keyOffset(),
+				Source.LIVE_WINDOWED, Source.LIVE_WINDOWED,
+				windowModels(RetroWall.Family.VARROCK_POOR), new int[]{})
 	);
 
 	/**
@@ -590,7 +598,53 @@ public class RetroAssetGenerator
 		 */
 		RETRO_2006,
 		/** The live cache, repainted by {@link RetroWallRepainter}. Meshes only. */
-		LIVE_REPAINTED
+		LIVE_REPAINTED,
+		/** A live wall repainted, with a 2005 window hung on it. Meshes only. */
+		LIVE_WINDOWED
+	}
+
+	/** The live window models a family's walls draw with a 2005 window. */
+	private static int[] windowModels(RetroWall.Family family)
+	{
+		return RetroWall.windowKeys().entrySet().stream()
+			.filter(entry -> entry.getValue().getFamily() == family)
+			.mapToInt(entry -> entry.getKey() - RetroWall.WINDOW_KEY_OFFSET - family.keyOffset())
+			.toArray();
+	}
+
+	/** The wall a windowed key stands for, as its plain sibling repainted with the 2005 window on both faces. */
+	static ModelDefinition windowed(Store store, RetroCacheReader retro, Map<Integer, RetroLocDefinition> locs,
+		int windowKey, int modelId)
+	{
+		RetroWall wall = RetroWall.windowKeys().get(windowKey);
+		ModelDefinition plain = decodeLiveModel(store, wall.plainFor(modelId));
+		ModelDefinition outside = decoration(retro, locs.get(wall.getWindow().getOutside()));
+		ModelDefinition inside = decoration(retro, locs.get(wall.getWindow().getInside()));
+		if (plain == null || outside == null || inside == null)
+		{
+			return null;
+		}
+		ModelDefinition hung = RetroWallRepainter.hang(RetroWallRepainter.repaint(plain, wall.getFamily()), outside, inside);
+		hung.id = modelId;
+		return hung;
+	}
+
+	/** A 2005 wall decoration's model, in its definition's colours. */
+	private static ModelDefinition decoration(RetroCacheReader retro, RetroLocDefinition def)
+	{
+		ModelDefinition model = def == null || def.getModels() == null ? null : decodeRetroModel(retro, def.getModels()[0]);
+		short[] find = def == null ? null : def.getOriginalColors();
+		for (int i = 0; model != null && find != null && i < find.length; i++)
+		{
+			for (int f = 0; f < model.faceCount; f++)
+			{
+				if (model.faceColors[f] == find[i])
+				{
+					model.faceColors[f] = def.getReplacementColors()[i];
+				}
+			}
+		}
+		return model;
 	}
 
 	/** The live models the families' walls draw. */
@@ -722,6 +776,7 @@ public class RetroAssetGenerator
 		// Which spec first claimed a shared id, so a second spec asking for it from the other cache
 		// is caught here rather than silently taking whichever was written last
 		Map<Integer, Spec> meshOwners = new LinkedHashMap<>();
+		Map<Integer, RetroLocDefinition> retroLocs = RetroLocDecoder.decodeDefinitions(retro);
 		Map<Integer, Spec> clipOwners = new LinkedHashMap<>();
 		boolean complete = true;
 
@@ -764,6 +819,9 @@ public class RetroAssetGenerator
 						part = part == null || RetroWall.isKept(modelId) ? part
 							: RetroWallRepainter.repaint(part, RetroWall.familyOfKey(key - RetroAssetBundle.REPAINTED_WALL_KEY_BASE));
 						break;
+					case LIVE_WINDOWED:
+						part = windowed(store, retro, retroLocs, key - RetroAssetBundle.REPAINTED_WALL_KEY_BASE, modelId);
+						break;
 					default:
 						part = decodeLiveModel(store, modelId);
 				}
@@ -795,7 +853,8 @@ public class RetroAssetGenerator
 			{
 				RetroMesh mesh = meshes.get(spec.keyBase + modelId);
 				int count = mesh == null ? 0 : mesh.getTextureTriangleCount();
-				triangles = spec.source == Source.LIVE_REPAINTED ? Math.max(triangles, count) : triangles + count;
+				triangles = spec.source == Source.LIVE_REPAINTED || spec.source == Source.LIVE_WINDOWED
+					? Math.max(triangles, count) : triangles + count;
 			}
 			if (triangles >= 0xFF)
 			{

@@ -26,6 +26,7 @@ package com.retronpcswapper.cache;
 
 import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assume.assumeTrue;
 import com.retronpcswapper.RetroWall;
@@ -516,5 +517,83 @@ public class RetroWallRepainterTest
 			}
 		}
 		return darkest;
+	}
+
+	/**
+	 * A hung window stands off both faces of its wall: none of it inside the stone, where it would
+	 * not show, and some of it on each side.
+	 */
+	@Test
+	public void testWindowsHangOnBothFacesOfTheirWalls() throws Exception
+	{
+		File liveDir = RetroAssetGenerator.resolveLiveCacheDir();
+		File retroDir = new File("retrocache/2005cache");
+		assumeTrue("live cache not present", liveDir != null);
+		assumeTrue("2005 cache not present", retroDir.exists());
+
+		RetroCacheReader retro = new RetroCacheReader(retroDir);
+		assertTrue(retro.init());
+		try (Store store = new Store(liveDir))
+		{
+			store.load();
+			java.util.Map<Integer, RetroLocDefinition> locs = RetroLocDecoder.decodeDefinitions(retro);
+			for (java.util.Map.Entry<Integer, RetroWall> window : RetroWall.windowKeys().entrySet())
+			{
+				RetroWall wall = window.getValue();
+				int modelId = window.getKey() - RetroWall.WINDOW_KEY_OFFSET - wall.getFamily().keyOffset();
+				ModelDefinition plain = RetroWallRepainter.repaint(live(store, wall.plainFor(modelId)), wall.getFamily());
+				ModelDefinition hung = RetroAssetGenerator.windowed(store, retro, locs, window.getKey(), modelId);
+				assertNotNull("window " + modelId, hung);
+
+				// The wall is thin along the way it faces
+				double[][] ways = {{1, 0}, {0, 1}, {0.7071, 0.7071}, {0.7071, -0.7071}};
+				double[] thin = null;
+				double from = 0;
+				double to = 0;
+				for (double[] way : ways)
+				{
+					double min = Double.MAX_VALUE;
+					double max = -Double.MAX_VALUE;
+					// By its faces: the texture triangles' corners are vertices too, out at the tile's edges
+					for (int f = 0; f < plain.faceCount; f++)
+					{
+						for (int v : new int[]{plain.faceIndices1[f], plain.faceIndices2[f], plain.faceIndices3[f]})
+						{
+							double at = plain.vertexX[v] * way[0] + plain.vertexZ[v] * way[1];
+							min = Math.min(min, at);
+							max = Math.max(max, at);
+						}
+					}
+					if (thin == null || max - min < to - from)
+					{
+						thin = way;
+						from = min;
+						to = max;
+					}
+				}
+
+				int near = 0;
+				int far = 0;
+				for (int v = plain.vertexCount; v < hung.vertexCount; v++)
+				{
+					double at = hung.vertexX[v] * thin[0] + hung.vertexZ[v] * thin[1];
+					// Skirting and trim stand a few units proud of the face the window hangs on
+					assertTrue("window " + modelId + " vertex at " + at + " inside wall " + from + ".." + to,
+						at <= from + 4 || at >= to - 4);
+					near += at < (from + to) / 2 ? 1 : 0;
+					far += at > (from + to) / 2 ? 1 : 0;
+				}
+				assertTrue("window " + modelId + " hangs on one face only", near > 0 && far > 0);
+				assertEquals(plain.numTextureFaces, hung.numTextureFaces);
+				for (int f = plain.faceCount; f < hung.faceCount; f++)
+				{
+					assertEquals(-1, hung.faceTextures[f]);
+				}
+			}
+		}
+		finally
+		{
+			retro.close();
+		}
 	}
 }

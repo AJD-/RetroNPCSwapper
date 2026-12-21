@@ -69,7 +69,7 @@ Under **Scenery**:
 - **Dairy cows**
 - **Fishing spots** — Excluding sailing-specific spots
 - **Stone circle** — the henges and dolmen south of Varrock
-- **Varrock** — walls, wall walkways, shields, banners and roofs
+- **Varrock** — walls, wall walkways, shields, banners and roofs, and with **All** its windows; **Textures Only** leaves the windows as they are
 - **Falador walls**
 
 ![config](img/retronpcswapperconfig.png)
@@ -97,7 +97,9 @@ the live objects around it. Varrock's and Falador's walls keep their current sha
 stone is repainted, and its roofs and floors are left as they are - but for the walkways along the top of
 Varrock's walls, which are laid in the 2005 wooden floor at their current height, Varrock's shields, banners and
 standards, which are drawn as their 2005 counterparts, and Varrock's roofs, which keep their shape and take the
-tiles, planks, thatch or slate the 2005 building on the same spot had. The minimap is unchanged.
+tiles, planks, thatch or slate the 2005 building on the same spot had. With **All**, the walls that hold a
+window today are drawn as plain brick with a 2005 window hung on each face, where today's windows are, not
+where 2005 had them; the inn's bay windows are left alone. The minimap is unchanged.
 
 <details>
 <summary>How it works</summary>

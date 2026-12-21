@@ -89,7 +89,11 @@ public class RetroWallSwapper implements RenderCallback
 	 */
 	private volatile Set<RetroWall.Family> active = Collections.emptySet();
 
-	/** Repainted meshes by {@link RetroWall#meshKey}. Replaced whole; volatile for {@link #drawObject}. */
+	/** Whether walls with a 2005 window wear it, in place of their own repainted. */
+	private boolean windows;
+	private boolean activeWindows;
+
+	/** Repainted meshes by {@link RetroWall#meshKey} and {@link RetroWall#windowKey}. Replaced whole; volatile for {@link #drawObject}. */
 	private volatile Map<Integer, RetroMesh> meshes = Collections.emptyMap();
 
 	/** Every listed wall in the loaded scene, with the stand-ins drawn in its place. */
@@ -269,9 +273,18 @@ public class RetroWallSwapper implements RenderCallback
 				loaded.put(key, mesh);
 			}
 		}
-		if (loaded.size() < RetroWall.meshKeys().size())
+		for (int key : RetroWall.windowKeys().keySet())
 		{
-			log.debug("Bundle has {} of {} repainted wall meshes", loaded.size(), RetroWall.meshKeys().size());
+			RetroMesh mesh = bundle.getMesh(RetroAssetBundle.REPAINTED_WALL_KEY_BASE + key);
+			if (mesh != null)
+			{
+				loaded.put(key, mesh);
+			}
+		}
+		if (loaded.size() < RetroWall.meshKeys().size() + RetroWall.windowKeys().size())
+		{
+			log.debug("Bundle has {} of {} repainted wall meshes", loaded.size(),
+				RetroWall.meshKeys().size() + RetroWall.windowKeys().size());
 		}
 		pieces.clear();
 		carried.clear();
@@ -285,9 +298,11 @@ public class RetroWallSwapper implements RenderCallback
 	 *
 	 * @param wanted the families to draw repainted - which needs a renderer attached, or the live
 	 *               walls would simply vanish
+	 * @param windows whether walls with a 2005 window wear it
 	 */
-	public void refresh(Set<RetroWall.Family> wanted)
+	public void refresh(Set<RetroWall.Family> wanted, boolean windows)
 	{
+		this.windows = windows;
 		this.wanted = Collections.unmodifiableSet(wanted.isEmpty()
 			? EnumSet.noneOf(RetroWall.Family.class) : EnumSet.copyOf(wanted));
 		apply(this.wanted);
@@ -300,7 +315,7 @@ public class RetroWallSwapper implements RenderCallback
 	private void apply(Set<RetroWall.Family> wanted)
 	{
 		Set<RetroWall.Family> next = meshes.isEmpty() ? Collections.emptySet() : wanted;
-		if (next.equals(active))
+		if (next.equals(active) && (windows == activeWindows || next.isEmpty()))
 		{
 			return;
 		}
@@ -311,6 +326,13 @@ public class RetroWallSwapper implements RenderCallback
 		removeWalkwayStandIns();
 		zones.addAll(walkwayZones);
 		walkwayZones.clear();
+		if (windows != activeWindows)
+		{
+			// Pieces are keyed by the live model, whichever mesh they were built from
+			pieces.clear();
+			carried.clear();
+			activeWindows = windows;
+		}
 		active = next;
 		scanLoadedScene();
 		zones.addAll(zonesOfPlaced());
@@ -491,7 +513,7 @@ public class RetroWallSwapper implements RenderCallback
 
 	public void shutDown()
 	{
-		refresh(Collections.emptySet());
+		refresh(Collections.emptySet(), false);
 		removeAll();
 		pieces.clear();
 		carried.clear();
@@ -668,7 +690,12 @@ public class RetroWallSwapper implements RenderCallback
 			return piece;
 		}
 
-		RetroMesh mesh = meshes.get(wall.meshKey(part.getModel()));
+		// The wall as repainted where the bundle has no window for it
+		RetroMesh mesh = activeWindows && wall.hasWindow(part.getModel()) ? meshes.get(wall.windowKey(part.getModel())) : null;
+		if (mesh == null)
+		{
+			mesh = meshes.get(wall.meshKey(part.getModel()));
+		}
 		Model carrier = mesh == null ? null : carrier(wall, part);
 		if (carrier == null)
 		{
