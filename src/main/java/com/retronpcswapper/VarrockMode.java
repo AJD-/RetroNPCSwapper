@@ -31,7 +31,7 @@ package com.retronpcswapper;
  */
 public enum VarrockMode
 {
-	/** The textures, and the 2005 windows hung on the walls in place of the live ones. */
+	/** The textures, the 2005 windows hung on the walls in place of the live ones, and the 2005 tent. */
 	ALL("All"),
 	TEXTURES_ONLY("Textures Only"),
 	MODERN("Modern");

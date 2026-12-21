@@ -906,8 +906,8 @@ public interface RetroNpcConfig extends Config
 		keyName = VARROCK_MODE,
 		name = "Varrock",
 		description = "<html><body style='width:170px'>Draw Varrock with the 2005 brick textures, "
-			+ "walkways, shields, banners and roof materials, and with <b>All</b> its 2005 windows as "
-			+ "well. Redraws every wall in the city; may lower frame rate on slower PCs or at high "
+			+ "arrow slits, walkways, shields, banners, roof materials and Gypsy Aris' tent colours, "
+			+ "and with <b>All</b> its 2005 windows and the 2005 tent as well. Redraws every wall in the city; may lower frame rate on slower PCs or at high "
 			+ "draw distance.</body></html>",
 		section = scenerySection,
 		position = 9

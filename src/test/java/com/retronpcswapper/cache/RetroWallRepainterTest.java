@@ -596,4 +596,104 @@ public class RetroWallRepainterTest
 			retro.close();
 		}
 	}
+
+	/**
+	 * An arrow slit stands off the face its key names and no other: the front is the face a straight
+	 * wall turns east and a diagonal one south-east, which is how {@code RetroArrowSlits} tells them.
+	 */
+	@Test
+	public void testSlitsHangOnTheFacesTheirKeysName() throws Exception
+	{
+		File liveDir = RetroAssetGenerator.resolveLiveCacheDir();
+		File retroDir = new File("retrocache/2005cache");
+		assumeTrue("live cache not present", liveDir != null);
+		assumeTrue("2005 cache not present", retroDir.exists());
+
+		RetroCacheReader retro = new RetroCacheReader(retroDir);
+		assertTrue(retro.init());
+		try (Store store = new Store(liveDir))
+		{
+			store.load();
+			java.util.Map<Integer, RetroLocDefinition> locs = RetroLocDecoder.decodeDefinitions(retro);
+			for (int key : RetroWall.slitKeys())
+			{
+				int faces = key / RetroWall.VARIANT_KEY_STEP;
+				int modelId = key % RetroWall.VARIANT_KEY_STEP;
+				ModelDefinition plain = RetroWallRepainter.repaint(live(store, modelId), RetroWall.Family.VARROCK);
+				ModelDefinition hung = RetroAssetGenerator.slitted(store, retro, locs, key, modelId);
+				assertNotNull("slit " + key, hung);
+
+				// East or south-east, whichever the wall is thin along
+				double[][] ways = {{1, 0}, {0.7071, -0.7071}};
+				double[] thin = null;
+				double from = 0;
+				double to = 0;
+				for (double[] way : ways)
+				{
+					double min = Double.MAX_VALUE;
+					double max = -Double.MAX_VALUE;
+					for (int f = 0; f < plain.faceCount; f++)
+					{
+						for (int v : new int[]{plain.faceIndices1[f], plain.faceIndices2[f], plain.faceIndices3[f]})
+						{
+							double at = plain.vertexX[v] * way[0] + plain.vertexZ[v] * way[1];
+							min = Math.min(min, at);
+							max = Math.max(max, at);
+						}
+					}
+					if (thin == null || max - min < to - from)
+					{
+						thin = way;
+						from = min;
+						to = max;
+					}
+				}
+
+				int front = 0;
+				int back = 0;
+				for (int v = plain.vertexCount; v < hung.vertexCount; v++)
+				{
+					double at = hung.vertexX[v] * thin[0] + hung.vertexZ[v] * thin[1];
+					assertTrue("slit " + key + " vertex at " + at + " inside wall " + from + ".." + to,
+						at <= from + 4 || at >= to - 4);
+					// A slit is a dozen units deep: some of it stands well clear of the face it hangs on
+					front += at > to + 2 ? 1 : 0;
+					back += at < from - 2 ? 1 : 0;
+				}
+				assertEquals("slit " + key + " front", (faces & RetroWall.SLIT_FRONT) != 0, front > 0);
+				assertEquals("slit " + key + " back", (faces & RetroWall.SLIT_BACK) != 0, back > 0);
+				assertEquals(plain.numTextureFaces, hung.numTextureFaces);
+			}
+		}
+		finally
+		{
+			retro.close();
+		}
+	}
+
+	/** The baked map is the 2005 map's: every slit in Varrock, by the placement kinds the 2005 client knew. */
+	@Test
+	public void testTheShippedSlitMapIsThe2005Maps() throws Exception
+	{
+		File retroDir = new File("retrocache/2005cache");
+		assumeTrue("2005 cache not present", retroDir.exists());
+
+		RetroCacheReader retro = new RetroCacheReader(retroDir);
+		assertTrue(retro.init());
+		try
+		{
+			java.io.ByteArrayOutputStream built = new java.io.ByteArrayOutputStream();
+			RetroSlitMapGenerator.build(retro).write(built);
+			assertArrayEquals(java.nio.file.Files.readAllBytes(RetroSlitMapGenerator.OUTPUT_PATH), built.toByteArray());
+		}
+		finally
+		{
+			retro.close();
+		}
+		assertEquals(com.retronpcswapper.RetroArrowSlits.edge(1), RetroSlitMapGenerator.bits(5, 1));
+		assertEquals(com.retronpcswapper.RetroArrowSlits.diagonal(3), RetroSlitMapGenerator.bits(7, 1));
+		assertEquals(com.retronpcswapper.RetroArrowSlits.diagonal(0) | com.retronpcswapper.RetroArrowSlits.diagonal(2),
+			RetroSlitMapGenerator.bits(8, 2));
+		assertEquals(0, RetroSlitMapGenerator.bits(0, 1));
+	}
 }

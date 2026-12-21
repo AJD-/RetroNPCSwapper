@@ -69,7 +69,7 @@ Under **Scenery**:
 - **Dairy cows**
 - **Fishing spots** — Excluding sailing-specific spots
 - **Stone circle** — the henges and dolmen south of Varrock
-- **Varrock** — walls, wall walkways, shields, banners and roofs, and with **All** its windows; **Textures Only** leaves the windows as they are
+- **Varrock** — walls and their arrow slits, wall walkways, shields, banners, roofs and the colours of Gypsy Aris' tent, and with **All** its windows and the 2005 tent itself; **Textures Only** leaves the windows and the tent's shape as they are
 - **Falador walls**
 
 ![config](img/retronpcswapperconfig.png)

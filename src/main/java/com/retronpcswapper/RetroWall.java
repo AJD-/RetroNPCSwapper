@@ -120,6 +120,44 @@ public final class RetroWall
 			{
 				return SHINGLE_TEXTURE;
 			}
+		},
+		/**
+		 * Gypsy Aris' tent: no stone and no texture, its canvas and trim recoloured to the 2005
+		 * tent's white and red.
+		 */
+		VARROCK_TENT
+		{
+			@Override
+			public boolean isStone(int color)
+			{
+				return false;
+			}
+
+			@Override
+			public int keyOffset()
+			{
+				return 1_000_000;
+			}
+
+			@Override
+			public int repainted(int color)
+			{
+				switch ((short) color)
+				{
+					case -27442:
+					case -27421:
+					case -27417:
+						return TENT_CANVAS;
+					case -22109:
+					case -21990:
+					case -21855:
+					case -6615:
+					case -1493:
+						return TENT_STRIPE;
+					default:
+						return color;
+				}
+			}
 		};
 
 		/** Whether an unlit face colour, packed HSL, is the stone that is repainted. */
@@ -141,6 +179,12 @@ public final class RetroWall
 		public int keyOffset()
 		{
 			return 0;
+		}
+
+		/** A face colour as the family's 2005 look has it, for the colours it changes outright. */
+		public int repainted(int color)
+		{
+			return color;
 		}
 
 		private static int saturation(int color)
@@ -178,6 +222,32 @@ public final class RetroWall
 	/** Added to a {@link #meshKey} for the same wall with its 2005 window. */
 	public static final int WINDOW_KEY_OFFSET = 250_000;
 
+	/**
+	 * Added to a key, once per step, for a variant of the same mesh: a wall with arrow slits on its
+	 * faces, by {@link #SLIT_FRONT} and {@link #SLIT_BACK}, or the tent wall with its pole.
+	 */
+	public static final int VARIANT_KEY_STEP = 2_000_000;
+
+	/** The 2005 arrow slit, a wall decoration, by 2005 object id. */
+	public static final int ARROW_SLIT = 1938;
+
+	/** A slit on the face a wall turns to its own tile, and on the one it turns away. */
+	public static final int SLIT_FRONT = 1;
+	public static final int SLIT_BACK = 2;
+
+	/** The 2005 tent's white canvas and red stripe. */
+	public static final int TENT_CANVAS = 103;
+	public static final int TENT_STRIPE = 914;
+
+	/** The 2005 tent pole, a model of its own, leaning on each straight wall but the middle of a side. */
+	public static final int TENT_POLE = 1998;
+	public static final int TENT_POLE_VARIANT = 1;
+	/** Quarter turns from a tent wall's own frame to its pole's. */
+	public static final int TENT_POLE_TURNS = 3;
+	/** The middle of the tent. */
+	public static final int TENT_X = 3203;
+	public static final int TENT_Y = 3424;
+
 	/** The wall placement types a definition can carry a model for, in {@link #models} order. */
 	public static final int[] TYPES = {0, 1, 2, 3, 9};
 
@@ -197,14 +267,17 @@ public final class RetroWall
 	/** Parts bundled as they are, not repainted: the buttress's grass tuft, grey until recoloured green. */
 	private static final Set<Integer> KEPT = Collections.singleton(24643);
 
+	/** Slitted walls with no back face to hang a slit on. */
+	private static final Set<Integer> BACKLESS = new java.util.HashSet<>(Arrays.asList(24671, 24674, 24675, 24684));
+
 	private static final List<RetroWall> WALLS = Collections.unmodifiableList(Arrays.asList(
-		wall(ObjectID.FAI_VARROCK_CASTLE_INTERIOR, new int[]{15235, 15238, 15239, -1, 15240}).offset(0, 1, 0),
-		wall(ObjectID.FAI_VARROCK_CASTLE_INTERIOR_TERM, new int[]{15247, -1, -1, -1, 15248}),
-		wall(ObjectID.FAI_VARROCK_CASTLE_INTERIOR_MIRROR, new int[]{15246, 24652, -1, -1, 24653}),
-		wall(ObjectID.FAI_VARROCK_CASTLE_INTERIOR_OFFSET, new int[]{15235, 15238, 15239, -1, 15240}).offset(0, -56, 0),
-		wall(ObjectID.FAI_VARROCK_CASTLE_INTERIOR_RESIZE, new int[]{15235, 15238, 15239, -1, 15240}).scaled(128, 130, 128).offset(0, 2, 0),
+		wall(ObjectID.FAI_VARROCK_CASTLE_INTERIOR, new int[]{15235, 15238, 15239, -1, 15240}).offset(0, 1, 0).slits(),
+		wall(ObjectID.FAI_VARROCK_CASTLE_INTERIOR_TERM, new int[]{15247, -1, -1, -1, 15248}).slits(),
+		wall(ObjectID.FAI_VARROCK_CASTLE_INTERIOR_MIRROR, new int[]{15246, 24652, -1, -1, 24653}).slits(),
+		wall(ObjectID.FAI_VARROCK_CASTLE_INTERIOR_OFFSET, new int[]{15235, 15238, 15239, -1, 15240}).offset(0, -56, 0).slits(),
+		wall(ObjectID.FAI_VARROCK_CASTLE_INTERIOR_RESIZE, new int[]{15235, 15238, 15239, -1, 15240}).scaled(128, 130, 128).offset(0, 2, 0).slits(),
 		wall(ObjectID.FAI_VARROCK_CASTLE_INTERIOR_TERM_RESIZE, new int[]{15247, -1, -1, -1, 15248}).scaled(128, 130, 128).offset(0, 2, 0),
-		wall(ObjectID.FAI_VARROCK_CASTLE_INTERIOR_SHARELIGHT, new int[]{15235, 15238, 15239, -1, 15240}),
+		wall(ObjectID.FAI_VARROCK_CASTLE_INTERIOR_SHARELIGHT, new int[]{15235, 15238, 15239, -1, 15240}).slits(),
 		wall(ObjectID.FAI_VARROCK_CASTLE_INTERIOR_MIRROR1, new int[]{-1, -1, -1, -1, 24651}),
 		wall(ObjectID.FAI_VARROCK_CASTLE_INTERIOR_WINDOW_LARGE, new int[]{15245, -1, -1, -1, -1}).offset(0, 1, 0).window(Window.CASTLE, 15235, -1),
 		wall(ObjectID.FAI_VARROCK_CASTLE_INTERIOR_WINDOW_LARGE_OFFSET, new int[]{15245, -1, -1, -1, -1}).offset(0, -56, 0).window(Window.CASTLE, 15235, -1),
@@ -253,13 +326,13 @@ public final class RetroWall
 		wall(ObjectID.FAI_VARROCK_CASTLE_INT_FENCE_JOIN_MIRROR, new int[]{24648, -1, -1, -1, -1}).mirrored().contoured().recolored(new short[]{6684, 6932, 6930}, new short[]{7587, 7582, 7706}),
 		wall(ObjectID.FAI_VARROCK_SMALL_WALL_CASTLE_FIT_RIGHT, NONE).centrepiece(25111).mirrored().contoured(),
 		wall(ObjectID.FAI_VARROCK_CASTLE_CAPPED, new int[]{-1, 24645, -1, -1, -1}).contoured().scaled(128, 130, 128),
-		wall(ObjectID.FAI_VARROCK_CASTLE_WALL_NO_BACK, new int[]{24671, 24672, 24673, -1, 24674}).scaled(128, 130, 128),
-		wall(ObjectID.FAI_VARROCK_CASTLE_WALL_NO_BACK_HILLSKEW, new int[]{24671, 24672, 24673, -1, 24674}).contoured().scaled(128, 130, 128),
-		wall(ObjectID.FAI_VARROCK_CASTLE_WALL_NO_BACK_BUTRESS, new int[]{24675, -1, -1, -1, -1}).scaled(128, 130, 128),
-		wall(ObjectID.FAI_VARROCK_CASTLE_WALL_TOPPED, new int[]{24681, 24682, 24683, -1, 24684}).contoured().scaled(128, 130, 128).offset(0, 2, 0),
-		wall(ObjectID.FAI_VARROCK_CASTLE_WALL_TOPPED_EDGE, new int[]{24685, -1, -1, -1, -1}).contoured().scaled(128, 130, 128).offset(0, 3, 0),
+		wall(ObjectID.FAI_VARROCK_CASTLE_WALL_NO_BACK, new int[]{24671, 24672, 24673, -1, 24674}).scaled(128, 130, 128).slits(),
+		wall(ObjectID.FAI_VARROCK_CASTLE_WALL_NO_BACK_HILLSKEW, new int[]{24671, 24672, 24673, -1, 24674}).contoured().scaled(128, 130, 128).slits(),
+		wall(ObjectID.FAI_VARROCK_CASTLE_WALL_NO_BACK_BUTRESS, new int[]{24675, -1, -1, -1, -1}).scaled(128, 130, 128).slits(),
+		wall(ObjectID.FAI_VARROCK_CASTLE_WALL_TOPPED, new int[]{24681, 24682, 24683, -1, 24684}).contoured().scaled(128, 130, 128).offset(0, 2, 0).slits(),
+		wall(ObjectID.FAI_VARROCK_CASTLE_WALL_TOPPED_EDGE, new int[]{24685, -1, -1, -1, -1}).contoured().scaled(128, 130, 128).offset(0, 3, 0).slits(),
 		wall(ObjectID.FAI_VARROCK_CASTLE_WALL_TOPPED_SPECIAL, new int[]{-1, -1, -1, -1, 24695}).contoured().offset(0, 1, 0),
-		wall(ObjectID.FAI_VARROCK_CASTLEWALL, new int[]{15250, 15251, 15252, 15253, 15254}).offset(0, 1, 0),
+		wall(ObjectID.FAI_VARROCK_CASTLEWALL, new int[]{15250, 15251, 15252, 15253, 15254}).offset(0, 1, 0).slits(),
 		wall(ObjectID.FAI_VARROCK_CASTLEWALL_TERM_LEFT, new int[]{24679, -1, -1, -1, -1}).offset(0, 1, 0),
 		wall(ObjectID.FAI_VARROCK_CASTLEWALL_TERM_RIGHT, new int[]{24680, -1, -1, -1, -1}).offset(0, 1, 0),
 		wall(ObjectID.FAI_VARROCK_CASTLE_WALLS_WINDOW, new int[]{24696, -1, -1, -1, -1}).window(Window.ARROW_SLIT, 15250, -1),
@@ -508,7 +581,15 @@ public final class RetroWall
 		falador(ObjectID.FAI_FALADOR_ROOF_EDGE_SHORT1, NONE).roof(18, 57370).lit(20, 375)
 			.recolored(new short[]{551, 916}, new short[]{10330, 10316}),
 		falador(ObjectID.FAI_FALADOR_ROOF_EDGE_SHORT1_MIRROR, NONE).roof(18, 57370).mirrored().lit(20, 375)
-			.recolored(new short[]{551, 916}, new short[]{10330, 10316})
+			.recolored(new short[]{551, 916}, new short[]{10330, 10316}),
+		// Gypsy Aris' tent, piece for piece where the 2005 one stood; its pegs had no 2005 counterpart
+		tent(ObjectID.FAI_VARROCK_TENTWALL, new int[]{24637, -1, -1, -1, 24638}).retro(24637, 1993).retro(24638, 1995),
+		tent(ObjectID.FAI_VARROCK_TENTDOOR, new int[]{24629, -1, -1, -1, -1}).retro(24629, 1996),
+		tent(ObjectID.FAI_VARROCK_TENT_PEG_CONER, new int[]{24628, -1, -1, -1, -1}).gone(),
+		tent(ObjectID.FAI_VARROCK_TENT_PEG_CONER_MIRROR, new int[]{24628, -1, -1, -1, -1}).mirrored().gone(),
+		tent(ObjectID.FAI_VARROCK_TENT_SLOPE2, NONE).roof(12, 24635).roof(13, 24636).retro(24635, 1987).retro(24636, 1990),
+		tent(ObjectID.FAI_VARROCK_TENT_SLOPE1, NONE).roof(12, 24633).roof(16, 24634).retro(24633, 1956).retro(24634, 1956),
+		tent(ObjectID.FAI_VARROCK_TENT_PEAK, NONE).roof(17, 24631).retro(24631, 1956)
 	));
 
 	/** The walls by object id, in id order. Arrays, as the lookup runs for everything drawn each frame. */
@@ -565,6 +646,15 @@ public final class RetroWall
 	/** The windowless live wall the 2005 window hangs on, per type in {@link #TYPES}, or -1. */
 	private int[] plain = NONE;
 
+	/** Whether 2005 hung arrow slits on walls of this kind, where {@link RetroArrowSlits} has one. */
+	private boolean slitted;
+
+	/** The 2005 model drawn in place of a live one with everything else 2005, by live model. */
+	private final java.util.Map<Integer, Integer> retro = new java.util.HashMap<>();
+
+	/** Whether the piece had no 2005 counterpart, and is left out with everything else 2005. */
+	private boolean gone;
+
 	private RetroWall(int objectId, int[] models)
 	{
 		if (models.length != TYPES.length)
@@ -592,6 +682,13 @@ public final class RetroWall
 		RetroWall wall = new RetroWall(objectId, models);
 		wall.family = Family.FALADOR;
 		return wall;
+	}
+
+	private static RetroWall tent(int objectId, int[] models)
+	{
+		RetroWall wall = new RetroWall(objectId, models);
+		wall.family = Family.VARROCK_TENT;
+		return wall.lit(35, 0);
 	}
 
 	private static RetroWall roofkit(int objectId)
@@ -667,6 +764,24 @@ public final class RetroWall
 	{
 		this.window = window;
 		this.plain = new int[]{straight, -1, -1, -1, diagonal};
+		return this;
+	}
+
+	private RetroWall slits()
+	{
+		slitted = true;
+		return this;
+	}
+
+	private RetroWall retro(int model, int retroModel)
+	{
+		retro.put(model, retroModel);
+		return this;
+	}
+
+	private RetroWall gone()
+	{
+		gone = true;
 		return this;
 	}
 
@@ -754,6 +869,81 @@ public final class RetroWall
 				}
 			}
 		}
+		return keys;
+	}
+
+	/** The 2005 model drawn for a live one with everything else 2005, or -1. */
+	public int retroFor(int model)
+	{
+		return retro.getOrDefault(model, -1);
+	}
+
+	/** Whether a model is drawn from another mesh with everything else 2005: a window, or a 2005 model. */
+	public boolean hasAlternate(int model)
+	{
+		return hasWindow(model) || retroFor(model) != -1;
+	}
+
+	/** The slits a model has a mesh for, of the two faces asked. */
+	public static int slitsOn(int model, int faces)
+	{
+		return BACKLESS.contains(model) ? faces & SLIT_FRONT : faces;
+	}
+
+	/** Whether the tent wall on a tile had a pole leaning on it: every straight one but the middle of a side. */
+	public static boolean hasTentPole(int worldX, int worldY)
+	{
+		return worldX != TENT_X && worldY != TENT_Y;
+	}
+
+	/** Every 2005 model the bundle carries in a live one's place, by {@link #windowKey}: the 2005 model's id. */
+	public static java.util.Map<Integer, Integer> retroKeys()
+	{
+		java.util.Map<Integer, Integer> keys = new java.util.TreeMap<>();
+		for (RetroWall wall : WALLS)
+		{
+			for (java.util.Map.Entry<Integer, Integer> entry : wall.retro.entrySet())
+			{
+				keys.put(wall.windowKey(entry.getKey()), entry.getValue());
+			}
+		}
+		return keys;
+	}
+
+	/** The tent wall with its pole, by key. */
+	public static int tentPoleKey()
+	{
+		RetroWall wall = forObject(ObjectID.FAI_VARROCK_TENTWALL);
+		return wall.windowKey(wall.modelFor(0)) + TENT_POLE_VARIANT * VARIANT_KEY_STEP;
+	}
+
+	/** Every slitted wall the bundle carries, by key: straight and diagonal, per face and both. */
+	public static Set<Integer> slitKeys()
+	{
+		Set<Integer> keys = new TreeSet<>();
+		for (RetroWall wall : WALLS)
+		{
+			for (int type : new int[]{0, TYPE_DIAGONAL})
+			{
+				int model = wall.modelFor(type);
+				for (int faces = SLIT_FRONT; wall.slitted && model != -1 && faces <= (SLIT_FRONT | SLIT_BACK); faces++)
+				{
+					if (slitsOn(model, faces) == faces)
+					{
+						keys.add(wall.meshKey(model) + faces * VARIANT_KEY_STEP);
+					}
+				}
+			}
+		}
+		return keys;
+	}
+
+	/** Every key the bundle carries beyond the repaints and windows: slits, the 2005 tent and its pole. */
+	public static Set<Integer> variantKeys()
+	{
+		Set<Integer> keys = new TreeSet<>(slitKeys());
+		keys.addAll(retroKeys().keySet());
+		keys.add(tentPoleKey());
 		return keys;
 	}
 

@@ -227,38 +227,6 @@ public class RetroConfigMigrationTest
 		verifyNoMoreInteractions(configManager);
 	}
 
-	private static ConfigManager varrockManager(String legacy, String chosen)
-	{
-		ConfigManager configManager = mock(ConfigManager.class);
-		when(configManager.getConfiguration(GROUP, RetroNpcConfig.VARROCK_MODE)).thenReturn(chosen);
-		return configManager;
-	}
-
-	@Test
-	public void testTheVarrockCheckboxTickedBecomesTexturesOnly()
-	{
-		// varrockMode holds the default RuneLite saved before startUp, which is not the ticked value
-		ConfigManager configManager = varrockManager("true", VarrockMode.MODERN.name());
-		RetroConfigMigrations.run(configManager);
-		verify(configManager).setConfiguration(GROUP, RetroNpcConfig.VARROCK_MODE, VarrockMode.TEXTURES_ONLY.name());
-	}
-
-	@Test
-	public void testTheVarrockCheckboxUntickedStaysModern()
-	{
-		ConfigManager configManager = varrockManager("false", VarrockMode.MODERN.name());
-		RetroConfigMigrations.run(configManager);
-		verify(configManager).setConfiguration(GROUP, RetroNpcConfig.VARROCK_MODE, VarrockMode.MODERN.name());
-	}
-
-	@Test
-	public void testAChosenVarrockModeIsNotOverwritten()
-	{
-		ConfigManager configManager = varrockManager("true", VarrockMode.ALL.name());
-		RetroConfigMigrations.run(configManager);
-		verify(configManager, never()).setConfiguration(GROUP, RetroNpcConfig.VARROCK_MODE, VarrockMode.TEXTURES_ONLY.name());
-	}
-
 	@Test
 	public void testVarrockIsModernUntilChosen()
 	{

@@ -253,7 +253,8 @@ public class RetroWallSwapperTest
 			int model = RetroWall.modelOfKey(key);
 			RetroMesh mesh = bundle.getMesh(RetroAssetBundle.REPAINTED_WALL_KEY_BASE + key);
 			assertNotNull("repainted wall mesh " + model, mesh);
-			assertTrue("mesh " + model + " carries no texture", RetroWall.isKept(model) || hasTexture(mesh, RetroWall.familyOfKey(key).texture()));
+			assertTrue("mesh " + model + " carries no texture", RetroWall.isKept(model)
+				|| RetroWall.familyOfKey(key) == RetroWall.Family.VARROCK_TENT || hasTexture(mesh, RetroWall.familyOfKey(key).texture()));
 		}
 	}
 
@@ -280,6 +281,93 @@ public class RetroWallSwapperTest
 			assertTrue("window " + model + " carries no texture", hasTexture(windowed, wall.getFamily().texture()));
 			assertEquals("window " + model, plain.getTextureTriangleCount(), windowed.getTextureTriangleCount());
 		}
+	}
+
+	/** Each slitted wall is there: its repaint, with a slit's faces more per face slit. */
+	@Test
+	public void testTheShippedBundleCarriesEverySlittedWall() throws Exception
+	{
+		RetroAssetBundle bundle;
+		try (InputStream in = RetroNpcSwapperPlugin.class.getResourceAsStream("retro-assets.dat"))
+		{
+			bundle = RetroAssetCodec.read(in);
+		}
+
+		assertEquals(34, RetroWall.slitKeys().size());
+		for (int key : RetroWall.slitKeys())
+		{
+			int faces = key / RetroWall.VARIANT_KEY_STEP;
+			int model = key % RetroWall.VARIANT_KEY_STEP;
+			RetroMesh slitted = bundle.getMesh(RetroAssetBundle.REPAINTED_WALL_KEY_BASE + key);
+			RetroMesh plain = bundle.getMesh(RetroAssetBundle.REPAINTED_WALL_KEY_BASE + model);
+			assertNotNull("slitted wall " + key, slitted);
+			assertNotNull("plain wall " + model, plain);
+			assertEquals("slitted wall " + key, plain.getFaceCount() + 59 * Integer.bitCount(faces), slitted.getFaceCount());
+			assertEquals("slitted wall " + key, plain.getTextureTriangleCount(), slitted.getTextureTriangleCount());
+		}
+	}
+
+	/** The tent in its 2005 colours on the live pieces, and the 2005 pieces under the live ones' keys. */
+	@Test
+	public void testTheShippedBundleCarriesBothTents() throws Exception
+	{
+		RetroAssetBundle bundle;
+		try (InputStream in = RetroNpcSwapperPlugin.class.getResourceAsStream("retro-assets.dat"))
+		{
+			bundle = RetroAssetCodec.read(in);
+		}
+
+		int pieces = 0;
+		for (RetroWall wall : RetroWall.all())
+		{
+			if (wall.getFamily() != RetroWall.Family.VARROCK_TENT)
+			{
+				continue;
+			}
+			pieces++;
+			for (int type = 0; type <= RetroWall.LAST_ROOF; type++)
+			{
+				int model = wall.modelFor(type);
+				if (model == -1)
+				{
+					continue;
+				}
+				RetroMesh recoloured = bundle.getMesh(RetroAssetBundle.REPAINTED_WALL_KEY_BASE + wall.meshKey(model));
+				assertNotNull("tent piece " + model, recoloured);
+				for (short color : recoloured.getFaceColors())
+				{
+					assertEquals("tent piece " + model + " keeps a live colour", color, (short) RetroWall.Family.VARROCK_TENT.repainted(color));
+				}
+				assertEquals("tent piece " + model, wall.isGone(), wall.retroFor(model) == -1);
+				if (!wall.isGone())
+				{
+					RetroMesh retro = bundle.getMesh(RetroAssetBundle.REPAINTED_WALL_KEY_BASE + wall.windowKey(model));
+					assertNotNull("2005 tent piece for " + model, retro);
+					for (short color : retro.getFaceColors())
+					{
+						assertTrue("2005 tent piece for " + model, color == RetroWall.TENT_CANVAS || color == RetroWall.TENT_STRIPE);
+					}
+				}
+			}
+		}
+		assertEquals(7, pieces);
+
+		RetroWall tentWall = RetroWall.forObject(ObjectID.FAI_VARROCK_TENTWALL);
+		RetroMesh wall = bundle.getMesh(RetroAssetBundle.REPAINTED_WALL_KEY_BASE + tentWall.windowKey(24637));
+		RetroMesh poled = bundle.getMesh(RetroAssetBundle.REPAINTED_WALL_KEY_BASE + RetroWall.tentPoleKey());
+		assertNotNull(poled);
+		assertEquals(wall.getFaceCount() + 16, poled.getFaceCount());
+	}
+
+	/** Eight poles: two to a side, none at its middle, where the door is on the east. */
+	@Test
+	public void testTheTentsPolesLeanOnEveryStraightWallButTheMiddleOnes()
+	{
+		assertTrue(RetroWall.hasTentPole(3200, 3423));
+		assertTrue(RetroWall.hasTentPole(3204, 3427));
+		assertFalse(RetroWall.hasTentPole(3200, 3424));
+		assertFalse(RetroWall.hasTentPole(3203, 3421));
+		assertFalse("the door", RetroWall.hasTentPole(3206, 3424));
 	}
 
 	@Test

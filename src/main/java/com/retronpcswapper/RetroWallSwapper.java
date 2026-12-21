@@ -45,6 +45,7 @@ import javax.inject.Singleton;
 import lombok.Value;
 import lombok.extern.slf4j.Slf4j;
 import net.runelite.api.Client;
+import net.runelite.api.Constants;
 import net.runelite.api.GameObject;
 import net.runelite.api.GameState;
 import net.runelite.api.Model;
@@ -115,6 +116,9 @@ public class RetroWallSwapper implements RenderCallback
 	/** The live model a half tile's stand-in carries, squashed to a tile, for the client to cull by. */
 	private static final int WALKWAY_CARRIER = 2064;
 	private static final int HALF_TILE = 64;
+
+	/** How far the extended tiles reach past the scene proper. */
+	private static final int SCENE_OFFSET = (Constants.EXTENDED_SCENE_SIZE - Constants.SCENE_SIZE) / 2;
 
 	/** The switch came while zones could not be rebuilt: they are, once the scene has loaded. */
 	private boolean stale;
@@ -273,7 +277,9 @@ public class RetroWallSwapper implements RenderCallback
 				loaded.put(key, mesh);
 			}
 		}
-		for (int key : RetroWall.windowKeys().keySet())
+		Set<Integer> others = new HashSet<>(RetroWall.windowKeys().keySet());
+		others.addAll(RetroWall.variantKeys());
+		for (int key : others)
 		{
 			RetroMesh mesh = bundle.getMesh(RetroAssetBundle.REPAINTED_WALL_KEY_BASE + key);
 			if (mesh != null)
@@ -281,10 +287,10 @@ public class RetroWallSwapper implements RenderCallback
 				loaded.put(key, mesh);
 			}
 		}
-		if (loaded.size() < RetroWall.meshKeys().size() + RetroWall.windowKeys().size())
+		if (loaded.size() < RetroWall.meshKeys().size() + others.size())
 		{
 			log.debug("Bundle has {} of {} repainted wall meshes", loaded.size(),
-				RetroWall.meshKeys().size() + RetroWall.windowKeys().size());
+				RetroWall.meshKeys().size() + others.size());
 		}
 		pieces.clear();
 		carried.clear();
@@ -357,24 +363,32 @@ public class RetroWallSwapper implements RenderCallback
 		}
 
 		WorldView worldView = object.getWorldView();
-		int material = material(wall, object, worldView == null ? null : worldView.getScene());
+		Scene scene = worldView == null ? null : worldView.getScene();
+		int material = material(wall, object, scene);
 		List<Part> parts = parts(object, wall);
 		if (material == RetroRoofMaterials.NONE || !canDraw(wall, parts, meshes))
 		{
+			return;
+		}
+		if (activeWindows && wall.isGone())
+		{
+			// Hidden, with nothing in its place
+			placed.put(object, Collections.emptyList());
 			return;
 		}
 
 		List<RetroWallController> standIns = new ArrayList<>(parts.size());
 		for (Part part : parts)
 		{
-			Model carrier = wall.contoured ? contoured(wall, part, object, material) : shared(wall, part, material);
+			int variant = variant(wall, part, object, scene);
+			Model carrier = wall.contoured ? contoured(wall, part, object, material, variant) : shared(wall, part, material, variant);
 			if (carrier == null)
 			{
 				log.debug("No carrier for wall {} at {}; the live wall is hidden without a stand-in",
 					object.getId(), object.getWorldLocation());
 				continue;
 			}
-			standIns.add(new RetroWallController(object, carrier, wall.contoured && carrier != shared(wall, part, material)));
+			standIns.add(new RetroWallController(object, carrier, wall.contoured && carrier != shared(wall, part, material, variant)));
 		}
 
 		placed.put(object, standIns);
@@ -382,6 +396,59 @@ public class RetroWallSwapper implements RenderCallback
 		{
 			client.registerRuneLiteObject(standIn);
 		}
+	}
+
+	/**
+	 * Which of a part's meshes a placement draws: the 2005 tent wall with its pole, or a wall with
+	 * the arrow slits 2005 hung on its faces there. A slit gives way to anything live hangs on the
+	 * same tile.
+	 */
+	private int variant(RetroWall wall, Part part, TileObject object, Scene scene)
+	{
+		boolean tent = wall.getFamily() == RetroWall.Family.VARROCK_TENT;
+		if (scene == null || !tent && !wall.isSlitted())
+		{
+			return 0;
+		}
+		int x = scene.getBaseX() + (object.getX() >> Perspective.LOCAL_COORD_BITS);
+		int y = scene.getBaseY() + (object.getY() >> Perspective.LOCAL_COORD_BITS);
+		if (tent)
+		{
+			return activeWindows && part.getType() == 0 && wall.retroFor(part.getModel()) != -1 && RetroWall.hasTentPole(x, y)
+				? RetroWall.TENT_POLE_VARIANT : 0;
+		}
+		if (part.isMirrored() ^ wall.mirrored && part.getType() != 0)
+		{
+			return 0;
+		}
+
+		int plane = object.getPlane();
+		int turns = part.getQuarterTurns();
+		int faces = RetroArrowSlits.get().faces(part.getType(), turns, x, y, plane);
+		if ((faces & RetroWall.SLIT_FRONT) != 0 && isDecorated(scene, x, y, plane))
+		{
+			faces &= ~RetroWall.SLIT_FRONT;
+		}
+		boolean straight = part.getType() == 0;
+		if ((faces & RetroWall.SLIT_BACK) != 0 && isDecorated(scene,
+			straight ? RetroArrowSlits.backX(turns, x) : x, straight ? RetroArrowSlits.backY(turns, y) : y, plane))
+		{
+			faces &= ~RetroWall.SLIT_BACK;
+		}
+		return RetroWall.slitsOn(part.getModel(), faces);
+	}
+
+	private static boolean isDecorated(Scene scene, int worldX, int worldY, int plane)
+	{
+		Tile[][][] tiles = scene.getExtendedTiles();
+		int x = worldX - scene.getBaseX() + SCENE_OFFSET;
+		int y = worldY - scene.getBaseY() + SCENE_OFFSET;
+		if (plane < 0 || plane >= tiles.length || x < 0 || y < 0 || x >= tiles[plane].length || y >= tiles[plane][x].length)
+		{
+			return false;
+		}
+		Tile tile = tiles[plane][x][y];
+		return tile != null && tile.getDecorativeObject() != null;
 	}
 
 	public void onDespawned(TileObject object)
@@ -608,9 +675,9 @@ public class RetroWallSwapper implements RenderCallback
 	}
 
 	/** The carrier walls of one definition share for a part. */
-	private Model shared(RetroWall wall, Part part, int material)
+	private Model shared(RetroWall wall, Part part, int material, int variant)
 	{
-		Piece piece = piece(wall, part, material);
+		Piece piece = piece(wall, part, material, variant);
 		return piece == null ? null : piece.getCarrier();
 	}
 
@@ -619,9 +686,9 @@ public class RetroWallSwapper implements RenderCallback
 	 * contoured to the tiles under this placement. Lit before it is contoured, as the client lights
 	 * the model and then bends it.
 	 */
-	private Model contoured(RetroWall wall, Part part, TileObject object, int material)
+	private Model contoured(RetroWall wall, Part part, TileObject object, int material, int variant)
 	{
-		Piece piece = piece(wall, part, material);
+		Piece piece = piece(wall, part, material, variant);
 		if (piece == null)
 		{
 			return null;
@@ -679,10 +746,10 @@ public class RetroWallSwapper implements RenderCallback
 		}
 	}
 
-	private Piece piece(RetroWall wall, Part part, int material)
+	private Piece piece(RetroWall wall, Part part, int material, int variant)
 	{
-		// A model id fits 18 bits, a texture id 6
-		long key = (long) wall.objectId << 32 | (long) material << 26 | (long) part.getModel() << 8
+		// A model id fits 18 bits, a texture id 6, an object id 18
+		long key = (long) variant << 50 | (long) wall.objectId << 32 | (long) material << 26 | (long) part.getModel() << 8
 			| part.getType() << 3 | part.getQuarterTurns() << 1 | (part.isMirrored() ? 1 : 0);
 		Piece piece = pieces.get(key);
 		if (piece != null)
@@ -690,11 +757,17 @@ public class RetroWallSwapper implements RenderCallback
 			return piece;
 		}
 
-		// The wall as repainted where the bundle has no window for it
-		RetroMesh mesh = activeWindows && wall.hasWindow(part.getModel()) ? meshes.get(wall.windowKey(part.getModel())) : null;
+		// The wall as repainted where the bundle has no window or 2005 model for it
+		boolean retro = false;
+		RetroMesh mesh = null;
+		if (activeWindows && wall.hasAlternate(part.getModel()))
+		{
+			mesh = variantOf(wall.windowKey(part.getModel()), variant);
+			retro = mesh != null && wall.retroFor(part.getModel()) != -1;
+		}
 		if (mesh == null)
 		{
-			mesh = meshes.get(wall.meshKey(part.getModel()));
+			mesh = variantOf(wall.meshKey(part.getModel()), variant);
 		}
 		Model carrier = mesh == null ? null : carrier(wall, part);
 		if (carrier == null)
@@ -707,7 +780,8 @@ public class RetroWallSwapper implements RenderCallback
 		{
 			placedMesh = retextured(placedMesh, RetroWall.SHINGLE_TEXTURE, material);
 		}
-		int[][] colors = light(placedMesh, wall);
+		// A 2005 model is lit as 2005 lit it, with nothing on top of the base
+		int[][] colors = retro ? light(placedMesh, 0, 0) : light(placedMesh, wall.ambient, wall.drawnContrast);
 		RetroModel model = new RetroModel();
 		model.bind(placedMesh, colors[0], colors[1], colors[2]);
 		RetroDecals.biasByPriority(model);
@@ -719,6 +793,13 @@ public class RetroWallSwapper implements RenderCallback
 			carried.put(carrier, model);
 		}
 		return piece;
+	}
+
+	/** A variant of a mesh, or the mesh itself where the bundle has none. */
+	private RetroMesh variantOf(int key, int variant)
+	{
+		RetroMesh mesh = variant == 0 ? null : meshes.get(key + variant * RetroWall.VARIANT_KEY_STEP);
+		return mesh != null ? mesh : meshes.get(key);
 	}
 
 	/**
@@ -825,7 +906,7 @@ public class RetroWallSwapper implements RenderCallback
 	 * Lit as the live definition lights the wall, not with 2005's base: the shape and the plaster
 	 * kept on it are live, and so are the walls beside it that have no stone to repaint.
 	 */
-	private static int[][] light(RetroMesh mesh, RetroWall wall)
+	private static int[][] light(RetroMesh mesh, int ambient, int contrast)
 	{
 		int faceCount = mesh.getFaceCount();
 		int[] colors1 = new int[faceCount];
@@ -835,7 +916,7 @@ public class RetroWallSwapper implements RenderCallback
 			mesh.getVerticesCount(), mesh.getVerticesX(), mesh.getVerticesY(), mesh.getVerticesZ(),
 			faceCount, mesh.getFaceIndices1(), mesh.getFaceIndices2(), mesh.getFaceIndices3(),
 			mesh.getFaceColors(), mesh.getFaceRenderTypes(), mesh.getFaceTextures(),
-			ModelData.DEFAULT_AMBIENT + wall.ambient, ModelData.DEFAULT_CONTRAST + wall.drawnContrast,
+			ModelData.DEFAULT_AMBIENT + ambient, ModelData.DEFAULT_CONTRAST + contrast,
 			ModelData.DEFAULT_X, ModelData.DEFAULT_Y, ModelData.DEFAULT_Z,
 			colors1, colors2, colors3);
 		return new int[][]{colors1, colors2, colors3};

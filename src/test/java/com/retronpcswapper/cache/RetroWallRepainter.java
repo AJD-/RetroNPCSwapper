@@ -92,6 +92,15 @@ final class RetroWallRepainter
 		{
 			return reroof(live);
 		}
+		if (family == com.retronpcswapper.RetroWall.Family.VARROCK_TENT)
+		{
+			// Canvas and trim only: there is no stone on a tent
+			for (int f = 0; f < live.faceCount; f++)
+			{
+				live.faceColors[f] = (short) family.repainted(live.faceColors[f]);
+			}
+			return live;
+		}
 		ModelDefinition m = repaint(live, family::isStone);
 		for (int f = 0; f < m.faceCount; f++)
 		{
@@ -110,6 +119,9 @@ final class RetroWallRepainter
 	/** How far a hung window's back stands off the wall, and each of its layers off the one behind. */
 	static final int WINDOW_GAP = 1;
 
+	/** How much further a slit stands off a diagonal wall. */
+	static final int DIAGONAL_SLIT_GAP = 2;
+
 	/**
 	 * A repainted wall with a 2005 window hung on each face: wall decorations, flat against the
 	 * tile's west edge and facing east, turned onto the wall's two faces. Inside is the face left
@@ -121,6 +133,140 @@ final class RetroWallRepainter
 	 * the wall's highest priority, so no stone is biased over it.
 	 */
 	static ModelDefinition hang(ModelDefinition wall, ModelDefinition outside, ModelDefinition inside)
+	{
+		Faces faces = facesOf(wall);
+		if (!faces.present[0] || !faces.present[1])
+		{
+			throw new IllegalStateException("Wall " + wall.id + " has no face to hang a window on");
+		}
+		int insideSide = faces.textured[0] == faces.textured[1] ? 1 : faces.textured[0] ? 1 : 0;
+		ModelDefinition hung = wall;
+		for (int side = 0; side < 2; side++)
+		{
+			double sign = side == 0 ? 1 : -1;
+			hung = append(hung, side == insideSide ? inside : outside, sign * faces.ax, sign * faces.az, faces.offset[side], faces.priority);
+		}
+		return hung;
+	}
+
+	/**
+	 * A repainted wall with a 2005 arrow slit on the faces asked for: its front, the face a straight
+	 * wall turns east and a diagonal one south-east before it is placed, its back, or both.
+	 */
+	static ModelDefinition slit(ModelDefinition wall, ModelDefinition slit, int faces)
+	{
+		Faces found = facesOf(wall);
+		// East, or south-east: the two ways a wall model faces before it is turned
+		boolean flipped = found.ax < -1e-6 || Math.abs(found.ax) < 1e-6 || found.az > 1e-6;
+		if (flipped)
+		{
+			throw new IllegalStateException("Wall " + wall.id + " faces neither east nor south-east");
+		}
+		ModelDefinition hung = wall;
+		for (int side = 0; side < 2; side++)
+		{
+			int face = side == 0 ? com.retronpcswapper.RetroWall.SLIT_FRONT : com.retronpcswapper.RetroWall.SLIT_BACK;
+			if ((faces & face) == 0)
+			{
+				continue;
+			}
+			if (!found.present[side])
+			{
+				throw new IllegalStateException("Wall " + wall.id + " has no face " + face + " to hang a slit on");
+			}
+			double sign = side == 0 ? 1 : -1;
+			// Whole-unit vertices stray up to 0.7 off a diagonal plane
+			double clear = Math.abs(found.az) > 1e-6 ? DIAGONAL_SLIT_GAP : 0;
+			hung = append(hung, slit, sign * found.ax, sign * found.az, found.offset[side] + clear, found.priority);
+		}
+		return hung;
+	}
+
+	/** A wall with another model set on its tile, turned by quarter turns: nothing shared, nothing moved. */
+	static ModelDefinition with(ModelDefinition wall, ModelDefinition other, int quarterTurns)
+	{
+		ModelDefinition m = new ModelDefinition();
+		m.id = wall.id;
+		m.priority = wall.priority;
+		m.vertexCount = wall.vertexCount + other.vertexCount;
+		m.vertexX = Arrays.copyOf(wall.vertexX, m.vertexCount);
+		m.vertexY = Arrays.copyOf(wall.vertexY, m.vertexCount);
+		m.vertexZ = Arrays.copyOf(wall.vertexZ, m.vertexCount);
+		for (int v = 0; v < other.vertexCount; v++)
+		{
+			int x = other.vertexX[v];
+			int z = other.vertexZ[v];
+			for (int turn = 0; turn < (quarterTurns & 3); turn++)
+			{
+				int was = x;
+				x = z;
+				z = -was;
+			}
+			m.vertexX[wall.vertexCount + v] = x;
+			m.vertexY[wall.vertexCount + v] = other.vertexY[v];
+			m.vertexZ[wall.vertexCount + v] = z;
+		}
+		m.faceCount = wall.faceCount + other.faceCount;
+		m.faceIndices1 = Arrays.copyOf(wall.faceIndices1, m.faceCount);
+		m.faceIndices2 = Arrays.copyOf(wall.faceIndices2, m.faceCount);
+		m.faceIndices3 = Arrays.copyOf(wall.faceIndices3, m.faceCount);
+		m.faceColors = Arrays.copyOf(wall.faceColors, m.faceCount);
+		for (int f = 0; f < other.faceCount; f++)
+		{
+			int face = wall.faceCount + f;
+			m.faceIndices1[face] = wall.vertexCount + other.faceIndices1[f];
+			m.faceIndices2[face] = wall.vertexCount + other.faceIndices2[f];
+			m.faceIndices3[face] = wall.vertexCount + other.faceIndices3[f];
+			m.faceColors[face] = other.faceColors[f];
+		}
+		for (ModelDefinition part : new ModelDefinition[]{wall, other})
+		{
+			for (int f = 0; part.faceTextures != null && f < part.faceCount; f++)
+			{
+				if (part.faceTextures[f] != -1)
+				{
+					throw new IllegalStateException("Model " + part.id + " is textured");
+				}
+			}
+		}
+		m.faceRenderTypes = joined(wall.faceRenderTypes, wall.faceCount, other.faceRenderTypes, other.faceCount, (byte) 0, (byte) 0);
+		m.faceTransparencies = joined(wall.faceTransparencies, wall.faceCount, other.faceTransparencies, other.faceCount, (byte) 0, (byte) 0);
+		m.faceRenderPriorities = joined(wall.faceRenderPriorities, wall.faceCount, other.faceRenderPriorities, other.faceCount,
+			wall.priority, other.priority);
+		return m;
+	}
+
+	/** Two models' per-face values end to end, null where neither carries any. */
+	private static byte[] joined(byte[] first, int firstCount, byte[] second, int secondCount, byte firstDefault, byte secondDefault)
+	{
+		if (first == null && second == null)
+		{
+			return null;
+		}
+		byte[] joined = new byte[firstCount + secondCount];
+		for (int f = 0; f < firstCount; f++)
+		{
+			joined[f] = first == null ? firstDefault : first[f];
+		}
+		for (int f = 0; f < secondCount; f++)
+		{
+			joined[firstCount + f] = second == null ? secondDefault : second[f];
+		}
+		return joined;
+	}
+
+	/** The two faces of a wall: the way they look, where each stands along it, and what it wears. */
+	private static final class Faces
+	{
+		double ax;
+		double az;
+		final double[] offset = new double[2];
+		final boolean[] textured = new boolean[2];
+		final boolean[] present = new boolean[2];
+		byte priority;
+	}
+
+	private static Faces facesOf(ModelDefinition wall)
 	{
 		// The axis the wall faces along, by area
 		double[] area = new double[DIRECTIONS.length];
@@ -147,8 +293,9 @@ final class RetroWallRepainter
 		double az = DIRECTIONS[axis][1] / scale;
 
 		// Each side's face: the plane holding the most of it
-		double[] offset = new double[2];
-		boolean[] textured = new boolean[2];
+		Faces faces = new Faces();
+		faces.ax = ax;
+		faces.az = az;
 		for (int side = 0; side < 2; side++)
 		{
 			double sign = side == 0 ? 1 : -1;
@@ -175,26 +322,19 @@ final class RetroWallRepainter
 			}
 			if (widest == null)
 			{
-				throw new IllegalStateException("Wall " + wall.id + " has no face to hang a window on");
+				continue;
 			}
-			offset[side] = widest[1];
-			textured[side] = widest[2] > 0;
+			faces.present[side] = true;
+			faces.offset[side] = widest[1];
+			faces.textured[side] = widest[2] > 0;
 		}
-		int insideSide = textured[0] == textured[1] ? 1 : textured[0] ? 1 : 0;
 
-		byte priority = wall.priority;
+		faces.priority = wall.priority;
 		for (int f = 0; wall.faceRenderPriorities != null && f < wall.faceCount; f++)
 		{
-			priority = (byte) Math.max(priority, wall.faceRenderPriorities[f]);
+			faces.priority = (byte) Math.max(faces.priority, wall.faceRenderPriorities[f]);
 		}
-
-		ModelDefinition hung = wall;
-		for (int side = 0; side < 2; side++)
-		{
-			double sign = side == 0 ? 1 : -1;
-			hung = append(hung, side == insideSide ? inside : outside, sign * ax, sign * az, offset[side], priority);
-		}
-		return hung;
+		return faces;
 	}
 
 	/** A wall with a decoration added, its back on the plane facing (nx, nz) at an offset. */
