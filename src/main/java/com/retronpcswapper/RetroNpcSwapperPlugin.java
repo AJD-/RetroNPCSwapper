@@ -1414,10 +1414,6 @@ public class RetroNpcSwapperPlugin extends Plugin
 			wanted.add(RetroWall.Family.VARROCK_ROOF);
 			wanted.add(RetroWall.Family.VARROCK_TENT);
 		}
-		if (config.swapFaladorWalls())
-		{
-			wanted.add(RetroWall.Family.FALADOR);
-		}
 		return wanted;
 	}
 

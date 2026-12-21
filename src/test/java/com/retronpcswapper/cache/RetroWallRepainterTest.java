@@ -119,7 +119,7 @@ public class RetroWallRepainterTest
 
 	/**
 	 * Kept faces keep their own textures. The roof edges' slate trim once lost its texture and drew
-	 * its placeholder colour, 127, as a white line along every Falador roof.
+	 * its placeholder colour, 127, as a white line along the roof.
 	 */
 	@Test
 	public void testKeptFacesKeepTheirTextures() throws Exception

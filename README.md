@@ -69,8 +69,7 @@ Under **Scenery**:
 - **Dairy cows**
 - **Fishing spots** — Excluding sailing-specific spots
 - **Stone circle** — the henges and dolmen south of Varrock
-- **Varrock** — walls and their arrow slits, wall walkways, shields, banners, roofs and the colours of Gypsy Aris' tent, and with **All** its windows and the 2005 tent itself; **Textures Only** leaves the windows and the tent's shape as they are
-- **Falador walls**
+- **Varrock** — Retextures Varrock to more closely match 2005 scenery **Textures Only** leaves out model changes
 
 ![config](img/retronpcswapperconfig.png)
 
@@ -93,7 +92,7 @@ geometry, the animation, or both have to come from the 2005 data instead of the 
 
 Scenery stand-ins draw over the live object, which stays in the scene: its clickbox and menu
 options are the live ones. Scenery is lit with its 2005 values, so it can read a shade darker than
-the live objects around it. Varrock's and Falador's walls keep their current shapes, placements and lighting; only their
+the live objects around it. Varrock's walls keep their current shapes, placements and lighting; only their
 stone is repainted, and its roofs and floors are left as they are - but for the walkways along the top of
 Varrock's walls, which are laid in the 2005 wooden floor at their current height, Varrock's shields, banners and
 standards, which are drawn as their 2005 counterparts, and Varrock's roofs, which keep their shape and take the

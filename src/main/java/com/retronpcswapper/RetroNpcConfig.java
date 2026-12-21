@@ -917,19 +917,6 @@ public interface RetroNpcConfig extends Config
 		return VarrockMode.MODERN;
 	}
 
-	@ConfigItem(
-		keyName = "swapFaladorWalls",
-		name = "Falador walls",
-		description = "EXPERIMENTAL: Draw Falador's walls in the 2005 brick texture. "
-			+ "Redraws every wall in the city; may lower frame rate on slower PCs or at high draw distance.",
-		section = scenerySection,
-		position = 10
-	)
-	default boolean swapFaladorWalls()
-	{
-		return false;
-	}
-
 	@ConfigSection(
 			name = "Misc",
 			description = "Plugin-meta settings",

@@ -552,7 +552,7 @@ public class RetroAssetGenerator
 		// mesh to restore on today's layout; the live shapes keep their windows, battlements and ends
 		Spec.keyed("Varrock walls", RetroAssetBundle.REPAINTED_WALL_KEY_BASE,
 				Source.LIVE_REPAINTED, Source.LIVE_REPAINTED,
-				wallModels(RetroWall.Family.VARROCK, RetroWall.Family.FALADOR, RetroWall.Family.VARROCK_ROOF), new int[]{}),
+				wallModels(RetroWall.Family.VARROCK, RetroWall.Family.VARROCK_ROOF), new int[]{}),
 		// The same live shapes again where the poor quarter shares one: its own stone and texture
 		Spec.keyed("Varrock poor walls", RetroAssetBundle.REPAINTED_WALL_KEY_BASE + RetroWall.Family.VARROCK_POOR.keyOffset(),
 				Source.LIVE_REPAINTED, Source.LIVE_REPAINTED,

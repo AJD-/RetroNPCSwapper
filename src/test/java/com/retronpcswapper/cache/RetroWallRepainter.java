@@ -39,7 +39,7 @@ import java.util.function.IntPredicate;
 import net.runelite.cache.definitions.ModelDefinition;
 
 /**
- * Repaints a live Varrock wall in the 2005 brick texture: relief flattened, grey stone faces merged
+ * Repaints a live Varrock wall in the 2005 brick texture: relief flattened, gray stone faces merged
  * per plane and mapped the way model 634 maps texture 2. Other faces are kept as they are.
  */
 final class RetroWallRepainter
@@ -47,7 +47,7 @@ final class RetroWallRepainter
 	/** Texture 2, small stone bricks. */
 	static final short BRICK_TEXTURE = 2;
 
-	/** Model 634's untextured cap colour. */
+	/** Model 634's untextured cap color. */
 	static final short CAP_COLOR = 24;
 
 	/** One texture repeat up the wall, from model 634. */
@@ -69,7 +69,7 @@ final class RetroWallRepainter
 
 	/**
 	 * Faces steeper than this take the texture - walls, and the sloped stone of buttress steps and
-	 * chamfers. Only the near-flat tops are caps, in model 634's cap colour.
+	 * chamfers. Only the near-flat tops are caps, in model 634's cap color.
 	 */
 	private static final double WALL_NY = 0.9;
 
@@ -85,7 +85,7 @@ final class RetroWallRepainter
 		return repaint(live, GREY_STONE);
 	}
 
-	/** Repainted as a family's stone, in that family's texture and cap colour. */
+	/** Repainted as a family's stone, in that family's texture and cap color. */
 	static ModelDefinition repaint(ModelDefinition live, com.retronpcswapper.RetroWall.Family family)
 	{
 		if (family == com.retronpcswapper.RetroWall.Family.VARROCK_ROOF)

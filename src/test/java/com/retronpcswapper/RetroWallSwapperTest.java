@@ -419,29 +419,22 @@ public class RetroWallSwapperTest
 	public void testEachTownFollowsItsOwnToggle()
 	{
 		WallObject varrock = wallObject(ObjectID.FAI_VARROCK_CASTLE_INTERIOR, config(0, 1));
-		WallObject falador = wallObject(ObjectID.FAI_FALADOR_WALLS, config(0, 1));
-		Set<RetroWall.Family> faladorOnly = EnumSet.of(RetroWall.Family.FALADOR);
-		assertTrue(RetroWallSwapper.shouldHide(SCENE, falador, faladorOnly, allMeshes()));
-		assertFalse(RetroWallSwapper.shouldHide(SCENE, varrock, faladorOnly, allMeshes()));
+		WallObject poor = wallObject(ObjectID.FAI_VARROCK_POOR_WALL, config(0, 1));
+		Set<RetroWall.Family> poorOnly = EnumSet.of(RetroWall.Family.VARROCK_POOR);
+		assertTrue(RetroWallSwapper.shouldHide(SCENE, poor, poorOnly, allMeshes()));
+		assertFalse(RetroWallSwapper.shouldHide(SCENE, varrock, poorOnly, allMeshes()));
 	}
 
-	/**
-	 * Falador's stone is a warm white, not a grey; Varrock's interior plaster, h8 s1 l57, is
-	 * close to it, so each town keeps its own rule.
-	 */
+	/** Each family keeps its own rule for which colours are its stone. */
 	@Test
 	public void testEachTownKnowsItsOwnStone()
 	{
-		int faladorWhite = 8 << 10 | 1 << 7 | 86;
 		int varrockGrey = 10 << 10 | 30;
 		int woodenFrame = 6 << 10 | 3 << 7 | 22;
 		int blueGlass = 38 << 10 | 7 << 7 | 88;
-		assertTrue(RetroWall.Family.FALADOR.isStone(faladorWhite));
-		assertFalse(RetroWall.Family.VARROCK.isStone(faladorWhite));
 		assertTrue(RetroWall.Family.VARROCK.isStone(varrockGrey));
-		assertFalse(RetroWall.Family.FALADOR.isStone(varrockGrey));
-		assertFalse(RetroWall.Family.FALADOR.isStone(woodenFrame));
-		assertFalse(RetroWall.Family.FALADOR.isStone(blueGlass));
+		assertFalse(RetroWall.Family.VARROCK.isStone(woodenFrame));
+		assertFalse(RetroWall.Family.VARROCK.isStone(blueGlass));
 		assertFalse(RetroWall.Family.VARROCK.isStone(8377));
 		// The poor quarter: tinted greys and the room side's plaster too, not its skirting or frames
 		assertFalse(RetroWall.Family.VARROCK.isStone(10401));
@@ -452,10 +445,6 @@ public class RetroWallSwapperTest
 		assertFalse(RetroWall.Family.VARROCK_POOR.isStone(8078));
 		assertFalse(RetroWall.Family.VARROCK_POOR.isStone(10638));
 		assertFalse(RetroWall.Family.VARROCK_POOR.isStone(woodenFrame));
-		// Falador's room plaster and skirting
-		assertFalse(RetroWall.Family.FALADOR.isStone(42 << 10 | 115));
-		assertFalse(RetroWall.Family.FALADOR.isStone(5 << 10 | 1 << 7 | 61));
-		assertTrue(RetroWall.Family.FALADOR.isStone(5 << 10 | 1 << 7 | 66));
 	}
 
 	@Test
@@ -467,15 +456,15 @@ public class RetroWallSwapperTest
 		}
 	}
 
-	/** A gable end under Falador's slates is a roof piece, placed as a game object of its roof type. */
+	/** The tent's peak is a roof piece, placed as a game object of its roof type. */
 	@Test
 	public void testARoofPieceIsOnePart()
 	{
-		RetroWall edge = RetroWall.forObject(ObjectID.FAI_FALADOR_ROOF_EDGE);
-		assertEquals(Collections.singletonList(new RetroWallSwapper.Part(18, edge.modelFor(18), 2, false)),
-			RetroWallSwapper.parts(18, 2, false, edge));
-		assertTrue(RetroWallSwapper.shouldHide(SCENE, gameObject(ObjectID.FAI_FALADOR_ROOF_EDGE, config(18, 2)), ALL, allMeshes()));
-		assertFalse(RetroWallSwapper.shouldHide(SCENE, gameObject(ObjectID.FAI_FALADOR_ROOF_EDGE, config(12, 2)), ALL, allMeshes()));
+		RetroWall peak = RetroWall.forObject(ObjectID.FAI_VARROCK_TENT_PEAK);
+		assertEquals(Collections.singletonList(new RetroWallSwapper.Part(17, peak.modelFor(17), 2, false)),
+			RetroWallSwapper.parts(17, 2, false, peak));
+		assertTrue(RetroWallSwapper.shouldHide(SCENE, gameObject(ObjectID.FAI_VARROCK_TENT_PEAK, config(17, 2)), ALL, allMeshes()));
+		assertFalse(RetroWallSwapper.shouldHide(SCENE, gameObject(ObjectID.FAI_VARROCK_TENT_PEAK, config(12, 2)), ALL, allMeshes()));
 	}
 	/** A Varrock roof is swapped only where 2005 roofed the tile, in that roof's texture. */
 	@Test

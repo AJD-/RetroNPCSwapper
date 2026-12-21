@@ -45,7 +45,7 @@ public final class RetroArrowSlits
 	/** The diagonal ways sit above the four edges in a tile's bits. */
 	private static final int DIAGONAL_SHIFT = 4;
 
-	/** The neighbour across each edge: west, north, east, south, as a wall's orientation counts them. */
+	/** The neighbor across each edge: west, north, east, south, as a wall's orientation counts them. */
 	private static final int[] EDGE_X = {-1, 0, 1, 0};
 	private static final int[] EDGE_Y = {0, 1, 0, -1};
 
