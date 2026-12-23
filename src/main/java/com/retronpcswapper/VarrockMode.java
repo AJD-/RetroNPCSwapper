@@ -25,8 +25,6 @@
 package com.retronpcswapper;
 
 /**
-
-/**
  * How much of Varrock to draw as it was in 2005.
  */
 public enum VarrockMode

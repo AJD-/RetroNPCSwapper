@@ -69,7 +69,7 @@ Under **Scenery**:
 - **Dairy cows**
 - **Fishing spots** — Excluding sailing-specific spots
 - **Stone circle** — the henges and dolmen south of Varrock
-- **Varrock** — Retextures Varrock to more closely match 2005 scenery **Textures Only** leaves out model changes
+- **Varrock** — Retextures Varrock to more closely match 2005 scenery **Textures Only** leaves out model/window changes
 
 ![config](img/retronpcswapperconfig.png)
 
@@ -83,22 +83,13 @@ automatically detect this and stand down until a supported renderer holds the re
 <summary>Why these NPCs require the 2005 asset pack</summary>
 
 These need converted 2005 assets because swapping IDs is not enough for them, and they fail in two
-different ways. Some lost the mesh outright: the adult dragon and demon meshes were removed from the
-OSRS cache and their IDs reused for unrelated geometry such as statues and skulls. Others
-kept the mesh but lost the rig: the imp and baby dragon meshes survived, but the animations
-behind their surviving sequence IDs were re-authored for the modern skeletons. Either way the
+different ways. Some lost the mesh outright, others  kept the mesh but lost the rig. Either way the
 geometry, the animation, or both have to come from the 2005 data instead of the live cache.
 </details>
 
 Scenery stand-ins draw over the live object, which stays in the scene: its clickbox and menu
 options are the live ones. Scenery is lit with its 2005 values, so it can read a shade darker than
-the live objects around it. Varrock's walls keep their current shapes, placements and lighting; only their
-stone is repainted, and its roofs and floors are left as they are - but for the walkways along the top of
-Varrock's walls, which are laid in the 2005 wooden floor at their current height, Varrock's shields, banners and
-standards, which are drawn as their 2005 counterparts, and Varrock's roofs, which keep their shape and take the
-tiles, planks, thatch or slate the 2005 building on the same spot had. With **All**, the walls that hold a
-window today are drawn as plain brick with a 2005 window hung on each face, where today's windows are, not
-where 2005 had them; the inn's bay windows are left alone. The minimap is unchanged.
+the live objects around it.
 
 <details>
 <summary>How it works</summary>
@@ -131,13 +122,11 @@ where 2005 had them; the inn's bay windows are left alone. The minimap is unchan
 - **Nothing is downloaded.** For the categories in the first list, the plugin ships only a table of
   numeric model and animation IDs, and every asset it displays already comes from the live game
   cache.
-- **The injected categories ship their assets.** Dragons, demons, imps, guards, elves, the Knights
-  of the Round Table, the Varrock NPCs, the barbarians, sheep, unicorns, the cave goblins, cows,
-  scorpions, cyclops, chompy and jubbly birds, the dark wizards, and the fire, ice and moss giant heads have no usable 2005 asset left in the
-  live cache, so `retro-assets.dat` (~387 KB) is bundled in the jar and carries their meshes, rigs and animation
-  clips, extracted from the February 2005, November 2005, and December 2006 caches. NPCs that still exist in the cache
+- **The injected categories ship their assets.** Many 2005-era assets aren't available in the live cache,
+  so `retro-assets.dat` (~661 KB) is bundled in the jar and carries meshes, rigs, animation clips, and textures
+  extracted from the February 2005, November 2005, and December 2006 caches. NPCs that still exist in the cache
   are rendered from the live cache to keep this bundle size down.
-- **Scenery is drawn by a stand-in.** Static scenery is baked into the renderer's geometry when the
+- **Scenery is drawn by a stand-in renderer** Static scenery is baked into the renderer's geometry when the
   scene loads and never passes through a per-frame draw, so the plugin asks the renderer to leave
   the live object out and places a stand-in object in its spot, which the draw callback dresses in
   the 2005 model.

@@ -37,7 +37,7 @@ import net.runelite.api.gameval.ObjectID;
  * The modern city wall models drawn in the 2005 brick texture. Includes how each definition builds its
  * model: the model per wall type and the definition's mirror, contour, scale, offset,
  * recolors and lighting, which the client applies. ObjectComposition exposes none of
- * this, so it is listed here; {@code RetroWallTableTest} checks it against the live cache.
+ * this, so it is listed here; {@code RetroWallSwapperTest} checks it against the live cache.
  * <p>
  * The repainted meshes are bundled at {@link com.retronpcswapper.inject.RetroAssetBundle#REPAINTED_WALL_KEY_BASE}
  * plus the {@link #meshKey}.
@@ -45,7 +45,7 @@ import net.runelite.api.gameval.ObjectID;
 @Getter
 public final class RetroWall
 {
-	/** A town's walls, each with its own toggle and its own idea of which colors are its stone. */
+	/** Defines the family of a town's walls */
 	public enum Family
 	{
 		/** Varrock Gray stone, unsaturated. */
