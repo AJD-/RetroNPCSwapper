@@ -43,15 +43,15 @@ final class RetroConfigMigrations
 		migrateLegacyToggle(configManager, RetroNpcConfig.LEGACY_HILL_GIANTS,
 			true, RetroNpcConfig.SWAP_GIANTS);
 		migrateLegacyToggleToChoice(configManager, RetroNpcConfig.LEGACY_SWAP_GOBLINS,
-			RetroNpcConfig.GOBLIN_ERA, GoblinEra.MODERN.name(), GoblinEra.RETRO_2005.name());
+			RetroNpcConfig.GOBLIN_ERA, GoblinEra.RETRO_2005.name(), GoblinEra.MODERN.name(), GoblinEra.RETRO_2005.name());
 		migrateLegacyToggle(configManager, RetroNpcConfig.LEGACY_SWAP_SPIDERS,
 			true, RetroNpcConfig.SWAP_SMALL_SPIDERS, RetroNpcConfig.SWAP_GIANT_SPIDERS);
 	}
 
 	/**
 	 * Hands a retired key's saved value to the toggles that replaced it.
-	 *
-	 * <p>Renaming a config key silently resets whatever the user had chosen, so the old key is read
+	 * <p>
+	 * Renaming a config key silently resets whatever the user had chosen, so the old key is read
 	 * once and its value handed on. Only ever writes a key that has no value of its own or still holds
 	 * {@code newKeyDefault}, which RuneLite saves before startUp, so a user who has already set the
 	 * new toggles is never overwritten - which also makes this safe to run
@@ -83,10 +83,9 @@ final class RetroConfigMigrations
 	/**
 	 * Turns a retired boolean toggle into an enum choice. Same contract as
 	 * {@link #migrateLegacyToggle}; values are enum names because that is how RuneLite stores them.
-	 * {@code onValue} is the new key's default.
 	 */
 	static void migrateLegacyToggleToChoice(ConfigManager configManager, String legacyKey, String newKey,
-		String offValue, String onValue)
+		String newKeyDefault, String offValue, String onValue)
 	{
 		String legacy = configManager.getConfiguration(RetroNpcConfig.GROUP, legacyKey);
 
@@ -95,7 +94,7 @@ final class RetroConfigMigrations
 			return;
 		}
 
-		if (isUnchosen(configManager, newKey, onValue))
+		if (isUnchosen(configManager, newKey, newKeyDefault))
 		{
 			configManager.setConfiguration(RetroNpcConfig.GROUP, newKey,
 				Boolean.parseBoolean(legacy) ? onValue : offValue);

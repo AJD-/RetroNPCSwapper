@@ -58,6 +58,12 @@ public final class RetroAssetBundle
 	 */
 	public static final int GOBLIN_CHATHEAD_KEY_BASE = 2_000_000;
 
+	/**
+	 * Key offset for the live Varrock walls repainted in the 2005 brick texture: base + live model
+	 * id. The live id alone would collide with the 2005 meshes stored under their own model ids.
+	 */
+	public static final int REPAINTED_WALL_KEY_BASE = 3_000_000;
+
 	private final Map<Integer, RetroMesh> meshes;
 	private final Map<Integer, RetroRig> rigs;
 	private final Map<Integer, RetroClip> clips;

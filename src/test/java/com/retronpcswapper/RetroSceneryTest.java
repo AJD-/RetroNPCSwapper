@@ -213,7 +213,8 @@ public class RetroSceneryTest
 	{
 		for (RetroScenery scenery : RetroScenery.values())
 		{
-			assertTrue(scenery + " restores no objects", scenery.getObjectIds().length > 0);
+			assertTrue(scenery + " restores no objects", scenery.getObjectIds().length > 0
+				|| scenery == RetroScenery.VARROCK_HANGING_BANNER_END);
 			for (int objectId : scenery.getObjectIds())
 			{
 				assertEquals(scenery, RetroScenery.forObject(objectId));

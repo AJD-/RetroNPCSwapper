@@ -140,7 +140,24 @@ enum RetroScenery
 
 	/** The husk the live Kalphite Queen leaves as she emerges. 2005 had none; follows Kalphites. */
 	KALPHITE_QUEEN_LEGS(Source.NONE, Placement.GAME_OBJECT, -1, 0, 0,
-		ObjectID.KALPHITE_UPDATE_QUEEN_EMERGING_LEGS);
+		ObjectID.KALPHITE_UPDATE_QUEEN_EMERGING_LEGS),
+
+	/** 2005 def 845, mesh 2064: Varrock's wall shield, where the live "Shield" hangs. */
+	VARROCK_WALL_SHIELD(Source.LIVE_CACHE, Placement.WALL_DECORATION, new int[]{2064}, 20, 0, -1,
+		new short[]{(short) 43934, 61}, new short[]{6080, 20382}, ObjectID.FAI_VARROCK_WALLSHIELD),
+
+	/** 2005 def 868 "Standard", mesh 1490: the castle's pole standard, where the live "Banner" stands. */
+	VARROCK_STANDARD(Source.LIVE_CACHE, Placement.GAME_OBJECT, 1490, 10, 100, ObjectID.VARROCK_CASTLE_BANNER),
+
+	/**
+	 * 2005 def 899 "Hanging banner", mesh 2065: the first half of the two-tile banner. Claims the
+	 * live "Standard", which is drawn as {@link #wallHanging} says.
+	 */
+	VARROCK_HANGING_BANNER(Source.LIVE_CACHE, Placement.WALL_DECORATION, 2065, 50, 0,
+		ObjectID.FAI_VARROCK_PALACE_WALLHANGING),
+
+	/** 2005 def 901, mesh 2053: the banner's second half. Drawn only through {@link #wallHanging}. */
+	VARROCK_HANGING_BANNER_END(Source.LIVE_CACHE, Placement.WALL_DECORATION, 2053, 50, 0);
 
 	/** Where the 2005 mesh comes from. */
 	enum Source
@@ -318,6 +335,22 @@ enum RetroScenery
 	int[] getObjectIds()
 	{
 		return objectIds.clone();
+	}
+
+	/**
+	 * What a live Varrock "Standard" is drawn as: a side-by-side pair as the two halves of the 2005
+	 * hanging banner, a lone one as the wall shield.
+	 *
+	 * @param next     whether the same hanging is on the next tile east or north
+	 * @param previous whether one is on the tile west or south
+	 */
+	static RetroScenery wallHanging(boolean next, boolean previous)
+	{
+		if (next)
+		{
+			return VARROCK_HANGING_BANNER;
+		}
+		return previous ? VARROCK_HANGING_BANNER_END : VARROCK_WALL_SHIELD;
 	}
 
 	/** The scenery a live object id stands for, or null. */

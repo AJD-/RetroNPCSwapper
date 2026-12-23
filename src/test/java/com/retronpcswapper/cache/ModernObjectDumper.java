@@ -215,6 +215,11 @@ public class ModernObjectDumper
 		System.out.println("  animationID   " + object.getAnimationID());
 		System.out.println("  ambient       " + object.getAmbient() + " contrast " + object.getContrast());
 		System.out.println("  contoured     " + object.getContouredGround() + " rotated " + object.isRotated());
+		if (object.getOffsetX() != 0 || object.getOffsetHeight() != 0 || object.getOffsetY() != 0)
+		{
+			System.out.println("  offset        " + (short) object.getOffsetX() + "/" + (short) object.getOffsetHeight()
+				+ "/" + (short) object.getOffsetY());
+		}
 		if (object.getConfigChangeDest() != null)
 		{
 			System.out.println("  children      " + Arrays.toString(object.getConfigChangeDest()));

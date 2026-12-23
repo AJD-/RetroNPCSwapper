@@ -24,6 +24,7 @@
  */
 package com.retronpcswapper.cache;
 
+import com.retronpcswapper.RetroWall;
 import com.retronpcswapper.inject.*;
 
 import java.io.ByteArrayInputStream;
@@ -545,7 +546,44 @@ public class RetroAssetGenerator
 		// The Guardian mummy's 2006 head. It binds group 33, which only the re-authored Nov human
 		// head rig moves, so it sits with the Nov heads and is posed by their emotes
 		Spec.keyed("Mummy chathead", RetroAssetBundle.NOV_HUMAN_KEY_BASE,
-			Source.RETRO_2006, Source.RETRO_2006, new int[]{16347}, new int[]{})
+			Source.RETRO_2006, Source.RETRO_2006, new int[]{16347}, new int[]{}),
+		// Scenery: Varrock's stone walls, the live meshes repainted in the 2005 brick texture. The
+		// 2007 rework placed new objects rather than changing the 2005 ones, so there is no 2005
+		// mesh to restore on today's layout; the live shapes keep their windows, battlements and ends
+		Spec.keyed("Varrock walls", RetroAssetBundle.REPAINTED_WALL_KEY_BASE,
+				Source.LIVE_REPAINTED, Source.LIVE_REPAINTED,
+				wallModels(RetroWall.Family.VARROCK, RetroWall.Family.VARROCK_ROOF), new int[]{}),
+		// The same live shapes again where the poor quarter shares one: its own stone and texture
+		Spec.keyed("Varrock poor walls", RetroAssetBundle.REPAINTED_WALL_KEY_BASE + RetroWall.Family.VARROCK_POOR.keyOffset(),
+				Source.LIVE_REPAINTED, Source.LIVE_REPAINTED,
+				wallModels(RetroWall.Family.VARROCK_POOR), new int[]{}),
+		// The live window walls again, as the plain wall of their kit with the 2005 window hung on it
+		Spec.keyed("Varrock windows", RetroAssetBundle.REPAINTED_WALL_KEY_BASE + RetroWall.WINDOW_KEY_OFFSET,
+				Source.LIVE_WINDOWED, Source.LIVE_WINDOWED,
+				windowModels(RetroWall.Family.VARROCK), new int[]{}),
+		Spec.keyed("Varrock poor windows", RetroAssetBundle.REPAINTED_WALL_KEY_BASE + RetroWall.WINDOW_KEY_OFFSET
+				+ RetroWall.Family.VARROCK_POOR.keyOffset(),
+				Source.LIVE_WINDOWED, Source.LIVE_WINDOWED,
+				windowModels(RetroWall.Family.VARROCK_POOR), new int[]{}),
+		// The plain castle and city walls again with the 2005 arrow slit on a face, the other, or both
+		Spec.keyed("Varrock arrow slits (front)", RetroAssetBundle.REPAINTED_WALL_KEY_BASE + RetroWall.SLIT_FRONT * RetroWall.VARIANT_KEY_STEP,
+				Source.LIVE_SLITTED, Source.LIVE_SLITTED, slitModels(RetroWall.SLIT_FRONT), new int[]{}),
+		Spec.keyed("Varrock arrow slits (back)", RetroAssetBundle.REPAINTED_WALL_KEY_BASE + RetroWall.SLIT_BACK * RetroWall.VARIANT_KEY_STEP,
+				Source.LIVE_SLITTED, Source.LIVE_SLITTED, slitModels(RetroWall.SLIT_BACK), new int[]{}),
+		Spec.keyed("Varrock arrow slits (both)",
+				RetroAssetBundle.REPAINTED_WALL_KEY_BASE + (RetroWall.SLIT_FRONT | RetroWall.SLIT_BACK) * RetroWall.VARIANT_KEY_STEP,
+				Source.LIVE_SLITTED, Source.LIVE_SLITTED, slitModels(RetroWall.SLIT_FRONT | RetroWall.SLIT_BACK), new int[]{}),
+		// Gypsy Aris' tent: the live pieces in the 2005 tent's colours, the 2005 pieces under the
+		// live ones they replace, and the 2005 wall once more with its pole
+		Spec.keyed("Varrock tent", RetroAssetBundle.REPAINTED_WALL_KEY_BASE + RetroWall.Family.VARROCK_TENT.keyOffset(),
+				Source.LIVE_REPAINTED, Source.LIVE_REPAINTED,
+				wallModels(RetroWall.Family.VARROCK_TENT), new int[]{}),
+		Spec.keyed("Varrock tent (2005)", RetroAssetBundle.REPAINTED_WALL_KEY_BASE + RetroWall.Family.VARROCK_TENT.keyOffset()
+				+ RetroWall.WINDOW_KEY_OFFSET,
+				Source.LIVE_RETRO, Source.LIVE_RETRO, retroModels(0), new int[]{}),
+		Spec.keyed("Varrock tent pole", RetroAssetBundle.REPAINTED_WALL_KEY_BASE + RetroWall.Family.VARROCK_TENT.keyOffset()
+				+ RetroWall.WINDOW_KEY_OFFSET + RetroWall.TENT_POLE_VARIANT * RetroWall.VARIANT_KEY_STEP,
+				Source.LIVE_RETRO, Source.LIVE_RETRO, retroModels(RetroWall.TENT_POLE_VARIANT), new int[]{})
 	);
 
 	/**
@@ -577,7 +615,121 @@ public class RetroAssetGenerator
 		 * The Dec-2006 cache. Its clips are read with the modern loaders onto rig ids of their own, see
 		 * {@link RetroFrameDecoder#RETRO_2006_RIG_ID_BASE}.
 		 */
-		RETRO_2006
+		RETRO_2006,
+		/** The live cache, repainted by {@link RetroWallRepainter}. Meshes only. */
+		LIVE_REPAINTED,
+		/** A live wall repainted, with a 2005 window hung on it. Meshes only. */
+		LIVE_WINDOWED,
+		/** A live wall repainted, with 2005 arrow slits on the faces its key names. Meshes only. */
+		LIVE_SLITTED,
+		/** The 2005 model drawn in a live one's place, under the live one's id. Meshes only. */
+		LIVE_RETRO
+	}
+
+	/** The live models that carry a slit variant. */
+	private static int[] slitModels(int faces)
+	{
+		return RetroWall.slitKeys().stream()
+			.filter(key -> key / RetroWall.VARIANT_KEY_STEP == faces)
+			.mapToInt(key -> key % RetroWall.VARIANT_KEY_STEP)
+			.toArray();
+	}
+
+	/** The tent's live models that a 2005 one replaces, or the one that carries a variant. */
+	private static int[] retroModels(int variant)
+	{
+		int offset = RetroWall.Family.VARROCK_TENT.keyOffset() + RetroWall.WINDOW_KEY_OFFSET;
+		if (variant != 0)
+		{
+			return new int[]{RetroWall.tentPoleKey() - variant * RetroWall.VARIANT_KEY_STEP - offset};
+		}
+		return RetroWall.retroKeys().keySet().stream().mapToInt(key -> key - offset).toArray();
+	}
+
+	/** A plain wall repainted, with the 2005 arrow slit on the faces its key's variant names. */
+	static ModelDefinition slitted(Store store, RetroCacheReader retro, Map<Integer, RetroLocDefinition> locs, int key, int modelId)
+	{
+		ModelDefinition plain = decodeLiveModel(store, modelId);
+		ModelDefinition slit = decoration(retro, locs.get(RetroWall.ARROW_SLIT));
+		if (plain == null || slit == null)
+		{
+			return null;
+		}
+		ModelDefinition hung = RetroWallRepainter.slit(RetroWallRepainter.repaint(plain, RetroWall.Family.VARROCK), slit,
+			key / RetroWall.VARIANT_KEY_STEP);
+		hung.id = modelId;
+		return hung;
+	}
+
+	/** The 2005 model a key stands for; the tent wall with its pole, where the key names that variant. */
+	static ModelDefinition retroPart(RetroCacheReader retro, int key, int modelId)
+	{
+		Integer retroModel = RetroWall.retroKeys().get(key % RetroWall.VARIANT_KEY_STEP);
+		ModelDefinition part = retroModel == null ? null : decodeRetroModel(retro, retroModel);
+		if (part != null && key / RetroWall.VARIANT_KEY_STEP == RetroWall.TENT_POLE_VARIANT)
+		{
+			ModelDefinition pole = decodeRetroModel(retro, RetroWall.TENT_POLE);
+			part = pole == null ? null : RetroWallRepainter.with(part, pole, RetroWall.TENT_POLE_TURNS);
+		}
+		if (part != null)
+		{
+			part.id = modelId;
+		}
+		return part;
+	}
+
+	/** The live window models a family's walls draw with a 2005 window. */
+	private static int[] windowModels(RetroWall.Family family)
+	{
+		return RetroWall.windowKeys().entrySet().stream()
+			.filter(entry -> entry.getValue().getFamily() == family)
+			.mapToInt(entry -> entry.getKey() - RetroWall.WINDOW_KEY_OFFSET - family.keyOffset())
+			.toArray();
+	}
+
+	/** The wall a windowed key stands for, as its plain sibling repainted with the 2005 window on both faces. */
+	static ModelDefinition windowed(Store store, RetroCacheReader retro, Map<Integer, RetroLocDefinition> locs,
+		int windowKey, int modelId)
+	{
+		RetroWall wall = RetroWall.windowKeys().get(windowKey);
+		ModelDefinition plain = decodeLiveModel(store, wall.plainFor(modelId));
+		ModelDefinition outside = decoration(retro, locs.get(wall.getWindow().getOutside()));
+		ModelDefinition inside = decoration(retro, locs.get(wall.getWindow().getInside()));
+		if (plain == null || outside == null || inside == null)
+		{
+			return null;
+		}
+		ModelDefinition hung = RetroWallRepainter.hang(RetroWallRepainter.repaint(plain, wall.getFamily()), outside, inside);
+		hung.id = modelId;
+		return hung;
+	}
+
+	/** A 2005 wall decoration's model, in its definition's colours. */
+	private static ModelDefinition decoration(RetroCacheReader retro, RetroLocDefinition def)
+	{
+		ModelDefinition model = def == null || def.getModels() == null ? null : decodeRetroModel(retro, def.getModels()[0]);
+		short[] find = def == null ? null : def.getOriginalColors();
+		for (int i = 0; model != null && find != null && i < find.length; i++)
+		{
+			for (int f = 0; f < model.faceCount; f++)
+			{
+				if (model.faceColors[f] == find[i])
+				{
+					model.faceColors[f] = def.getReplacementColors()[i];
+				}
+			}
+		}
+		return model;
+	}
+
+	/** The live models the families' walls draw. */
+	private static int[] wallModels(RetroWall.Family... families)
+	{
+		List<RetroWall.Family> wanted = Arrays.asList(families);
+		return RetroWall.meshKeys().stream()
+			.filter(key -> wanted.contains(RetroWall.familyOfKey(key)))
+			.mapToInt(RetroWall::modelOfKey)
+			.toArray();
 	}
 
 	public static void main(String[] args) throws IOException
@@ -634,6 +786,8 @@ public class RetroAssetGenerator
 
 			RetroAssetBundle bundle = build(store, retro, retroNov, retro2006);
 			write(bundle);
+			RetroRoofMapGenerator.write(RetroRoofMapGenerator.build(retro, RetroLocDecoder.decodeDefinitions(retroDir)));
+			RetroSlitMapGenerator.write(RetroSlitMapGenerator.build(retro));
 		}
 		finally
 		{
@@ -698,6 +852,7 @@ public class RetroAssetGenerator
 		// Which spec first claimed a shared id, so a second spec asking for it from the other cache
 		// is caught here rather than silently taking whichever was written last
 		Map<Integer, Spec> meshOwners = new LinkedHashMap<>();
+		Map<Integer, RetroLocDefinition> retroLocs = RetroLocDecoder.decodeDefinitions(retro);
 		Map<Integer, Spec> clipOwners = new LinkedHashMap<>();
 		boolean complete = true;
 
@@ -735,6 +890,20 @@ public class RetroAssetGenerator
 					case RETRO_2006:
 						part = retro2006.model(modelId);
 						break;
+					case LIVE_REPAINTED:
+						part = decodeLiveModel(store, modelId);
+						part = part == null || RetroWall.isKept(modelId) ? part
+							: RetroWallRepainter.repaint(part, RetroWall.familyOfKey(key - RetroAssetBundle.REPAINTED_WALL_KEY_BASE));
+						break;
+					case LIVE_WINDOWED:
+						part = windowed(store, retro, retroLocs, key - RetroAssetBundle.REPAINTED_WALL_KEY_BASE, modelId);
+						break;
+					case LIVE_SLITTED:
+						part = slitted(store, retro, retroLocs, key - RetroAssetBundle.REPAINTED_WALL_KEY_BASE, modelId);
+						break;
+					case LIVE_RETRO:
+						part = retroPart(retro, key - RetroAssetBundle.REPAINTED_WALL_KEY_BASE, modelId);
+						break;
 					default:
 						part = decodeLiveModel(store, modelId);
 				}
@@ -760,11 +929,15 @@ public class RetroAssetGenerator
 			// means "no triangle", so a merged NPC can carry 254 of them at most. Checked here
 			// rather than at the merge, which runs per spawn on the client thread and could only
 			// degrade the mapping it was asked to preserve.
+			// Repainted walls are drawn one mesh at a time, never merged, so for them the limit is per mesh
 			int triangles = 0;
 			for (int modelId : spec.modelIds)
 			{
 				RetroMesh mesh = meshes.get(spec.keyBase + modelId);
-				triangles += mesh == null ? 0 : mesh.getTextureTriangleCount();
+				int count = mesh == null ? 0 : mesh.getTextureTriangleCount();
+				triangles = spec.source == Source.LIVE_REPAINTED || spec.source == Source.LIVE_WINDOWED
+					|| spec.source == Source.LIVE_SLITTED || spec.source == Source.LIVE_RETRO
+					? Math.max(triangles, count) : triangles + count;
 			}
 			if (triangles >= 0xFF)
 			{

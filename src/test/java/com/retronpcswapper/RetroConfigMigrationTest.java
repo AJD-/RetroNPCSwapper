@@ -26,6 +26,7 @@ package com.retronpcswapper;
 
 import net.runelite.client.config.ConfigManager;
 import org.junit.Test;
+import static org.junit.Assert.assertEquals;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
@@ -177,7 +178,7 @@ public class RetroConfigMigrationTest
 	private static void migrateGoblins(ConfigManager configManager)
 	{
 		RetroConfigMigrations.migrateLegacyToggleToChoice(configManager, RetroNpcConfig.LEGACY_SWAP_GOBLINS,
-			RetroNpcConfig.GOBLIN_ERA, GoblinEra.MODERN.name(), GoblinEra.RETRO_2005.name());
+			RetroNpcConfig.GOBLIN_ERA, GoblinEra.RETRO_2005.name(), GoblinEra.MODERN.name(), GoblinEra.RETRO_2005.name());
 	}
 
 	@Test
@@ -224,6 +225,14 @@ public class RetroConfigMigrationTest
 		migrateGoblins(configManager);
 		verify(configManager).getConfiguration(GROUP, RetroNpcConfig.LEGACY_SWAP_GOBLINS);
 		verifyNoMoreInteractions(configManager);
+	}
+
+	@Test
+	public void testVarrockIsModernUntilChosen()
+	{
+		assertEquals(VarrockMode.MODERN, new RetroNpcConfig()
+		{
+		}.varrockMode());
 	}
 
 	@Test
