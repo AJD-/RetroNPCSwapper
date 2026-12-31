@@ -748,6 +748,33 @@ public class RetroScenerySwapperTest
 		assertEquals(0, RetroScenerySwapper.roofId(settings, roofs, 1, 1, 1));
 	}
 
+	/**
+	 * The Clan Hall's parapets: upper-floor tiles meant to be seen from below, which the renderer
+	 * draws with the ground floor - roofs off or not.
+	 */
+	@Test
+	public void testATileSeenFromBelowIsDrawnWithTheGroundFloor()
+	{
+		byte[][][] settings = new byte[4][2][2];
+		settings[1][1][1] = Constants.TILE_FLAG_VIS_BELOW;
+		settings[2][1][1] = Constants.TILE_FLAG_VIS_BELOW;
+
+		assertEquals(0, RetroScenerySwapper.drawnLevel(settings, 0, 1, 1));
+		assertEquals(0, RetroScenerySwapper.drawnLevel(settings, 1, 1, 1));
+		assertEquals(0, RetroScenerySwapper.drawnLevel(settings, 2, 1, 1));
+		assertEquals(3, RetroScenerySwapper.drawnLevel(settings, 3, 1, 1));
+		assertEquals(1, RetroScenerySwapper.drawnLevel(settings, 1, 0, 0));
+
+		// A bridge is judged by the level above
+		settings[1][1][1] = Constants.TILE_FLAG_BRIDGE;
+		assertEquals(0, RetroScenerySwapper.drawnLevel(settings, 1, 1, 1));
+		assertEquals(2, RetroScenerySwapper.drawnLevel(settings, 2, 1, 1));
+
+		RetroDrawCallbacks.SceneLevels groundOnly = new RetroDrawCallbacks.SceneLevels(0, 0, 0, new HashSet<>());
+		assertFalse(RetroScenerySwapper.isHidden(0, 0, groundOnly));
+		assertTrue(RetroScenerySwapper.isHidden(1, 0, groundOnly));
+	}
+
 	@Test
 	public void testConfigBitsUnpack()
 	{
