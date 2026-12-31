@@ -622,7 +622,19 @@ public class RetroScenerySwapper implements RenderCallback
 			return false;
 		}
 
-		return isHidden(level, roofId(settings, roofs, level, x, y), levels);
+		return isHidden(drawnLevel(settings, level, x, y), roofId(settings, roofs, level, x, y), levels);
+	}
+
+	/** The level the renderer draws a tile with: the ground floor's for one meant to be seen from below. */
+	static int drawnLevel(byte[][][] settings, int level, int x, int y)
+	{
+		int mapLevel = level;
+		if ((settings[1][x][y] & Constants.TILE_FLAG_BRIDGE) != 0)
+		{
+			mapLevel++;
+		}
+		boolean visibleBelow = mapLevel < Constants.MAX_Z && (settings[mapLevel][x][y] & Constants.TILE_FLAG_VIS_BELOW) != 0;
+		return visibleBelow ? 0 : level;
 	}
 
 	/**
