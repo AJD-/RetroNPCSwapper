@@ -50,7 +50,8 @@ final class RetroChangelog
 			new Release("2.9.6", "Fixed Animation Smoothing on retro models"),
 			new Release("2.9.7", "Added Jubsters, Unicows, and Swordchicks"),
 			new Release("2.9.8", "Added Penguins, Skavids, and Goats"),
-			new Release("3.0.0", "Added 2005-era Varrock retextures")
+			new Release("3.0.0", "Added 2005-era Varrock retextures"),
+			new Release("3.0.1", "Fixed wall rendering bug when roofs are disabled")
 	);
 
 	private final Release latest;
